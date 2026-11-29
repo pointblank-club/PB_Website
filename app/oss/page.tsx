@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
 import OssDashboard from "@/components/oss/OssDashboard";
 import { buildMetadata } from "@/lib/seo/metadata";
-import {
-  getGlobalStats,
-  getOrgBreakdown,
-  getContributorStats,
-} from "@/lib/server/contributionsV2";
-import { ensureOrgTagCache } from "@/lib/data/orgs";
-
-export const revalidate = 3600;
+import { getOssDashboardData } from "@/lib/server/ossDashboard";
+import type { DashboardData } from "@/lib/oss/normalize";
 
 export const metadata: Metadata = buildMetadata({
   path: "/oss",
@@ -18,21 +12,16 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function OssPage() {
-  await ensureOrgTagCache();
-
-  const [stats, orgs, contributors] = await Promise.all([
-    getGlobalStats(),
-    getOrgBreakdown(),
-    getContributorStats(),
-  ]);
-
-  const initialData = JSON.parse(
-    JSON.stringify({ stats, orgs: { data: orgs }, contributors: { data: contributors } }),
-  );
+  let data: DashboardData | null = null;
+  try {
+    data = await getOssDashboardData();
+  } catch (err) {
+    console.error("[OSS] failed to load dashboard data", err);
+  }
 
   return (
     <section className="w-full" id="oss">
-      <OssDashboard endpoint="/api/contributionsV2" initialData={initialData} />
+      <OssDashboard data={data} />
     </section>
   );
 }

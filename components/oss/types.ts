@@ -6,8 +6,8 @@ export type ContributionPlatform = "github" | "gitlab";
 /** GET /api/contributions?view=stats */
 export interface StatsResponse {
   totalMergedPRs: number;
-  github: number;
-  gitlab: number;
+  totalContributors: number;
+  totalOrganizations: number;
 }
 
 /** One entry from GET /api/contributions?view=orgs */
@@ -35,7 +35,6 @@ export interface ContributorEntry {
   username: string;
   memberName: string;
   totalMergedPRs: number;
-  totalCommits: number;
   totalOrgs: number;
   orgs: string[];
   platforms: ContributionPlatform[];

@@ -34,10 +34,7 @@ export async function refreshOrgTagCache(): Promise<void> {
   cacheBuiltAt = Date.now();
 }
 export async function ensureOrgTagCache(): Promise<void> {
-  if (!cache) {
-    cache = await buildCache();
-    cacheBuiltAt = Date.now();
-  }
+  await getCache(); // honours CACHE_TTL_MS, unlike the old null-only check
 }
 
 export async function getOrgTag(org: string): Promise<OrgTag> {
