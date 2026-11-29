@@ -12,12 +12,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function OssPage() {
-  let data: DashboardData | null = null;
-  try {
-    data = await getOssDashboardData();
-  } catch (err) {
-    console.error("[OSS] failed to load dashboard data", err);
-  }
+  const data = await getOssDashboardData();
 
   return (
     <section className="w-full" id="oss">

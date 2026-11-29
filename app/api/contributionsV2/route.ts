@@ -73,8 +73,10 @@ const VALID_VIEWS     = new Set(["orgs", "stats", "contributors", "prs", "user"]
 const VALID_PLATFORMS = new Set(["github", "gitlab"]);
 
 export async function GET(req: NextRequest) {
-    await ensureOrgTagCache();
   try {
+    // Inside the try: a failed tag-cache rebuild returns the JSON error, not a bare 500
+    await ensureOrgTagCache();
+
     const { searchParams } = new URL(req.url);
     const view = searchParams.get("view");
 

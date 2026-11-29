@@ -5,6 +5,7 @@ import Org from "@/lib/db/models/orgsV2";
 import User from "@/lib/db/models/users";
 //import { getOrgTag } from "@/lib/data/orgs";
 import { refreshOrgTagCache } from "@/lib/data/orgs";
+import { invalidateOssDashboard } from "@/lib/server/ossCache";
 import { getOrgTagSync } from "@/lib/data/orgs";
 import {
   fetchGitHubMergedPRs,
@@ -216,6 +217,9 @@ if (incremental) {
   console.log(
     `[Job] Done — GitHub: ${totalGitHub}, GitLab: ${totalGitLab}`
   );
+
+  // Make /oss pick up the freshly scraped data on its next visit
+  invalidateOssDashboard();
 }
 
 export async function getOrgBreakdown(tagFilter?: string) {
@@ -422,3 +426,4 @@ export async function getContributorStats(username?: string) {
       updated: updatedCount,
     };
   }
+  
