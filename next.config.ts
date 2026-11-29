@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/woc/:path*",
-        destination: "http://localhost:3000/:path*",
+        destination: "https://woc.pointblank.club/:path*",
       },
       {
         source: "/ingest/static/:path*",
