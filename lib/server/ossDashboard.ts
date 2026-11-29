@@ -28,5 +28,5 @@ export const getOssDashboardData = unstable_cache(
     });
   },
   ["oss-dashboard-data"],
-  { revalidate: 3600, tags: [OSS_DASHBOARD_TAG]  },
+  { revalidate: 3600, tags: [OSS_DASHBOARD_TAG] },
 );
