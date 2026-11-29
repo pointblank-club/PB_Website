@@ -9,6 +9,7 @@ import {
   normalizeDashboardData,
   type DashboardData,
 } from "@/lib/oss/normalize";
+import { OSS_DASHBOARD_TAG } from "@/lib/server/ossCache";
 
 export const getOssDashboardData = unstable_cache(
   async (): Promise<DashboardData> => {
@@ -27,5 +28,5 @@ export const getOssDashboardData = unstable_cache(
     });
   },
   ["oss-dashboard-data"],
-  { revalidate: 3600 },
+  { revalidate: 3600, tags: [OSS_DASHBOARD_TAG]  },
 );

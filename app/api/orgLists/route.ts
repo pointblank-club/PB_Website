@@ -3,6 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db/connection";
 import OrgList from "@/lib/db/models/orgList";
 import { refreshOrgTagCache } from "@/lib/data/orgs";
+import { invalidateOssDashboard } from "@/lib/server/ossCache";
+
+async function refreshTags() {
+  await refreshOrgTagCache();
+  invalidateOssDashboard();
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -70,7 +76,7 @@ export async function POST(req: NextRequest) {
         upserted++;
       }
 
-      await refreshOrgTagCache();
+      await refreshTags();
 
       return NextResponse.json({
         message: `Upserted ${upserted} orgs`,
@@ -99,7 +105,7 @@ export async function POST(req: NextRequest) {
         { upsert: true, new: true }
       );
 
-      await refreshOrgTagCache();
+      await refreshTags();
 
       return NextResponse.json({
         message: "Org upserted",
@@ -120,7 +126,7 @@ export async function POST(req: NextRequest) {
 
       await OrgList.deleteOne({ login: login.toLowerCase() });
 
-      await refreshOrgTagCache();
+      await refreshTags();
 
       return NextResponse.json({
         message: `Removed ${login}`,
@@ -144,7 +150,7 @@ export async function POST(req: NextRequest) {
         { upsert: true, new: true }
       );
 
-      await refreshOrgTagCache();
+      await refreshTags();
 
       return NextResponse.json({
         message: `Added ${program} to ${login}`,
@@ -183,7 +189,7 @@ export async function POST(req: NextRequest) {
         await doc.save();
       }
 
-      await refreshOrgTagCache();
+      await refreshTags();
 
       return NextResponse.json({
         message: `Removed ${program} from ${login}`,
