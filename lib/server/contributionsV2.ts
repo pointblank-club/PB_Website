@@ -380,6 +380,7 @@ export async function getContributorStats(username?: string) {
     };
   }
   export async function getGlobalStats() {
+    await connectDB();
     const stats = await Contribution.aggregate([
       {
         $group: {
