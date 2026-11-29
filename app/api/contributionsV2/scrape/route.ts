@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { runScrapeJob } from "@/lib/server/contributionsV2";
 
 export async function POST(req: NextRequest) {
@@ -15,10 +15,18 @@ export async function POST(req: NextRequest) {
     : undefined;
 
   try {
-    runScrapeJob({ incremental, memberFilter }).catch((err) =>
-      console.error("[Scrape] Job failed:", err)
+    after(async () => {
+      try {
+        await runScrapeJob({ incremental, memberFilter });
+      } catch (err) {
+        console.error("[Scrape] Job failed:", err);
+      }
+    });
+
+    return NextResponse.json(
+      { message: "Scrape job started", incremental, memberFilter: memberFilter ?? "all" },
+      { status: 202 }
     );
-    return NextResponse.json({ message: "Scrape job started", incremental, memberFilter: memberFilter ?? "all" }, { status: 202 });
   } catch (err: any) {
     return NextResponse.json({ error: "Failed to start scrape job" }, { status: 500 });
   }

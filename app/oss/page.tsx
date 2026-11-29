@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import OssDashboard from "@/components/oss/OssDashboard";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getOssDashboardData } from "@/lib/server/ossDashboard";
-import type { DashboardData } from "@/lib/oss/normalize";
 
 export const metadata: Metadata = buildMetadata({
   path: "/oss",
