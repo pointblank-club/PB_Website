@@ -25,8 +25,8 @@ export default function OssFilterGroup<T extends string>({
             key={option.id}
             type="button"
             onClick={() => onChange(option.id)}
-            className={`flex h-9 w-full items-center justify-between gap-3 rounded-md px-2 text-sm font-medium transition-colors ${
-              isActive ? "text-pbgreen" : "text-white hover:text-pbgreen/80"
+            className={`flex h-9 w-full cursor-pointer items-center justify-between gap-3 px-2 text-sm transition-colors ${
+              isActive ? "font-medium text-fg" : "text-fg-muted hover:text-fg"
             }`}
           >
             {option.label}

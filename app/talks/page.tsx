@@ -18,7 +18,7 @@ export default async function TalksPage() {
   const talks = JSON.parse(JSON.stringify(allTalks));
 
   return (
-    <section className="w-full h-full" id="talks">
+    <section id="talks">
       <Talks talks={talks} />
     </section>
   );

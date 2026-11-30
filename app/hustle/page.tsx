@@ -21,7 +21,7 @@ export default async function HustlePage() {
   const leaderboard: Leaderboard | null = leaderboardDoc ? JSON.parse(JSON.stringify(leaderboardDoc)) : null;
 
   return (
-    <section className="w-full h-full" id="hustle">
+    <section id="hustle">
       <Hustle latest={latest} leaderboard={leaderboard} />
     </section>
   );

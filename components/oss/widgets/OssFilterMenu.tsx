@@ -41,24 +41,21 @@ export default function OssFilterMenu({
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} className={cn("relative w-full sm:w-auto", className)}>
+    <div ref={containerRef} className={cn("relative", className)}>
       <button
         type="button"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
-        className={cn(
-          "flex h-9.5 w-full items-center justify-center gap-2 rounded-[10px] border border-pbborder px-4 text-sm font-medium text-white transition-colors sm:w-auto",
-          isOpen ? "bg-pbgreen text-black" : "bg-pbdarkgray hover:bg-pbborder",
-        )}
+        className={cn("btn btn-line", isOpen && "border-fg")}
       >
         <SlidersHorizontal className="h-4 w-4" />
-        Filter
+        Sort
       </button>
 
       {isOpen && (
         <div
           className={cn(
-            "mt-2 w-full rounded-[10px] border border-[#2a2a2a] bg-pbdarkgray p-2 shadow-lg sm:absolute sm:right-0 sm:top-full sm:z-30 sm:mt-2 sm:w-auto sm:min-w-40",
+            "absolute right-0 top-full z-20 mt-2 min-w-40 rounded-xs border border-fg bg-page p-2",
             panelClassName,
           )}
         >

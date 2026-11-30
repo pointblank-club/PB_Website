@@ -18,7 +18,7 @@ export default async function Events() {
   const members = JSON.parse(JSON.stringify(allMembers));
 
   return (
-    <section className="w-full h-full" id="members">
+    <section id="members">
       <Members members={members} />
     </section>
   );

@@ -19,7 +19,7 @@ export default async function LorePage() {
   lores.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
-    <section className="w-full h-full">
+    <section>
       <Lore lores={lores} />
     </section>
   );

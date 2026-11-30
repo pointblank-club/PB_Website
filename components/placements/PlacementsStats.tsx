@@ -1,103 +1,41 @@
-"use client";
-
-import FadeIn from "@/components/FadeIn";
+import StatRow, { type Stat } from "@/components/ui/StatRow";
 import { PLACEMENT_BATCH } from "@/lib/placements-data";
-
-type Stat = {
-  value: string;
-  label: string;
-  caption: string;
-  emphasis?: boolean;
-};
 
 const stats: Stat[] = [
   {
-    value: String(PLACEMENT_BATCH.totalOffers),
+    value: PLACEMENT_BATCH.totalOffers,
     label: "Total offers",
     caption: "across the batch",
   },
   {
-    value: String(PLACEMENT_BATCH.companies),
+    value: PLACEMENT_BATCH.companies,
     label: "Companies",
     caption: "from frontier startups to FAANG",
   },
   {
-    value: String(PLACEMENT_BATCH.offCampusOffers),
+    value: PLACEMENT_BATCH.offCampusOffers,
     label: "Off-campus",
-    caption: `${PLACEMENT_BATCH.onCampusOffers} on-campus · the rest, hustled`,
-    emphasis: true,
+    caption: `${PLACEMENT_BATCH.onCampusOffers} on-campus, the rest hustled`,
   },
 ];
 
 export default function PlacementsStats() {
+  const onCampusShare =
+    (PLACEMENT_BATCH.onCampusOffers / PLACEMENT_BATCH.totalOffers) * 100;
+
   return (
-    <section
-      id="placements-stats"
-      className="relative text-white px-4 sm:px-10 lg:px-20"
-    >
-      <div className="max-w-8xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-          {stats.map((s, i) => (
-            <FadeIn key={s.label} delay={i * 0.08}>
-              <div className="h-full rounded-3xl border border-pbborder bg-pbcard p-6 sm:p-8 transition-colors duration-200 hover:border-pbgreen/60">
+    <section id="placements-stats" className="wrap pt-14 md:pt-20">
+      <StatRow stats={stats} />
 
-                <div className="text-xs uppercase tracking-[0.2em] text-white/40">
-                  {s.label}
-                </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <div
-                    className={`text-6xl sm:text-7xl font-semibold tabular-nums ${
-                      s.emphasis ? "text-pbgreen" : "text-white"
-                    }`}
-                    style={{ letterSpacing: "-0.04em" }}
-                  >
-                    {s.value}
-                  </div>
-                </div>
-                <div className="mt-4 text-sm text-white/60">{s.caption}</div>
-              </div>
-            </FadeIn>
-          ))}
+      <div className="mt-8">
+        <div className="flex h-3 w-full" aria-hidden>
+          <div className="bg-fg-muted" style={{ width: `${onCampusShare}%` }} />
+          <div className="flex-1 bg-pbgreen" />
         </div>
-
-        <FadeIn delay={0.3}>
-          <div className="mt-6 rounded-3xl border border-pbborder bg-pbcard/60 p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-4 text-xs sm:text-sm">
-              <div className="text-white/50 uppercase tracking-[0.18em]">
-                On-campus vs Off-campus
-              </div>
-              <div className="text-white/70 tabular-nums">
-                <span className="text-white/50">on-campus</span>{" "}
-                {PLACEMENT_BATCH.onCampusOffers}
-                <span className="mx-3 text-white/20">|</span>
-                <span className="text-pbgreen">off-campus</span>{" "}
-                {PLACEMENT_BATCH.offCampusOffers}
-              </div>
-            </div>
-            <div className="mt-4 h-2 w-full rounded-full bg-white/[0.06] overflow-hidden flex">
-              <div
-                className="h-full bg-white/30"
-                style={{
-                  width: `${
-                    (PLACEMENT_BATCH.onCampusOffers /
-                      PLACEMENT_BATCH.totalOffers) *
-                    100
-                  }%`,
-                }}
-              />
-              <div
-                className="h-full bg-pbgreen"
-                style={{
-                  width: `${
-                    (PLACEMENT_BATCH.offCampusOffers /
-                      PLACEMENT_BATCH.totalOffers) *
-                    100
-                  }%`,
-                }}
-              />
-            </div>
-          </div>
-        </FadeIn>
+        <p className="mt-3 flex justify-between text-[15px] tabular-nums text-fg-body">
+          <span>on-campus {PLACEMENT_BATCH.onCampusOffers}</span>
+          <span>off-campus {PLACEMENT_BATCH.offCampusOffers}</span>
+        </p>
       </div>
     </section>
   );

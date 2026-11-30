@@ -92,7 +92,6 @@ const TEXT_FIELDS: {
 
 export default function Events(props: { events: Event[] }) {
   const [events, setEvents] = useState<Event[]>(props.events || []);
-  const [flippedId, setFlippedId] = useState<string | null>(null);
   const { authenticated, token } = useAuthStore();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -106,10 +105,6 @@ export default function Events(props: { events: Event[] }) {
 
   const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  const handleToggle = (id: string) => {
-    setFlippedId((prev) => (prev === id ? null : id));
-  };
 
   const openAdd = () => {
     setEditEvent(null);
@@ -267,11 +262,8 @@ export default function Events(props: { events: Event[] }) {
   return (
     <>
       {authenticated && (
-        <div className="flex justify-center pt-8">
-          <button
-            onClick={openAdd}
-            className="px-6 py-2 bg-pbgreen text-black font-medium rounded-full hover:opacity-90 transition-opacity text-sm cursor-pointer"
-          >
+        <div className="wrap pt-8">
+          <button onClick={openAdd} className="btn btn-solid">
             + Add Event
           </button>
         </div>
@@ -282,8 +274,6 @@ export default function Events(props: { events: Event[] }) {
           <EventsSection
             title="Upcoming Events"
             events={upcoming}
-            flippedId={flippedId}
-            onToggle={handleToggle}
             isAdmin={authenticated}
             onEdit={openEdit}
             onDelete={openDelete}
@@ -293,8 +283,6 @@ export default function Events(props: { events: Event[] }) {
           <EventsSection
             title="Past Events"
             events={past}
-            flippedId={flippedId}
-            onToggle={handleToggle}
             isAdmin={authenticated}
             onEdit={openEdit}
             onDelete={openDelete}
@@ -302,11 +290,7 @@ export default function Events(props: { events: Event[] }) {
         )}
 
         {past.length == 0 && upcoming.length == 0 && (
-          <div className="px-4 sm:px-10 lg:px-20">
-            <span className="text-white text-xl max-w-8xl mx-auto block">
-              No Upcoming Events
-            </span>
-          </div>
+          <p className="wrap py-16 text-fg-muted">No Upcoming Events</p>
         )}
       </>
 

@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import OssHero from "@/components/oss/modules/OssHero";
-import OssOverviewSection from "@/components/oss/modules/OssOverviewSection";
-import OssHighlightsSection from "@/components/oss/modules/OssHighlightsSection";
+import OssLatestMerges from "@/components/oss/modules/OssLatestMerges";
 import OssOrganizationsPanel from "@/components/oss/modules/OssOrganizationsPanel";
 import OssContributorsPanel from "@/components/oss/modules/OssContributorsPanel";
-import { Button } from "@/components/ui/button";
+import TabBar from "@/components/ui/TabBar";
 import type {
   ContributorSortOptionId,
   ContributorView,
@@ -25,7 +24,7 @@ import type { DashboardData } from "@/lib/oss/normalize";
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function OssDashboard({ data }: { data: DashboardData }) {
-  const [activeTab, setActiveTab] = useState<DashboardTab>("dashboard");
+  const [activeTab, setActiveTab] = useState<DashboardTab>("organizations");
   const [searchQuery, setSearchQuery] = useState("");
   const [organizationTag, setOrganizationTag] =
     useState<OrganizationTagFilter>("all");
@@ -94,69 +93,58 @@ export default function OssDashboard({ data }: { data: DashboardData }) {
     return results;
   }, [contributors, contributorSort, query]);
 
-  // ── Success state ──
-  const { stats } = data;
+  // Rank and bar length always reflect merged PRs, whatever the list is sorted by.
+  const ledger = <T extends { id: string; prCount: number }>(items: T[]) => {
+    const byPrs = [...items].sort((l, r) => r.prCount - l.prCount);
+    return {
+      rankById: new Map(byPrs.map((item, index) => [item.id, index + 1])),
+      maxPrCount: byPrs[0]?.prCount ?? 0,
+    };
+  };
 
   return (
-    <div className="min-h-screen bg-pbpages font-medium text-zinc-300 selection:bg-[#00FF41]/30 selection:text-white">
-      <main className="mx-auto w-full max-w-[1700px] px-3 py-6 sm:px-5 sm:py-10 lg:px-10 xl:px-[80px]">
-        <OssHero />
+    <>
+      <OssHero stats={data.stats} />
 
-        <div className="mb-8 grid grid-cols-3 gap-2 sm:mb-10 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
-          {TABS.map((tab) => (
-            <Button
-              key={tab.id}
-              size="pill"
-              variant={activeTab === tab.id ? "success" : "surface"}
-              onClick={() => {
-                setActiveTab(tab.id);
-                setSearchQuery("");
-              }}
-              className="w-full px-3 py-2 text-[10px] tracking-[0.08em] sm:min-w-[170px] sm:w-auto sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.18em] md:px-7 md:text-base"
-            >
-              {tab.label}
-            </Button>
-          ))}
+      <main className="wrap pb-24 pt-12 md:pt-16">
+        <OssLatestMerges />
+
+        <TabBar
+          label="Open source views"
+          tabs={TABS}
+          active={activeTab}
+          onChange={(tab) => {
+            setActiveTab(tab);
+            setSearchQuery("");
+          }}
+        />
+
+        <div className="mt-8">
+          {activeTab === "organizations" && (
+            <OssOrganizationsPanel
+              {...ledger(organizations)}
+              onOrganizationTagChange={setOrganizationTag}
+              onOrgSortChange={setOrgSort}
+              onSearchQueryChange={setSearchQuery}
+              organizationTag={organizationTag}
+              organizations={filteredAndSortedOrganizations}
+              orgSort={orgSort}
+              searchQuery={searchQuery}
+            />
+          )}
+
+          {activeTab === "contributors" && (
+            <OssContributorsPanel
+              {...ledger(contributors)}
+              contributorSort={contributorSort}
+              contributors={filteredAndSortedContributors}
+              onContributorSortChange={setContributorSort}
+              onSearchQueryChange={setSearchQuery}
+              searchQuery={searchQuery}
+            />
+          )}
         </div>
-
-        <div className="mb-8 sm:mb-10">
-          <OssOverviewSection
-            totalContributors={stats.totalContributors}
-            totalMergedPRs={stats.totalMergedPRs}
-            totalOrganizations={stats.totalOrganizations}
-          />
-        </div>
-
-        {activeTab === "dashboard" && (
-          <OssHighlightsSection
-            contributorStats={contributors}
-            organizationStats={organizations}
-            onTabChange={setActiveTab}
-          />
-        )}
-
-        {activeTab === "organizations" && (
-          <OssOrganizationsPanel
-            onOrganizationTagChange={setOrganizationTag}
-            onOrgSortChange={setOrgSort}
-            onSearchQueryChange={setSearchQuery}
-            organizationTag={organizationTag}
-            organizations={filteredAndSortedOrganizations}
-            orgSort={orgSort}
-            searchQuery={searchQuery}
-          />
-        )}
-
-        {activeTab === "contributors" && (
-          <OssContributorsPanel
-            contributorSort={contributorSort}
-            contributors={filteredAndSortedContributors}
-            onContributorSortChange={setContributorSort}
-            onSearchQueryChange={setSearchQuery}
-            searchQuery={searchQuery}
-          />
-        )}
       </main>
-    </div>
+    </>
   );
 }

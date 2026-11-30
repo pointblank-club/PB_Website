@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { Search, X, Pencil, Trash2, Plus, ChevronDown } from "lucide-react";
-import { motion } from "framer-motion";
+import { X, Plus, ChevronDown } from "lucide-react";
+import { useLenis } from "lenis/react";
+import PageHeader from "@/components/ui/PageHeader";
+import SearchField from "@/components/ui/SearchField";
 import { AchievementCard } from "@/components/achievements/AchievementsCard";
 import { useAuthStore } from "@/lib/store/auth";
 import {
@@ -126,8 +128,14 @@ function getActiveFilters(filter: string): string[] {
   return FILTER_GROUP[filter] ?? [filter];
 }
 
-const headingText = "We Build. We Ship. We Win.";
-const phrases = headingText.split(". ");
+const FILTER_LABELS: Record<string, string> = {
+  ALL: "All",
+  HACKATHONS: "Hackathons",
+  GSOC: "GSoC",
+  CERTIFICATIONS: "Certifications",
+};
+
+const PAGE_SIZE = 25;
 
 function docToDisplayMember(doc: AchievementsDoc) {
   const items: { event: string; result: string; category: string; url?: string }[] = [];
@@ -144,13 +152,7 @@ function docToDisplayMember(doc: AchievementsDoc) {
     }
   }
 
-  const achievements: { event: string; result: string; category: string; url?: string; }[][] =
-    [];
-  for (let i = 0; i < items.length; i += 2) {
-    achievements.push(items.slice(i, i + 2));
-  }
-
-  return { name: doc.name, avatar: doc.imageUrl, achievements };
+  return { name: doc.name, avatar: doc.imageUrl, achievements: items };
 }
 
 export default function Achievements({
@@ -160,10 +162,11 @@ export default function Achievements({
 }) {
   const [docs, setDocs] = useState<AchievementsDoc[]>(initialDocs);
   const [activeCategory, setActiveCategory] = useState("ALL");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { authenticated, token } = useAuthStore();
+  const lenis = useLenis();
+  const listRef = useRef<HTMLDivElement>(null);
 
   const [addOpen, setAddOpen] = useState(false);
   const [allMembers, setAllMembers] = useState<MemberOption[]>([]);
@@ -195,10 +198,6 @@ export default function Achievements({
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
-
-  useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (
         memberDropdownRef.current &&
@@ -212,15 +211,6 @@ export default function Achievements({
       return () => document.removeEventListener("mousedown", handler);
     }
   }, [memberDropdownOpen]);
-
-  const handleSearchToggle = () => {
-    if (searchOpen) {
-      setSearchQuery("");
-      setSearchOpen(false);
-    } else {
-      setSearchOpen(true);
-    }
-  };
 
   const openAdd = async () => {
     setSelectedMember(null);
@@ -427,8 +417,8 @@ export default function Achievements({
       const activeFilters = getActiveFilters(activeCategory);
       const matchesCategory =
         activeCategory === "ALL" ||
-        member.achievements.some((row) =>
-          row.some((item) => activeFilters.includes(item.category)),
+        member.achievements.some((item) =>
+          activeFilters.includes(item.category),
         );
       const matchesSearch =
         searchQuery.trim() === "" ||
@@ -455,218 +445,123 @@ export default function Achievements({
     m.name.toLowerCase().includes(memberSearch.toLowerCase()),
   );
 
-  /** Aggregate counts across all docs (not filtered) for the summary pills. */
-  const statPills = useMemo(() => {
-    const sum = (cat: DbCategory) =>
-      docs.reduce((acc, doc) => acc + (doc.achivements[cat]?.length ?? 0), 0);
-
-    return [
-      {
-        count: sum("GSoC"),
-        label: "GSoC Selections",
-        filter: "GSOC",
-      },
-      {
-        count: sum("LFX"),
-        label: "LFX Mentorships",
-        filter: "LFX",
-      },
-      {
-        count: sum("Hackathons") + sum("SIH"),
-        label: "Hackathon Wins",
-        filter: "HACKATHONS",
-      },
-      {
-        count: sum("CTF"),
-        label: "CTF Wins",
-        filter: "CTF",
-      },
-      {
-        count: sum("LIFT"),
-        label: "LIFT Scholarships",
-        filter: "LIFT",
-      },
-      {
-        count: sum("ACM"),
-        label: "ACM Selections",
-        filter: "ACM",
-      },
-    ].filter((s) => s.count > 0);
+  /** Every category with the number of entries it holds across all members. */
+  const categoryIndex = useMemo(() => {
+    const entries = docs.flatMap((doc) => docToDisplayMember(doc).achievements);
+    return FILTER_CATEGORIES.map((category) => {
+      const filters = getActiveFilters(category);
+      return {
+        id: category,
+        label: FILTER_LABELS[category] ?? category,
+        count:
+          filters.length === 0
+            ? entries.length
+            : entries.filter((entry) => filters.includes(entry.category)).length,
+      };
+    }).filter((category) => category.count > 0);
   }, [docs]);
 
+  const selectCategory = (category: string) => {
+    setActiveCategory(category);
+    setVisibleCount(PAGE_SIZE);
+
+    // A new category is a new list, so start it from its top. The list's scroll margin is
+    // where it rests under the navbar; anything below that is already in view and stays put.
+    const list = listRef.current;
+    if (!list) return;
+    const restingTop = Number.parseFloat(getComputedStyle(list).scrollMarginTop);
+    if (list.getBoundingClientRect().top >= restingTop) return;
+    // Lenis owns the scroll position, so go through it or an in-flight glide carries on.
+    if (lenis) lenis.scrollTo(list, { immediate: true });
+    else list.scrollIntoView({ block: "start" });
+  };
+
   return (
-    <main className="min-h-screen text-white">
-      {/* Heading */}
-      <div className="flex flex-col items-center justify-center pt-20 pb-12 px-4 text-center">
-        <h1 className="text-3xl md:text-5xl lg:text-6xl font-medium mb-6 px-4 md:px-10 flex flex-wrap justify-center gap-2">
-          {phrases.map((phrase, idx) => (
-            <motion.span
-              key={idx}
-              initial={{ opacity: 0, y: 6, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{
-                duration: 1,
-                delay: idx * 0.4,
-                ease: [0.22, 1, 0.36, 1],
+    <main>
+      <PageHeader title="We Build. We Ship. We Win.">
+        A showcase of achievements by the talented members of PointBlank
+      </PageHeader>
+
+      <div className="wrap grid gap-8 pb-24 pt-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 md:pt-14">
+        <nav
+          aria-label="Categories"
+          className="-mx-5 flex gap-1 overflow-x-auto px-5 md:sticky md:top-24 md:mx-0 md:flex-col md:self-start md:overflow-visible md:px-0"
+        >
+          {categoryIndex.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => selectCategory(category.id)}
+              aria-pressed={activeCategory === category.id}
+              className="flex shrink-0 cursor-pointer items-baseline justify-between gap-3 border-b-2 border-transparent px-1 py-2 text-[15px] text-fg-muted transition-colors hover:text-fg aria-pressed:border-pbgreen aria-pressed:font-medium aria-pressed:text-fg md:border-b-0 md:border-l-2 md:py-1.5 md:pl-4 md:pr-0"
+            >
+              {category.label}
+              <span className="text-sm tabular-nums">{category.count}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div ref={listRef} className="min-w-0 scroll-mt-24">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <SearchField
+              value={searchQuery}
+              onChange={(value) => {
+                setSearchQuery(value);
+                setVisibleCount(PAGE_SIZE);
               }}
-            >
-              {phrase}
-              {idx < phrases.length - 1 ? "." : ""}
-            </motion.span>
-          ))}
-        </h1>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1.5, ease: [0.16, 1, 0.3, 1] }}
-          className="text-gray-400 text-base md:text-lg lg:text-xl text-lexend-300 font-light mb-6"
-        >
-          A showcase of achievements by the talented members of PointBlank
-        </motion.p>
-
-        {/* Stat pills */}
-        {statPills.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center justify-center gap-3 mb-6"
-          >
-            {statPills.map((pill, idx) => (
-              <motion.button
-                key={pill.filter}
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{
-                  duration: 0.5,
-                  delay: 1.9 + idx * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                onClick={() => setActiveCategory(pill.filter)}
-                className="flex flex-col items-center px-5 py-3 rounded-xl border border-pbborder bg-pbgray text-white hover:border-pbgreen/60 hover:bg-pbgreen/5 transition-all duration-200 cursor-pointer min-w-[90px]"
-              >
-                <span className="text-2xl font-semibold leading-none">
-                  {pill.count}
-                </span>
-                <span className="text-[11px] mt-1 text-current opacity-70 uppercase tracking-wide whitespace-nowrap">
-                  {pill.label}
-                </span>
-              </motion.button>
-            ))}
-          </motion.div>
-        )}
-
-        {authenticated && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.5 }}
-          >
-            <button
-              onClick={openAdd}
-              className="mb-4 px-6 py-2 bg-pbgreen text-black font-medium rounded-full hover:opacity-90 transition-opacity text-sm cursor-pointer"
-            >
-              + Add Achievement
-            </button>
-          </motion.div>
-        )}
-
-        {/* Filters */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-full"
-        >
-          {FILTER_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 md:px-5 py-1.5 md:py-2.5 rounded-full text-sm md:text-base uppercase cursor-pointer transition-colors duration-200
-                ${activeCategory === cat ? "bg-pbgreen text-black" : "bg-pbgray text-white/60"}`}
-            >
-              {cat}
-            </button>
-          ))}
-
-          <div className="flex items-center gap-2">
-            <div
-              className={`flex items-center overflow-hidden transition-all duration-300 ease-in-out bg-pbgray rounded-full ${
-                searchOpen ? "w-48 px-3" : "w-0 px-0"
-              }`}
-            >
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search members..."
-                className="bg-transparent text-white text-xs placeholder-white/40 outline-none w-full py-2"
-              />
-            </div>
-            <button
-              onClick={handleSearchToggle}
-              className="flex items-center justify-center w-9 h-9 rounded-full bg-pbgray text-white/60 hover:bg-pbgreen hover:text-black transition-all duration-200 cursor-pointer shrink-0"
-              aria-label={searchOpen ? "Close search" : "Open search"}
-            >
-              {searchOpen ? <X size={16} /> : <Search size={16} />}
-            </button>
+              placeholder="Search members..."
+              className="w-full sm:w-72"
+            />
+            {authenticated && (
+              <button onClick={openAdd} className="btn btn-solid">
+                + Add Achievement
+              </button>
+            )}
           </div>
-        </motion.div>
-      </div>
 
-      {/* Achievement Cards */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 2, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 sm:px-8 lg:px-15 pb-8 sm:pb-12 lg:pb-15"
-      >
-        {filteredDocs.length > 0 ? (
-          filteredDocs.map((doc, i) => (
-            <motion.div
-              key={doc._id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{
-                duration: 0.55,
-                delay: (i % 3) * 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="relative group"
+          {filteredDocs.length > 0 ? (
+            <div className="border-b border-rule">
+              {filteredDocs.slice(0, visibleCount).map((doc) => (
+                <AchievementCard
+                  key={doc._id}
+                  member={docToDisplayMember(doc)}
+                  activeFilters={getActiveFilters(activeCategory)}
+                  actions={
+                    authenticated && (
+                      <div className="mt-1 flex gap-4 text-sm">
+                        <button
+                          onClick={() => openEdit(doc)}
+                          className="cursor-pointer underline underline-offset-4"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => setDeleteDoc(doc)}
+                          className="cursor-pointer text-danger underline underline-offset-4"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="py-12 text-fg-muted">
+              No members found{searchQuery ? ` for "${searchQuery}"` : ""}.
+            </p>
+          )}
+
+          {visibleCount < filteredDocs.length && (
+            <button
+              onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+              className="btn btn-line mt-8"
             >
-              <AchievementCard
-                member={docToDisplayMember(doc)}
-                activeFilters={getActiveFilters(activeCategory)}
-              />
-              {authenticated && (
-                <div className="absolute top-3 right-3 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => openEdit(doc)}
-                    className="p-1.5 rounded-full bg-black/60 hover:bg-pbgreen hover:text-black text-white transition-colors cursor-pointer"
-                    title="Edit achievements"
-                  >
-                    <Pencil size={12} />
-                  </button>
-                  <button
-                    onClick={() => setDeleteDoc(doc)}
-                    className="p-1.5 rounded-full bg-black/60 hover:bg-red-500 text-white transition-colors cursor-pointer"
-                    title="Delete achievements"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          ))
-        ) : (
-          <p className="col-span-full text-center text-gray-400 py-12 text-lg">
-            No members found{searchQuery ? ` for "${searchQuery}"` : ""}.
-          </p>
-        )}
-      </motion.div>
+              View More
+            </button>
+          )}
+        </div>
+      </div>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
