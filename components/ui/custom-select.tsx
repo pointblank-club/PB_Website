@@ -2,7 +2,6 @@
 
 import React, { useState, useRef, useEffect, forwardRef, useId } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface Option {
   value: string;
@@ -126,16 +125,11 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
         />
 
         <div
-          className={`
-          w-full px-4 py-3 rounded-xl border cursor-pointer
-          bg-pbsurface text-white
-          focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20
-          transition-colors
-          flex items-center justify-between
-          ${error ? "border-red-500" : "border-white/10"}
-          ${isOpen ? "border-[#37ff00]/50 ring-1 ring-[#37ff00]/20" : ""}
-          ${disabled ? "opacity-50 cursor-not-allowed" : ""}
-        `}
+          className={`field flex cursor-pointer items-center justify-between ${
+            error ? "border-danger" : ""
+          } ${isOpen ? "border-fg" : ""} ${
+            disabled ? "cursor-not-allowed opacity-50" : ""
+          }`}
           onClick={() => !disabled && setIsOpen(!isOpen)}
           onKeyDown={handleKeyDown}
           tabIndex={disabled ? -1 : 0}
@@ -145,47 +139,26 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
           aria-haspopup="listbox"
           aria-disabled={disabled}
         >
-          <span className={selectedOption ? "text-white" : "text-white/50"}>
+          <span className={selectedOption ? "" : "text-fg-muted/70"}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
-          <motion.div
-            animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <ChevronDownIcon className="h-5 w-5 text-white/50" />
-          </motion.div>
+          <ChevronDownIcon
+            className={`size-5 text-fg-muted ${isOpen ? "rotate-180" : ""}`}
+          />
         </div>
 
-        <AnimatePresence>
-          {isOpen && !disabled && (
-            <motion.div
+        {isOpen && !disabled && (
+            <div
               id={dropdownId}
-              initial={{ opacity: 0, y: -4, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className="
-              absolute z-50 w-full mt-1
-              bg-pbsurface border border-white/10 rounded-xl shadow-lg
-              max-h-60 overflow-auto
-            "
+              className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xs border border-fg bg-surface"
               role="listbox"
             >
               {options.map((option, index) => (
                 <div
                   key={option.value}
-                  className={`
-                  px-4 py-3 cursor-pointer text-white
-                  transition-colors duration-150
-                  ${
-                    index === highlightedIndex
-                      ? "bg-[#37ff00]/20 text-[#2bcc00]"
-                      : "hover:bg-gray-800"
-                  }
-                  ${value === option.value ? "bg-[#37ff00]/10 text-[#37ff00]" : ""}
-                  ${index === 0 ? "rounded-t-xl" : ""}
-                  ${index === options.length - 1 ? "rounded-b-xl" : ""}
-                `}
+                  className={`cursor-pointer px-3.5 py-2.5 ${
+                    index === highlightedIndex ? "bg-page-sunk" : ""
+                  } ${value === option.value ? "font-medium" : ""}`}
                   onClick={() => handleOptionClick(option.value)}
                   onMouseEnter={() => setHighlightedIndex(index)}
                   role="option"
@@ -194,11 +167,10 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
                   {option.label}
                 </div>
               ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+        )}
 
-        {error && <p className="text-red-400 text-sm mt-1">{error}</p>}
+        {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       </div>
     );
   }
