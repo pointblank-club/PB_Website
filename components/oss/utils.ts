@@ -8,9 +8,8 @@ import type {
 } from "@/components/oss/types";
 
 export const TABS: Array<{ id: DashboardTab; label: string }> = [
-  { id: "dashboard", label: "DASHBOARD" },
-  { id: "organizations", label: "ORGANIZATIONS" },
-  { id: "contributors", label: "CONTRIBUTORS" },
+  { id: "organizations", label: "Organizations" },
+  { id: "contributors", label: "Contributors" },
 ];
 
 export const ORGANIZATION_SORT_OPTIONS: Array<{

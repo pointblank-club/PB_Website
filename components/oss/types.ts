@@ -46,6 +46,22 @@ export interface ContributorsResponse {
   data: ContributorEntry[];
 }
 
+/** One merged pull request from GET /api/contributions?view=prs */
+export interface MergedPr {
+  memberName: string;
+  username: string;
+  repoFullName: string;
+  orgLogin: string;
+  title: string;
+  url: string;
+  mergedAt: string;
+}
+
+/** GET /api/contributions?view=prs */
+export interface PrsResponse {
+  data: MergedPr[];
+}
+
 // ─── View-model types (consumed by components) ───────────────────────────────
 
 export interface OssOrganization {
@@ -100,7 +116,7 @@ export interface DashboardStats {
 
 // ─── Component prop / state types ────────────────────────────────────────────
 
-export type DashboardTab = "dashboard" | "organizations" | "contributors";
+export type DashboardTab = "organizations" | "contributors";
 
 export type OrganizationSortOptionId =
   | "totalContributions"

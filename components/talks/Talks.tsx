@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { useAuthStore } from "@/lib/store/auth";
 import {
   Dialog,
@@ -22,10 +21,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
-import { ChevronLeft, ChevronRight, UploadCloudIcon, XIcon } from "lucide-react";
+import { UploadCloudIcon, XIcon } from "lucide-react";
 import { type Talk } from "@/lib/db/models/talks";
 import { serializeId } from "@/lib/utils";
-import { LinkedIn } from "@/components/Icons";
+import ImageGallery from "@/components/ui/ImageGallery";
+import PageHeader from "@/components/ui/PageHeader";
+import SearchField from "@/components/ui/SearchField";
+import TabBar from "@/components/ui/TabBar";
 
 type TalkForm = {
   title: string;
@@ -68,63 +70,44 @@ const TEXT_FIELDS: {
     { label: "Link (Optional)", key: "link", type: "text", required: false },
   ];
 
-const TABS: TabType[] = ["all", "conference", "talks", "other"];
+const TABS: { id: TabType; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "conference", label: "Conference" },
+  { id: "talks", label: "Talks" },
+  { id: "other", label: "Other" },
+];
 
-const headingText = "We Speak. We Share. We Lead.";
-const phrases = headingText.split(". ");
+const PAGE_SIZE = 9;
 
-const SpeakerTube = ({ name, linkedin }: { name: string; linkedin?: string }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const sizingText = (
-    <div className="invisible px-3 py-1.5 text-base font-light font-lexend-300 whitespace-nowrap">
-      {name}
-    </div>
-  );
-
-  const front = (
-    <div className="absolute inset-0 flex items-center justify-center text-pbgreen font-light font-lexend-300 bg-black/40 rounded-full px-3 py-1.5 text-base text-center border border-transparent whitespace-nowrap">
-      {name}
-    </div>
-  );
-
-  if (!linkedin) {
-    return (
-      <div className="relative w-fit">
-        {sizingText}
-        {front}
-      </div>
-    );
-  }
-
+function Speakers({ names, linkedins }: { names: string; linkedins?: string }) {
+  const urls = linkedins ? linkedins.split(",") : [];
   return (
-    <div
-      className="relative w-fit cursor-pointer"
-      style={{ perspective: "1000px" }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={(e) => { e.stopPropagation(); window.open(linkedin, "_blank"); }}
-    >
-      {sizingText}
-      <motion.div
-        className="w-full h-full absolute inset-0"
-        style={{ transformStyle: "preserve-3d" }}
-        animate={{ rotateX: isHovered ? 180 : 0 }}
-        transition={{ duration: 0.4, ease: "easeInOut" }}
-      >
-        <div style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }} className="absolute inset-0">
-          {front}
-        </div>
-        <div
-          className="absolute inset-0 flex items-center justify-center bg-black/80 rounded-full border border-pbgreen/50 hover:border-pbgreen transition-colors"
-          style={{ transform: "rotateX(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
-        >
-          <LinkedIn className="h-5 w-5 text-pbgreen" />
-        </div>
-      </motion.div>
-    </div>
+    <p className="mt-1 text-[15px]">
+      {names.split(",").map((name, i) => {
+        // Some stored profile links have no scheme; without one the browser treats them as a path on this site.
+        const raw = urls[i]?.trim();
+        const url = raw && !/^https?:\/\//.test(raw) ? `https://${raw}` : raw;
+        return (
+          <span key={i}>
+            {i > 0 && ", "}
+            {url ? (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-rule underline-offset-4 hover:decoration-fg"
+              >
+                {name.trim()}
+              </a>
+            ) : (
+              name.trim()
+            )}
+          </span>
+        );
+      })}
+    </p>
   );
-};
+}
 
 const getLinkedinUsername = (url: string) => {
   try {
@@ -138,121 +121,13 @@ const getLinkedinUsername = (url: string) => {
   }
 };
 
-const TalkImageSlideshow = ({
-  images,
-  title,
-  isPlaying = false,
-}: {
-  images: string[];
-  title: string;
-  isPlaying?: boolean;
-}) => {
-  const [currentImg, setCurrentImg] = useState<number>(0);
-  const [isSelfHovered, setIsSelfHovered] = useState<boolean>(false);
-
-  const shouldPlay = isPlaying || isSelfHovered;
-  const activeImg = images.length > 0 ? currentImg % images.length : 0;
-
-  useEffect(() => {
-    if (images.length <= 1 || !shouldPlay) return;
-
-    const timer = setInterval(() => {
-      setCurrentImg((curr) => (curr + 1) % images.length);
-    }, 2000);
-
-    return () => clearInterval(timer);
-  }, [images.length, shouldPlay, currentImg]);
-
-  if (!images || images.length === 0) return null;
-
-  return (
-    <div
-      className="w-full aspect-3/2 overflow-hidden rounded-xl relative bg-pbgray"
-      onMouseEnter={() => setIsSelfHovered(true)}
-      onMouseLeave={() => setIsSelfHovered(false)}
-      onTouchStart={() => setIsSelfHovered(true)}
-    >
-      {/* Image nav prev */}
-      {images.length > 1 && (
-        <button
-          type="button"
-          aria-label="Previous image"
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center h-8 w-8 rounded-full bg-black/40 hover:bg-black/60 active:scale-95 backdrop-blur-sm text-white transition-all cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            setCurrentImg(
-              (curr) => (curr - 1 + images.length) % images.length,
-            );
-          }}
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
-      )}
-
-      {/* Image nav next */}
-      {images.length > 1 && (
-        <button
-          type="button"
-          aria-label="Next image"
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center h-8 w-8 rounded-full bg-black/40 hover:bg-black/60 active:scale-95 backdrop-blur-sm text-white transition-all cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            setCurrentImg((curr) => (curr + 1) % images.length);
-          }}
-        >
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      )}
-
-      {/* Dots */}
-      {images.length > 1 && (
-        <div className="absolute bottom-3 w-full flex justify-center items-center gap-1.5 z-10">
-          {images.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              aria-label={`Go to slide ${idx + 1}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                setCurrentImg(idx);
-              }}
-              className={`rounded-full transition-all cursor-pointer ${
-                activeImg === idx
-                  ? "w-4 h-2 bg-pbgreen"
-                  : "w-2 h-2 bg-white/40 hover:bg-white/60"
-              }`}
-            />
-          ))}
-        </div>
-      )}
-
-      {images.map((src, idx) => (
-        <Image
-          key={idx}
-          src={src}
-          alt={`${title} ${idx + 1}`}
-          fill
-          className={`w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
-            idx === activeImg ? "opacity-100" : "opacity-0"
-          }`}
-          priority={idx === 0}
-          sizes="(max-width: 1024px) 100vw, 600px"
-          draggable={false}
-        />
-      ))}
-    </div>
-  );
-};
-
-
-
 export default function Talks(props: { talks: Talk[] }) {
   const [talks, setTalks] = useState<Talk[]>(props.talks);
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const { authenticated, token } = useAuthStore();
-  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
 
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editTalk, setEditTalk] = useState<Talk | null>(null);
@@ -266,7 +141,6 @@ export default function Talks(props: { talks: Talk[] }) {
   const [deleteTarget, setDeleteTarget] = useState<Talk | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [searchQuery, setSearchQuery] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
     const params = new URLSearchParams(window.location.search);
@@ -430,283 +304,130 @@ export default function Talks(props: { talks: Talk[] }) {
     !form.speakers ||
     form.images.length === 0;
 
-  useEffect(() => {
-    let ticking = false;
-    const totalCards = filteredTalks.length;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          const windowHeight = window.innerHeight;
-          const centerY = windowHeight / 2;
-
-          cardsRef.current.forEach((card, index) => {
-            if (!card) return;
-            const parent = card.parentElement;
-            const rect = parent ? parent.getBoundingClientRect() : card.getBoundingClientRect();
-            const targetCenter = centerY + window.scrollY;
-            const distanceFromCenter =
-              rect.top + window.scrollY + rect.height / 2 - targetCenter;
-
-            const normalizedDistance = distanceFromCenter / windowHeight;
-
-            const clampedDistance = Math.max(
-              -1.5,
-              Math.min(1.5, normalizedDistance),
-            );
-
-            const rotation = clampedDistance * 35;
-            const zTranslation = Math.max(
-              -200,
-              Math.min(0, Math.abs(clampedDistance) * -200),
-            );
-
-            const opacity =
-              1 - Math.min(Math.abs(clampedDistance) * 0.8, 1);
-
-            const isFirstCard = index === 0;
-            const isLastCard = index === totalCards - 1;
-            const shouldBeFlat =
-              (isFirstCard && clampedDistance > 0) ||
-              (isLastCard && clampedDistance < 0);
-            const finalRotation = shouldBeFlat ? 0 : -rotation;
-            const finalZ = shouldBeFlat ? 0 : zTranslation;
-            const finalOpacity = shouldBeFlat ? 1 : opacity;
-
-            card.style.transform = `perspective(1000px) rotateX(${finalRotation}deg) translate3d(0, 0, ${finalZ}px)`;
-            card.style.opacity = String(finalOpacity);
-          });
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [filteredTalks.length]);
+  const updateSearch = (value: string) => {
+    const nextUrl = value
+      ? `${window.location.pathname}?${encodeURIComponent(value)}${window.location.hash}`
+      : `${window.location.pathname}${window.location.hash}`;
+    window.history.replaceState({}, "", nextUrl);
+    setSearchQuery(value || null);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   return (
-    <section className="overflow-x-hidden rounded-xl text-white py-8 md:py-12 text-lexend-300 min-h-xl">
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-10 lg:px-20 py-12 text-center">
-        {/* Heading */}
-        <div className="text-3xl md:text-5xl lg:text-6xl font-medium mb-6 px-4 md:px-10 flex flex-wrap justify-center gap-2">
-          {phrases.map((phrase, idx) => (
-            <motion.span
-              key={idx}
-              initial={{ opacity: 0, y: 6, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{
-                duration: 1,
-                delay: idx * 0.4,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              {phrase}
-              {idx < phrases.length - 1 ? "." : ""}
-            </motion.span>
-          ))}
-        </div>
+    <>
+      <PageHeader title="We Speak. We Share. We Lead.">
+        A showcase of talks and conferences by the talented members of Point
+        Blank.
+      </PageHeader>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1.5, ease: [0.16, 1, 0.3, 1] }}
-          className="text-gray-400 text-base md:text-lg lg:text-xl text-lexend-300 font-light mb-6"
-        >
-          A showcase of talks and conferences by the talented members of
-          <br />
-          Point Blank.
-        </motion.p>
+      <div className="wrap pb-24 pt-8 md:pt-12">
+        <TabBar
+          label="Talk types"
+          tabs={TABS}
+          active={activeTab}
+          onChange={(tab) => {
+            setActiveTab(tab);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        />
 
-        {authenticated && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 1.8 }}
-            className="flex justify-center mb-4"
-          >
-            <button
-              onClick={openAdd}
-              className="px-6 py-2 bg-pbgreen text-black font-medium rounded-full hover:opacity-90 transition-opacity text-sm cursor-pointer"
-            >
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <SearchField
+            value={searchQuery ?? ""}
+            onChange={updateSearch}
+            className="w-full sm:w-72"
+          />
+          {authenticated && (
+            <button onClick={openAdd} className="btn btn-solid">
               + Add Talk
             </button>
-          </motion.div>
+          )}
+        </div>
+
+        {filteredTalks.length === 0 && (
+          <p className="mt-12 text-fg-muted">No talks found.</p>
         )}
 
-        {/* Tabs */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-between gap-2 md:gap-3 mb-8 py-4 md:py-6"
-        >
-          <div className="flex flex-wrap items-center gap-2 md:gap-3">
-            {TABS.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 md:px-5 py-1.5 md:py-2.5 rounded-full text-sm md:text-base uppercase cursor-pointer ${activeTab === tab
-                  ? "bg-pbgreen text-black"
-                  : "bg-white/5 text-white/60"
-                  }`}
-              >
-                {tab === "all" ? "All" : tab}
-              </button>
-            ))}
-          </div>
-          <input
-            type="text"
-            placeholder="search"
-            value={searchQuery ?? ""}
-            onChange={(e) => {
-              const value = e.target.value;
-              const nextUrl = value
-                ? `${window.location.pathname}?${encodeURIComponent(value)}${window.location.hash}`
-                : `${window.location.pathname}${window.location.hash}`;
-              window.history.replaceState({}, "", nextUrl);
-              setSearchQuery(value || null);
-            }}
-            className="h-[42px] w-[200px] sm:w-[260px] rounded-full border border-transparent bg-[#222222] px-5 py-3 text-xs/relaxed font-medium text-white outline-none"
-          />
-        </motion.div>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredTalks.slice(0, visibleCount).map((talk, idx) => {
+            const id = String(talk._id);
+            const isExpanded = expanded === id;
+            return (
+              <article key={id} className="card flex flex-col">
+                <ImageGallery
+                  images={talk.images}
+                  alt={talk.title}
+                  priority={idx === 0}
+                />
 
-        {/* Talks list */}
-        <div>
-          {filteredTalks.length === 0 && (
-            <p className="text-gray-400 text-lg mt-8">No talks found.</p>
-          )}
+                <div className="flex min-w-0 flex-1 flex-col p-5">
+                  <h2 className="title-item wrap-break-word">{talk.title}</h2>
+                  <p className="mt-2 text-sm text-fg-muted">
+                    {talk.name},{" "}
+                    {new Date(talk.date).toLocaleDateString("en-US", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                  <Speakers
+                    names={talk.speakers}
+                    linkedins={talk.speakerLinkedins}
+                  />
+                  {isExpanded && (
+                    <p className="mt-3 text-[15px] text-fg-body wrap-break-word">
+                      {talk.description}
+                    </p>
+                  )}
 
-          {filteredTalks.map((talk, idx) => (
-            <motion.div
-              key={String(talk._id)}
-              initial={searchQuery ? false : { opacity: 0 }}
-              whileInView={searchQuery ? undefined : { opacity: 1 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{
-                duration: 0.25,
-                delay: idx === 0 ? 2 : 0.25,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="relative"
-            >
-              <div
-                key={String(talk._id)}
-                ref={(el) => {
-                  cardsRef.current[idx] = el;
-                }}
-                className="bg-pbgray rounded-xl max-w-screen-2xl mx-auto flex justify-center mb-16 px-4 md:px-10 lg:px-4"
-                onMouseEnter={() => setHoveredCardId(String(talk._id))}
-                onMouseLeave={() =>
-                  setHoveredCardId((curr) =>
-                    curr === String(talk._id) ? null : curr,
-                  )
-                }
-                onTouchStart={() => setHoveredCardId(String(talk._id))}
-                style={{
-                  willChange: 'transform, opacity',
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                }}
-              >
-                <div className="flex flex-col lg:flex-row items-start py-4 w-full">
-                  <div className="flex flex-col items-center w-full lg:w-125 xl:w-150 shrink-0">
-                    <TalkImageSlideshow
-                      images={talk.images}
-                      title={talk.title}
-                      isPlaying={hoveredCardId === String(talk._id)}
-                    />
-                    <div className="flex flex-row flex-wrap justify-center w-full gap-2 mt-4">
-                      {talk.speakers.split(",").map((speakerName, i) => {
-                        const linkedins = talk.speakerLinkedins ? talk.speakerLinkedins.split(",") : [];
-                        const linkedin = linkedins[i] && linkedins[i].trim() ? linkedins[i].trim() : undefined;
-                        return <SpeakerTube key={i} name={speakerName.trim()} linkedin={linkedin} />;
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-start w-full px-0 lg:px-8 lg:min-h-[333px] xl:min-h-[400px] justify-between mt-6 lg:mt-0">
-                    <div>
-                      <h2 className="text-pbgreen font-normal text-2xl md:text-3xl lg:text-4xl leading-snug mb-4 max-w-4xl text-left break-words">
-                        {talk.title}
-                      </h2>
-                      <div className="flex-1 text-gray-400 text-sm md:text-base leading-relaxed max-w-3xl text-left break-words">
-                        <motion.div
-                          animate={{
-                            maxHeight: expanded === String(talk._id) ? 1000 : 120,
-                          }}
-                          transition={{ duration: 0.3, ease: "easeInOut" }}
-                          style={{ overflow: "hidden" }}
-                        >
-                          <p className={expanded === String(talk._id) ? "" : "line-clamp-4"}>
-                            {talk.description}
-                          </p>
-                        </motion.div>
-                      </div>
-                    </div>
-
-                    <div className="w-full">
-                      <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-4">
+                  <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 text-sm">
+                    <button
+                      className="cursor-pointer underline decoration-rule underline-offset-4 hover:decoration-fg"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpanded(isExpanded ? null : id)}
+                    >
+                      {isExpanded ? "Read Less" : "Read More"}
+                    </button>
+                    {talk.link && (
+                      <a
+                        href={talk.link.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium underline decoration-pbgreen decoration-2 underline-offset-4"
+                      >
+                        Watch here
+                      </a>
+                    )}
+                    {authenticated && (
+                      <>
                         <button
-                          className="bg-pbsurface min-h-[40px] py-2.5 px-5 md:min-h-[44px] md:px-8 md:py-3.5 text-xs md:text-sm text-white rounded-2xl cursor-pointer border border-transparent hover:border-pbgreen transition-colors active:scale-95 inline-flex items-center justify-center"
-                          onClick={() =>
-                            setExpanded(
-                              expanded === String(talk._id)
-                                ? null
-                                : String(talk._id),
-                            )
-                          }
+                          onClick={() => openEdit(talk)}
+                          className="cursor-pointer underline underline-offset-4"
                         >
-                          {expanded === String(talk._id)
-                            ? "Read Less"
-                            : "Read More"}
+                          Edit
                         </button>
-
-                        {expanded === String(talk._id) && talk.link ? (
-                          <a
-                            href={talk.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="bg-pbsurface min-h-[40px] py-2.5 px-5 md:min-h-[44px] md:px-8 md:py-3.5 text-xs md:text-sm text-pbgreen rounded-2xl font-medium hover:opacity-90 transition-opacity inline-flex items-center justify-center"
-                          >
-                            Watch here
-                          </a>
-                        ) : (
-                          <span className="bg-pbsurface min-h-[40px] py-2.5 px-5 md:min-h-[44px] md:px-8 md:py-3.5 text-xs md:text-sm text-white rounded-2xl inline-flex items-center justify-center">
-                            {talk.name} | {new Date(talk.date).toLocaleDateString("en-US", {
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </span>
-                        )}
-                      </div>
-
-                      {authenticated && (
-                        <div className="flex gap-2 mt-4">
-                          <button
-                            onClick={() => openEdit(talk)}
-                            className="px-3 py-1 text-xs bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors cursor-pointer"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => setDeleteTarget(talk)}
-                            className="px-3 py-1 text-xs bg-red-500/20 hover:bg-red-500/40 text-red-400 rounded-full transition-colors cursor-pointer"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                        <button
+                          onClick={() => setDeleteTarget(talk)}
+                          className="cursor-pointer text-danger underline underline-offset-4"
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </article>
+            );
+          })}
         </div>
+
+        {visibleCount < filteredTalks.length && (
+          <button
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            className="btn btn-line mt-10"
+          >
+            View More
+          </button>
+        )}
       </div>
 
       {/* Add / Edit Dialog */}
@@ -888,6 +609,6 @@ export default function Talks(props: { talks: Talk[] }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </>
   );
 }

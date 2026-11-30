@@ -2,7 +2,6 @@
 
 import { useState, useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { useAuthStore } from "@/lib/store/auth";
 import {
   Dialog,
@@ -17,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { PlusIcon, Trash2Icon, UploadCloudIcon, XIcon } from "lucide-react";
 import LoreCard from "@/components/lore/LoreCard";
+import PageHeader from "@/components/ui/PageHeader";
 import LoreType from "@/types/lore/loreType";
 import { serializeId } from "@/lib/utils";
 
@@ -52,7 +52,6 @@ const TEXT_FIELDS: {
 
 export default function Lore(props: { lores: LoreType[] }) {
   const [lores, setLores] = useState<LoreType[]>(props.lores);
-  const [hoveredLoreId, setHoveredLoreId] = useState<string | null>(null);
   const { authenticated, token } = useAuthStore();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -227,74 +226,33 @@ export default function Lore(props: { lores: LoreType[] }) {
 
   return (
     <>
-      {/* Header */}
-      <div className="flex justify-center items-end pb-10 w-full h-55 p-5 text-5xl md:text-6xl text-white">
-        <motion.span
-          initial={{ opacity: 0, y: 6, filter: "blur(8px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          Our Lore
-        </motion.span>
-      </div>
+      <PageHeader title="Our Lore">
+        Every line of code tells a story, but our greatest tales are written
+        in the adventures we share. Here are the chronicles of our coding
+        club&apos;s journeys, where friendship and innovation intertwine.
+      </PageHeader>
 
-      <div className="flex px-5 justify-center w-full mb-10 md:mb-16 text-center">
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="text-pbtext font-light text-xl md:text-2xl lg:text-3xl max-w-300"
-        >
-          Every line of code tells a story, but our greatest tales are written
-          in the adventures we share. Here are the chronicles of our coding
-          club&apos;s journeys, where friendship and innovation intertwine.
-        </motion.p>
-      </div>
-
-      {authenticated && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-          className="w-full flex justify-center mb-8"
-        >
-          <button
-            onClick={openAdd}
-            className="px-8 py-3 bg-pbgreen text-black font-medium rounded-full hover:opacity-90 transition-opacity text-base cursor-pointer"
-          >
+      <div className="wrap pb-24 pt-10 md:pt-16">
+        {authenticated && (
+          <button onClick={openAdd} className="btn btn-solid mb-12">
             + Add Lore
           </button>
-        </motion.div>
-      )}
-
-      {/* Lore list */}
-      <div>
-        {lores.length === 0 && (
-          <p className="text-pbtext text-lg text-center mt-8 mb-16">
-            No lore found.
-          </p>
         )}
 
-        {lores.map((lore, index) => (
-          <motion.div
-            key={lore._id}
-            initial={index == 0 ? { opacity: 0, y: 50 } : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={index == 0?{ duration: 0.6, delay: 0.6, ease: [0.22, 1, 0.36, 1]}:{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          >
+        {lores.length === 0 && <p className="text-fg-muted">No lore found.</p>}
+
+        <div className="space-y-14 md:space-y-20">
+          {lores.map((lore, index) => (
             <LoreCard
+              key={lore._id}
               {...lore}
-              isPlaying={hoveredLoreId === lore._id}
-              onHover={() => setHoveredLoreId(lore._id)}
-              onLeave={() =>
-                setHoveredLoreId((curr) => (curr === lore._id ? null : curr))
-              }
+              flip={index % 2 === 1}
+              priority={index === 0}
               onEdit={authenticated ? () => openEdit(lore) : undefined}
               onDelete={authenticated ? () => setDeleteTarget(lore) : undefined}
             />
-          </motion.div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* Add / Edit Dialog */}

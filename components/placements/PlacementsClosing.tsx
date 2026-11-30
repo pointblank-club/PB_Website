@@ -1,56 +1,37 @@
-"use client";
-
 import Link from "next/link";
-import FadeIn from "@/components/FadeIn";
 
 export default function PlacementsClosing() {
   return (
-    <section
-      id="placements-closing"
-      className="relative text-white px-4 sm:px-10 lg:px-20 pt-24 pb-24"
-    >
-      <div className="max-w-8xl mx-auto">
-        <FadeIn>
-          <div className="rounded-4xl border border-pbborder bg-pbcard p-8 sm:p-12 lg:p-16">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-              <div>
-                <h3 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight">
-                  Hire from this <br className="hidden sm:block" />
-                  list <span className="text-pbgreen">next year.</span>
-                </h3>
-                <p className="mt-4 max-w-xl text-sm sm:text-base text-white/65 leading-relaxed">
-                  Point Blank is a student-run community of builders who
-                  don&apos;t wait to be hand-fed problems. Post a role on our
-                  careers portal and we&apos;ll get it in front of the batch.
-                </p>
-              </div>
-              <div className="flex flex-col gap-5 shrink-0">
-                <a
-                  href="https://careers.pointblank.club/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-pbgreen px-6 py-3 text-sm font-semibold text-black hover:brightness-110 transition-all"
-                >
-                  Hire from PB →
-                </a>
-                <Link
-                  href="/members"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm text-white hover:bg-white/5 transition-all"
-                >
-                  Meet the members
-                </Link>
-              </div>
-            </div>
-          </div>
-        </FadeIn>
-
-        <FadeIn delay={0.15}>
-          <p className="mt-10 text-center text-xs text-white/35 max-w-2xl mx-auto leading-relaxed">
-            Data reflects offers received by the Point Blank cohort, Class of
-            2026. Out of respect for individual privacy, names are not
-            displayed.
-          </p>
-        </FadeIn>
+    <section id="placements-closing" className="bg-ink py-16 text-white md:py-24">
+      <div className="wrap">
+        <h2 className="title-page max-w-[14ch]">
+          Hire from this list next year.
+        </h2>
+        <p className="mt-5 max-w-[56ch] text-mist">
+          Point Blank is a student-run community of builders who don&apos;t
+          wait to be hand-fed problems. Post a role on our careers portal and
+          we&apos;ll get it in front of the batch.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a
+            href="https://careers.pointblank.club/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-green"
+          >
+            Hire from PB
+          </a>
+          <Link
+            href="/members"
+            className="btn border border-ink-rule hover:border-white"
+          >
+            Meet the members
+          </Link>
+        </div>
+        <p className="mt-12 max-w-[70ch] text-[13px] text-mist-faint">
+          Data reflects offers received by the Point Blank cohort, Class of
+          2026. Out of respect for individual privacy, names are not displayed.
+        </p>
       </div>
     </section>
   );

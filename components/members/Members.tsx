@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import Card from "@/components/members/MembersCard";
-import CollapsibleSection from "@/components/members/Collapsible";
+import PageHeader from "@/components/ui/PageHeader";
+import TabBar from "@/components/ui/TabBar";
 import RecruitmentBanner from "@/components/members/RecruitmentBanner";
 import { useAuthStore } from "@/lib/store/auth";
 import {
@@ -68,7 +68,10 @@ const headings = [
   "Third Year",
   "Second Year",
   "First Year",
-];
+] as const;
+type Heading = (typeof headings)[number];
+
+const groupTabs = headings.map((heading) => ({ id: heading, label: heading }));
 
 function groupMembers(members: Member[]): Record<string, Member[]> {
   const groups: Record<string, Member[]> = {
@@ -111,7 +114,7 @@ const TEXT_FIELDS: {
 ];
 
 export default function Members(props: { members: Member[] }) {
-  const [openIndex, setOpenIndex] = useState<number>(-1);
+  const [activeGroup, setActiveGroup] = useState<Heading>("Current Leads");
   const [members, setMembers] = useState<Member[]>(props.members);
   const { authenticated, token } = useAuthStore();
 
@@ -126,11 +129,6 @@ export default function Members(props: { members: Member[] }) {
 
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [flippedId, setFlippedId] = useState<string | null>(null);
-
-  const handleToggle = (index: number) => {
-    setOpenIndex(openIndex === index ? -1 : index);
-  };
 
   const openAdd = () => {
     setEditMember(null);
@@ -153,10 +151,6 @@ export default function Members(props: { members: Member[] }) {
     });
     setUploadError(null);
     setModalOpen(true);
-  };
-
-  const handleFlip = (id: string) => {
-    setFlippedId(flippedId === id ? null : id);
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -265,108 +259,62 @@ export default function Members(props: { members: Member[] }) {
     }
   };
 
-  const grouped = groupMembers(members);
-  const isAnyOpen = openIndex !== -1;
+  const visibleMembers = groupMembers(members)
+    [activeGroup].slice()
+    .sort((a, b) => {
+      if (activeGroup === "Current Leads") {
+        const yearDiff = (yearOrder[a.year] ?? 99) - (yearOrder[b.year] ?? 99);
+        if (yearDiff !== 0) return yearDiff;
+      }
+      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+    });
 
   return (
-    <div className="flex flex-col justify-center items-center w-full h-full space-y-4 mt-24">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="flex flex-col items-center justify-center gap-4 mb-8 md:mb-12"
-      >
-        <h1 className="text-lexend font-normal text-4xl md:text-6xl leading-tight">
-          <span className="text-pbgreen">{"<. > "}</span>
-          <span className="text-white">Members</span>
-        </h1>
+    <>
+      <PageHeader title="Members">
         {authenticated && (
-          <button
-            onClick={openAdd}
-            className="mt-2 px-6 py-2 bg-pbgreen text-black font-medium rounded-full hover:opacity-90 transition-opacity text-sm cursor-pointer"
-          >
+          <button onClick={openAdd} className="btn btn-green">
             + Add Member
           </button>
         )}
-      </motion.div>
+      </PageHeader>
 
-      {/* Member sections */}
+      <div className="wrap pb-24 pt-8 md:pt-12">
+        <TabBar
+          label="Member groups"
+          tabs={groupTabs}
+          active={activeGroup}
+          onChange={setActiveGroup}
+        />
 
-      <div className="w-full max-w-8xl px-4 md:px-6 lg:px-8 md:mt-24 mt-8">
-        <div className="rounded-2xl overflow-hidden">
-          {headings.map((heading, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{
-                duration: 0.5,
-                delay: index * 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className={`transition-colors duration-500 border-b last:border-b-0 border-pbtext ${
-                index === headings.length - 1 || openIndex === index
-                  ? "border-b-0"
-                  : "border-b border-pbtext"
-              }`}
-            >
-              <CollapsibleSection
-                heading={heading}
-                isOpen={openIndex === index}
-                isAnySectionOpen={isAnyOpen}
-                onToggle={() => handleToggle(index)}
-                content={
-                  <div className="flex flex-col items-center space-y-6 w-full pt-4 pb-8">
-                    {heading === "First Year" && <RecruitmentBanner />}
-                    <div
-                      className={`grid justify-items-center gap-y-12 gap-x-6 md:gap-x-8 lg:gap-x-10 w-full max-w-7xl mx-auto grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`}
-                    >
-                      {grouped[heading]
-                        ?.slice()
-                        .sort((a, b) => {
-                          if (heading === "Current Leads") {
-                            const yearDiff =
-                              (yearOrder[a.year] ?? 99) -
-                              (yearOrder[b.year] ?? 99);
-                            if (yearDiff !== 0) return yearDiff;
-                          }
-                          return a.name.localeCompare(b.name, undefined, {
-                            sensitivity: "base",
-                          });
-                        })
-                        .map((profile) => (
-                          <Card
-                            key={profile._id}
-                            name={profile.name}
-                            role={profile.role}
-                            company={profile.company ?? ""}
-                            linkedInUrl={profile.linkedInUrl ?? ""}
-                            imageUrl={profile.imageUrl ?? ""}
-                            leadDesc={
-                              heading === "Current Leads"
-                                ? (profile.leadDesc ?? "")
-                                : undefined
-                            }
-                            isAdmin={authenticated}
-                            onEdit={() => openEdit(profile)}
-                            onDelete={() => setDeleteTarget(profile)}
-                            isFlipped={flippedId === profile._id}
-                            onFlip={() => handleFlip(profile._id)}
-                            isAlumni={heading === "Alumni"}
-                          />
-                        ))}
-                    </div>
-                  </div>
-                }
-              />
-            </motion.div>
-          ))}
+        <div className="mt-10">
+          {activeGroup === "First Year" && <RecruitmentBanner />}
+          {visibleMembers.length === 0 ? (
+            <p className="text-fg-muted">No members here yet.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+              {visibleMembers.map((profile) => (
+                <Card
+                  key={profile._id}
+                  name={profile.name}
+                  role={profile.role}
+                  company={profile.company ?? ""}
+                  linkedInUrl={profile.linkedInUrl ?? ""}
+                  imageUrl={profile.imageUrl ?? ""}
+                  leadDesc={
+                    activeGroup === "Current Leads"
+                      ? (profile.leadDesc ?? "")
+                      : undefined
+                  }
+                  isAdmin={authenticated}
+                  onEdit={() => openEdit(profile)}
+                  onDelete={() => setDeleteTarget(profile)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
-
-      <div className="h-24 w-full shrink-0" />
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
@@ -566,6 +514,6 @@ export default function Members(props: { members: Member[] }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

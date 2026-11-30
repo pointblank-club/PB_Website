@@ -4,8 +4,8 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { years, branches } from "@/lib/constants/dropdownOptions";
 import Success from "./success";
 import toast from "react-hot-toast";
-import { motion } from "framer-motion";
 import CustomSelect from "@/components/ui/custom-select";
+import PageHeader from "@/components/ui/PageHeader";
 import ReviewInformationForm from "./recruitmentForm/ReviewInformationForm";
 import posthog from "posthog-js";
 
@@ -168,7 +168,7 @@ const RecruitmentForm: React.FC = () => {
 
   if (isSuccess) {
     return (
-      <div className="my-9">
+      <div>
         <Success
           message="Registration Successful! Good Luck for the Test!"
           joinLink="https://chat.whatsapp.com/GBk0QHwhtUi35fFAZZGVRI?s=sw&p=a&mlu=4"
@@ -203,40 +203,19 @@ const RecruitmentForm: React.FC = () => {
 
   return (
     <>
-      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-[900px] mx-auto p-6 sm:p-8 lg:p-10 rounded-3xl bg-[#141414] shadow-2xl border border-white/10">
-          <motion.div
-            className="mb-4 text-center"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#37ff00] to-[#2bcc00] bg-clip-text text-transparent">
-              Recruitment Form
-            </h1>
-          </motion.div>
+      <PageHeader title="Recruitment Form" />
+      <div className="wrap pb-24 pt-10 md:pt-14">
+        <div className="max-w-[720px]">
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             <div className="space-y-6">
-              <motion.div
-                className="text-center mb-6"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-              >
-                <h5 className="text-sm text-white/50">
-                  <span className="text-red-500"> * </span>Fields are required
-                </h5>
-              </motion.div>
+              <p className="text-sm text-fg-muted">
+                <span className="text-danger"> * </span>Fields are required
+              </p>
 
-              <motion.div
-                className="space-y-2"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-              >
-                <label className="block text-sm font-medium text-white/60">
-                  Full Name<span className="text-red-500"> * </span>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-fg-body">
+                  Full Name<span className="text-danger"> * </span>
                 </label>
                 <input
                   {...register("name", {
@@ -251,24 +230,19 @@ const RecruitmentForm: React.FC = () => {
                   name="name"
                   type="text"
                   placeholder="Enter your full name"
-                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-pbsurface text-white placeholder:text-white/25 focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20 transition-colors"
+                  className="field"
                 />
                 {errors.name && (
-                  <p className="text-red-400 text-sm mt-1">
+                  <p className="mt-1 text-sm text-danger">
                     {errors.name.message}
                   </p>
                 )}
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-              >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-white/60">
-                    Branch<span className="text-red-500"> * </span>
+                  <label className="block text-sm font-medium text-fg-body">
+                    Branch<span className="text-danger"> * </span>
                   </label>
                   <CustomSelect
                     {...register("branch", {
@@ -289,8 +263,8 @@ const RecruitmentForm: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-white/60">
-                    Year of Study<span className="text-red-500"> * </span>
+                  <label className="block text-sm font-medium text-fg-body">
+                    Year of Study<span className="text-danger"> * </span>
                   </label>
                   <CustomSelect
                     {...register("year_of_study", {
@@ -309,20 +283,15 @@ const RecruitmentForm: React.FC = () => {
                     error={errors.year_of_study?.message}
                   />
                 </div>
-              </motion.div>
+              </div>
 
               {display && (
-                <motion.div
-                  className="space-y-2"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.4 }}
-                >
+                <div className="space-y-2">
                   {mode === true ? (
                     <>
-                      <label className="block text-sm font-medium text-white/60">
+                      <label className="block text-sm font-medium text-fg-body">
                         Admission Number (For 1st Years)
-                        <span className="text-red-500"> * </span>
+                        <span className="text-danger"> * </span>
                       </label>
                       <input
                         {...register("college_id", {
@@ -336,14 +305,14 @@ const RecruitmentForm: React.FC = () => {
                         name="college_id"
                         type="text"
                         placeholder="Enter admission number (e.g., 19ABCD1234)"
-                        className="w-full px-4 py-3 rounded-xl border border-white/10 bg-pbsurface text-white placeholder:text-white/25 focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20 transition-colors"
+                        className="field"
                       />
                     </>
                   ) : (
                     <>
-                      <label className="block text-sm font-medium text-white/60">
+                      <label className="block text-sm font-medium text-fg-body">
                         USN
-                        <span className="text-red-500"> * </span>
+                        <span className="text-danger"> * </span>
                       </label>
                       <input
                         {...register("college_id", {
@@ -357,28 +326,23 @@ const RecruitmentForm: React.FC = () => {
                         name="college_id"
                         type="text"
                         placeholder="Enter your USN (e.g., 1DS21CS123)"
-                        className="w-full px-4 py-3 rounded-xl border border-white/10 bg-pbsurface text-white placeholder:text-white/25 focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20 transition-colors"
+                        className="field"
                       />
                     </>
                   )}
                   {errors.college_id && (
-                    <p className="text-red-400 text-sm mt-1">
+                    <p className="mt-1 text-sm text-danger">
                       {errors.college_id.message}
                     </p>
                   )}
-                </motion.div>
+                </div>
               )}
 
-              <motion.div
-                className="space-y-2"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.5 }}
-              >
-                <label className="block text-sm font-medium text-white/60">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-fg-body">
                   <div className="flex items-center gap-2">
                     <span>
-                      Email<span className="text-red-500"> * </span>
+                      Email<span className="text-danger"> * </span>
                     </span>
                   </div>
                 </label>
@@ -393,24 +357,19 @@ const RecruitmentForm: React.FC = () => {
                   name="email"
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-pbsurface text-white placeholder:text-white/25 focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20 transition-colors"
+                  className="field"
                 />
                 {errors.email && (
-                  <p className="text-red-400 text-sm mt-1">
+                  <p className="mt-1 text-sm text-danger">
                     {errors.email.message}
                   </p>
                 )}
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="space-y-2"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.7 }}
-              >
-                <label className="block text-sm font-medium text-white/60">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-fg-body">
                   WhatsApp Number
-                  <span className="text-red-500"> * </span>
+                  <span className="text-danger"> * </span>
                 </label>
                 <input
                   {...register("whatsapp_number", {
@@ -424,24 +383,19 @@ const RecruitmentForm: React.FC = () => {
                   maxLength={10}
                   name="whatsapp_number"
                   placeholder="Enter your WhatsApp number"
-                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-pbsurface text-white placeholder:text-white/25 focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20 transition-colors"
+                  className="field"
                 />
                 {errors.whatsapp_number && (
-                  <p className="text-red-400 text-sm mt-1">
+                  <p className="mt-1 text-sm text-danger">
                     {errors.whatsapp_number.message}
                   </p>
                 )}
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="space-y-2"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.8 }}
-              >
-                <label className="block text-sm font-medium text-white/60">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-fg-body">
                   Tell us something about yourself (max 150 words)
-                  <span className="text-red-500"> * </span>
+                  <span className="text-danger"> * </span>
                 </label>
                 <textarea
                   {...register("about", {
@@ -460,29 +414,24 @@ const RecruitmentForm: React.FC = () => {
                   rows={6}
                   maxLength={1500}
                   placeholder="I am a..."
-                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-pbsurface text-white placeholder:text-white/25 focus:outline-none focus:border-[#37ff00]/50 focus:ring-1 focus:ring-[#37ff00]/20 transition-colors resize-none"
+                  className="field resize-none"
                 />
                 {errors.about && (
-                  <p className="text-red-400 text-sm mt-1">
+                  <p className="mt-1 text-sm text-danger">
                     {errors.about.message}
                   </p>
                 )}
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="pt-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.9 }}
-              >
+              <div className="pt-4">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-[#37ff00] text-black font-semibold rounded-xl py-3 px-6 hover:bg-[#37ff00]/90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm"
+                  className="btn btn-solid w-full py-3"
                 >
                   {isSubmitting ? "Processing..." : "Review Information"}
                 </button>
-              </motion.div>
+              </div>
             </div>
           </form>
         </div>

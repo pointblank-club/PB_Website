@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PlacementsPage() {
   return (
-    <main className="bg-pbpages">
+    <main>
       <PlacementsHero />
       <PlacementsStats />
       <CompanyGrid />

@@ -14,7 +14,7 @@ export default async function OssPage() {
   const data = await getOssDashboardData();
 
   return (
-    <section className="w-full" id="oss">
+    <section id="oss">
       <OssDashboard data={data} />
     </section>
   );
