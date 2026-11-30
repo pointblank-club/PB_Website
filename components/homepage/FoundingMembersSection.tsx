@@ -1,8 +1,5 @@
-"use client";
-
-import React from "react";
-import FadeIn from "@/components/FadeIn";
-import FoundingMemberCard from "@/components/homepage/FoundingMemberCard";
+import Image from "next/image";
+import SectionRow from "@/components/ui/SectionRow";
 import mohitImg from "@/public/images/mohit.webp";
 import soumyaImg from "@/public/images/soumya.webp";
 import ashutoshImg from "@/public/images/ashutosh.webp";
@@ -29,48 +26,38 @@ const members = [
 ];
 
 export default function FoundingMembersSection() {
-  const [flippedIndex, setFlippedIndex] = React.useState<number | null>(null);
-
-  const handleFlip = (i: number) => {
-    setFlippedIndex(flippedIndex === i ? null : i);
-  };
-
   return (
-    <section
-      id="founding-members"
-      className="text-white pt-20 px-4 sm:px-10 lg:px-20"
-    >
-      <div className="max-w-8xl mx-auto">
-        <FadeIn className="text-center mb-4">
-          <h2 className="text-4xl font-bold text-white">
-            Our <span className="text-pbgreen">Founding</span> Members
-          </h2>
-        </FadeIn>
-        <FadeIn
-          delay={0.1}
-          className="text-center text-white/70 text-sm max-w-xl mx-auto mb-16"
-        >
-          <p>
-            Point Blank is a passion project, born from a shared excitement to
-            build and lead a platform for like-minded, driven students to come
-            together and learn from each other.
-          </p>
-        </FadeIn>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mx-auto">
-          {members.map(({ name, bio, img, linkedin }, i) => (
-            <FadeIn key={i} delay={i * 0.12} className="h-full">
-              <FoundingMemberCard
-                name={name}
-                bio={bio}
-                img={img}
-                linkedin={linkedin}
-                isFlipped={flippedIndex === i}
-                onFlip={() => handleFlip(i)}
+    <div id="founding-members">
+      <SectionRow title="Our Founding Members" divider={false}>
+        <p className="lede max-w-[46ch]">
+          Point Blank is a passion project, born from a shared excitement to
+          build and lead a platform for like-minded, driven students to come
+          together and learn from each other.
+        </p>
+        <div className="mt-11 grid gap-9 sm:grid-cols-3 sm:gap-8">
+          {members.map((member) => (
+            <article key={member.name}>
+              <Image
+                src={member.img}
+                alt={member.name}
+                sizes="(max-width: 640px) 132px, 270px"
+                className="aspect-square w-33 rounded-xs object-cover sm:w-full"
               />
-            </FadeIn>
+              <h3 className="mb-2 mt-4 text-[19px] font-medium tracking-[-0.02em]">
+                <a
+                  href={member.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {member.name}
+                </a>
+              </h3>
+              <p className="text-[15px] text-fg-body">{member.bio}</p>
+            </article>
           ))}
         </div>
-      </div>
-    </section>
+      </SectionRow>
+    </div>
   );
 }

@@ -5,7 +5,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import HeroSection from "@/components/homepage/HeroSection";
 import Recruitment from "@/components/ui/Recruitment";
 import MissionVisionSection from "@/components/homepage/MissionVisionSection";
-import CardStack from "@/components/homepage/CardStack";
+import CommunityStories from "@/components/homepage/CommunityStories";
+import HomeStats from "@/components/homepage/HomeStats";
 import DomainsSection from "@/components/homepage/DomainsSection";
 import ActivitiesSection from "@/components/homepage/ActivitiesSection";
 import FoundingMembersSection from "@/components/homepage/FoundingMembersSection";
@@ -39,8 +40,9 @@ export default function Home() {
         <Recruitment />
         <HeroSection />
       </div>
+      <HomeStats />
       <MissionVisionSection />
-      <CardStack />
+      <CommunityStories />
       <DomainsSection />
       <ActivitiesSection />
       <FoundingMembersSection />
