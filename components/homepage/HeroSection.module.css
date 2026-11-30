@@ -8,7 +8,7 @@
   isolation: isolate;
   overflow: hidden;
   min-height: max(780px, 100svh);
-  margin-top: -86px;
+  margin-top: -64px;
   touch-action: pan-y pinch-zoom;
   color: white;
   background: #030909;
@@ -113,7 +113,7 @@
 }
 
 .scrim { position: absolute; inset: 0; z-index: -3; pointer-events: none; background: linear-gradient(180deg, #03090944, transparent 22%, transparent 80%, #030909 100%); }
-.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 140px; z-index: -2; pointer-events: none; background: linear-gradient(180deg, #1110, var(--color-pbpages, #111)); }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 140px; z-index: -2; pointer-events: none; background: linear-gradient(180deg, #0000, var(--color-ink, #000)); }
 .inner { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: inherit; max-width: 1760px; margin: 0 auto; padding: 180px 5.5% 80px; }
 .copy { --scroll: 35px; display: flex; flex-direction: column; align-items: center; width: 43%; margin-left: auto; text-align: center; }
 .heading { margin: 0; font-size: clamp(54px, 5.2vw, 92px); font-weight: 600; line-height: 1.04; letter-spacing: -.065em; }

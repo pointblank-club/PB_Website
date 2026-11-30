@@ -5,7 +5,7 @@ export default function LoadingBrackets() {
     <div className="relative flex min-h-screen items-center justify-center">
       <svg className="h-15 w-30" viewBox="0 0 120 60" aria-hidden="true">
         <path
-          className="fill-none stroke-pbgreen stroke-5 stroke-round animate-[draw_1.5s_ease-in-out_infinite]"
+          className="fill-none stroke-current stroke-5 stroke-round animate-[draw_1.5s_ease-in-out_infinite]"
           style={{
             strokeDasharray: 100,
             strokeDashoffset: 100,
@@ -15,7 +15,7 @@ export default function LoadingBrackets() {
         />
 
         <path
-          className="fill-none stroke-pbgreen stroke-5 stroke-round animate-[draw_1.5s_ease-in-out_infinite]"
+          className="fill-none stroke-current stroke-5 stroke-round animate-[draw_1.5s_ease-in-out_infinite]"
           style={{
             strokeDasharray: 100,
             strokeDashoffset: 100,

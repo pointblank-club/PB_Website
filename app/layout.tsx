@@ -90,7 +90,7 @@ export default async function RootLayout({
         <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
       )}
 
-      <body className={`bg-pbpages ${lexand.className}`}>
+      <body className={`bg-page text-fg ${lexand.className}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationJsonLd) }}

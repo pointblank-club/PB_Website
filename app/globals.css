@@ -16,6 +16,21 @@
   --color-pbmuted: #8e8e93;
   --color-pbdarkgray: #1a1a1a;
   --color-pbborder: #262626;
+
+  /* Public pages are pure black; hairlines separate the bands (navbar, page
+     headers, footer). The pb* greys above remain for the admin screens. */
+  --color-ink: #000;
+  --color-ink-rule: #1f1f1f;
+  --color-mist: #aab4ac;
+  --color-mist-faint: #78827b;
+  --color-page: #000;
+  --color-page-sunk: #161616;
+  --color-surface: #0b0b0b;
+  --color-rule: #242424;
+  --color-fg: #eef2ee;
+  --color-fg-body: #b9c2bb;
+  --color-fg-muted: #8a948d;
+  --color-danger: #ff7b6b;
 }
 
 img {
@@ -148,6 +163,126 @@ img {
   }
   html {
     @apply font-sans;
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (min-width: 768px) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility title-page {
+  font-size: clamp(2.125rem, 4.6vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+@utility title-section {
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+@utility title-item {
+  font-size: 1.3125rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+@utility lede {
+  font-size: clamp(1.25rem, 2vw, 1.5625rem);
+  letter-spacing: -0.022em;
+  line-height: 1.38;
+}
+
+@utility card {
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-surface);
+}
+
+@utility field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-fg);
+
+  &::placeholder {
+    color: var(--color-fg-muted);
+    opacity: 0.7;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-fg);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: 2px;
+  font-size: 0.90625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+@utility btn-green {
+  background: var(--color-pbgreen);
+  color: #041004;
+
+  &:hover:not(:disabled) {
+    background: #8dff6b;
+  }
+}
+
+@utility btn-solid {
+  background: var(--color-fg);
+  color: var(--color-ink);
+
+  &:hover:not(:disabled) {
+    background: #fff;
+  }
+}
+
+@utility btn-line {
+  border: 1px solid var(--color-rule);
+  color: var(--color-fg);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-fg);
   }
 }
 
