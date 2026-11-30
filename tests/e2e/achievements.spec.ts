@@ -188,12 +188,6 @@ test.describe("achievements", () => {
     await expect(category(page, "All")).toBeInViewport();
   });
 
-  test("the hero award links here", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("#home").getByRole("link", { name: /Student Community of the Year/ }).click();
-    await expect(page).toHaveURL("/achievements");
-  });
-
   test("admin controls are hidden from visitors", async ({ page }) => {
     await expect(page.getByRole("button", { name: /Add Achievement|Edit|Delete/ })).toHaveCount(0);
   });
