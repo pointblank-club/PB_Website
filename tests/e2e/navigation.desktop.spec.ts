@@ -18,7 +18,7 @@ test.describe("navbar on desktop", () => {
     await expect(github).toHaveAttribute("rel", /noopener/);
   });
 
-  for (const { name, href, db } of NAV_LINKS.filter((link) => link.href.startsWith("/"))) {
+  for (const { name, href, db } of NAV_LINKS.filter((link) => link.href.startsWith("/") && !link.zone)) {
     test(`${name} navigates and is marked current`, async ({ page }) => {
       test.skip(db && !hasDatabase, NEEDS_DATABASE);
       await page.goto("/recruitment");

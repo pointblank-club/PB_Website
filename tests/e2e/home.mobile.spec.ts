@@ -5,16 +5,15 @@ test.describe("homepage on phones", () => {
     await page.goto("/");
   });
 
-  test("hero heading, tagline and award render", async ({ page }) => {
+  test("hero heading, tagline and Winter of Code callout render", async ({ page }) => {
     const hero = page.locator("#home");
     await expect(hero.getByRole("heading", { level: 1 })).toContainText("Point");
     await expect(hero.getByText("Student run Open Source Community from India")).toBeVisible();
 
-    const award = hero.getByRole("link", { name: /Student Community of the Year/ });
-    await expect(award).toBeVisible();
-    await expect(award).toHaveAttribute("href", "/achievements");
-    await expect(hero.getByRole("img", { name: "IndiaFOSS 2026" })).toBeVisible();
-    await expect(hero.getByRole("img", { name: "FOSS United" })).toBeVisible();
+    const woc = hero.getByRole("link", { name: /Point Blank Winter of Code/ });
+    await expect(woc).toBeVisible();
+    await expect(woc).toHaveAttribute("href", "/woc");
+    await expect(hero.getByRole("link", { name: "Register your project" })).toHaveAttribute("href", "/woc/register");
   });
 
   test("every hero image loads", async ({ page }) => {
