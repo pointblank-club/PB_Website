@@ -9,7 +9,10 @@ import logo from "@/public/logo.svg";
 import { useAuthStore } from "@/lib/store/auth";
 import AdminSidebar from "@/components/ui/AdminSidebar";
 
-const pages: { name: string; href: string; ext?: boolean }[] = [
+// `zone` marks a link to another app served under this domain, such as PBWoC at /woc.
+// It gets a plain anchor: a client-side navigation would look for the page in this app.
+const pages: { name: string; href: string; ext?: boolean; zone?: boolean }[] = [
+  { name: "WoC", href: "/woc", zone: true },
   { name: "Events", href: "/events" },
   { name: "OSS", href: "/oss" },
   { name: "Members", href: "/members" },
@@ -73,8 +76,10 @@ export default function Navbar() {
             aria-label="Main"
             className="ml-auto hidden items-center gap-6 text-[14.5px] text-mist xl:flex"
           >
-            {pages.map((page) => (
-              <Link
+            {pages.map((page) => {
+              const Item = page.zone ? "a" : Link;
+              return (
+              <Item
                 key={page.name}
                 href={page.href}
                 target={page.ext ? "_blank" : undefined}
@@ -83,8 +88,9 @@ export default function Navbar() {
                 className="relative py-5 transition-colors hover:text-white aria-[current=page]:text-white aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-pbgreen"
               >
                 {page.name}
-              </Link>
-            ))}
+              </Item>
+              );
+            })}
           </nav>
 
           <div className="hidden items-center gap-6 xl:flex">
@@ -113,8 +119,10 @@ export default function Navbar() {
           hidden={!isOpen}
           className="absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto bg-ink px-5 pb-8 pt-2 xl:hidden"
         >
-          {pages.map((page) => (
-            <Link
+          {pages.map((page) => {
+            const Item = page.zone ? "a" : Link;
+            return (
+            <Item
               key={page.name}
               href={page.href}
               target={page.ext ? "_blank" : undefined}
@@ -124,8 +132,9 @@ export default function Navbar() {
               className="block border-b border-ink-rule py-3.5 text-2xl font-medium tracking-[-0.03em] aria-[current=page]:text-pbgreen"
             >
               {page.name}
-            </Link>
-          ))}
+            </Item>
+            );
+          })}
           <Link
             href="/recruitment"
             onClick={() => setIsOpen(false)}

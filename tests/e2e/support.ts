@@ -41,8 +41,9 @@ export const PAGES = [
   { path: "/recruitment", heading: "Recruitment Form", db: false },
 ] as const;
 
-/** The links in the navbar, in order. */
-export const NAV_LINKS = [
+/** The links in the navbar, in order. `zone` is a link to another app under this domain. */
+export const NAV_LINKS: readonly { name: string; href: string; db: boolean; zone?: boolean }[] = [
+  { name: "WoC", href: "/woc", db: false, zone: true },
   { name: "Events", href: "/events", db: true },
   { name: "OSS", href: "/oss", db: true },
   { name: "Members", href: "/members", db: true },
@@ -52,7 +53,7 @@ export const NAV_LINKS = [
   { name: "Talks", href: "/talks", db: true },
   { name: "Hustle", href: "/hustle", db: true },
   { name: "GitHub", href: "https://github.com/pointblank-club", db: false },
-] as const;
+];
 
 /** Collects uncaught exceptions and failed same-origin requests while a test runs. */
 export function watchForFailures(page: Page) {

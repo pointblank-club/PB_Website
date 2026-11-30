@@ -2,7 +2,7 @@
 
 import { useState, type PointerEvent } from "react";
 import Image from "next/image";
-import AwardBadge from "@/components/homepage/AwardBadge";
+import WocCallout from "@/components/homepage/WocCallout";
 import ridgeFar from "@/public/images/hero/ridge-far.webp";
 import trophy from "@/public/images/hero/trophy.webp";
 import columnsFar from "@/public/images/hero/columns-far.webp";
@@ -91,7 +91,7 @@ export default function HeroSection() {
             </span>
           </h1>
           <p className={styles.tagline}>Student run Open Source Community from India</p>
-          <div className={styles.award}><AwardBadge /></div>
+          <div className={styles.award}><WocCallout /></div>
         </div>
       </div>
     </section>
