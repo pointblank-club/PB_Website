@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import cloudinaryLoader from "@/components/ui/cloudinaryLoader";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const arrow =
@@ -27,6 +28,7 @@ export default function ImageGallery({
       {images.length > 0 && (
         <Image
           key={images[active]}
+          loader={cloudinaryLoader}
           src={images[active]}
           alt={`${alt} ${active + 1}`}
           fill
