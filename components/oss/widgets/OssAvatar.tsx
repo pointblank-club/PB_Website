@@ -36,7 +36,7 @@ export default function OssAvatar({
     : avatarUrl;
   const src =
     absoluteAvatarUrl ||
-    (login && platform !== "gitlab"
+    (login && platform !== "gitlab" && platform !== "linux"
       ? `https://avatars.githubusercontent.com/${login}?size=${size * 2}`
       : undefined);
   const canLoadAvatar = Boolean(src) && !failed;
