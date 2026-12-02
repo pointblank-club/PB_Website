@@ -57,6 +57,16 @@ for (const { path, heading, db } of PAGES) {
   });
 }
 
+test("uploaded photos come straight from Cloudinary, resized", async ({ page }) => {
+  test.skip(!hasDatabase, NEEDS_DATABASE);
+  await page.goto("/members");
+  const photo = page.locator("#members article img").first();
+  await expect(photo).toBeVisible();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.currentSrc))
+    .toMatch(/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\/f_auto,q_auto,c_limit,w_\d+\//);
+});
+
 test("an unknown path returns 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);

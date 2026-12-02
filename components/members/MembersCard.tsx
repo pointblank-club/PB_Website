@@ -1,4 +1,5 @@
 import Image from "next/image";
+import cloudinaryLoader from "@/components/ui/cloudinaryLoader";
 
 interface CardProps {
   name: string;
@@ -36,6 +37,7 @@ export default function Card({
       <div className="relative flex aspect-square items-center justify-center bg-page-sunk">
         {imageUrl ? (
           <Image
+            loader={cloudinaryLoader}
             src={imageUrl}
             alt={name}
             fill
