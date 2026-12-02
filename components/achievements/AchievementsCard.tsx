@@ -1,4 +1,5 @@
 import Image from "next/image";
+import cloudinaryLoader from "@/components/ui/cloudinaryLoader";
 
 export type AchievementItem = {
   event: string;
@@ -36,6 +37,7 @@ export function AchievementCard({
         <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xs bg-page-sunk text-xs font-semibold text-fg-muted">
           {member.avatar ? (
             <Image
+              loader={cloudinaryLoader}
               src={member.avatar}
               alt={member.name}
               className="size-full object-cover"

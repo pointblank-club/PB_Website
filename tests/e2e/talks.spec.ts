@@ -21,7 +21,8 @@ test.describe("talks", () => {
 
   test("View More goes away once everything is shown", async ({ page }) => {
     const more = page.getByRole("button", { name: "View More" });
-    for (let i = 0; i < 20 && (await more.isVisible()); i++) await more.click();
+    // The button is removed by the click that reveals the last talks, so a click may find it gone.
+    for (let i = 0; i < 20 && (await more.isVisible()); i++) await more.click({ timeout: 2000 }).catch(() => {});
     await expect(more).toBeHidden();
     const ids = await cards(page).getByRole("heading").allInnerTexts();
     expect(ids.length).toBeGreaterThan(9);
