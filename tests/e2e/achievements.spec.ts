@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, hasDatabase, NEEDS_DATABASE, test } from "./support";
 
-const CATEGORIES = ["All", "Hackathons", "GSoC", "LFX", "SIH", "LIFT", "ACM", "CP", "CTF", "GHCI", "Certifications"];
+const CATEGORIES = ["All", "Hackathons", "GSoC", "LFX", "Mitacs", "SIH", "LIFT", "ACM", "CP", "CTF", "GHCI", "Certifications"];
 const rows = (page: Page) => page.locator("main article");
 const index = (page: Page) => page.getByRole("navigation", { name: "Categories" });
 const category = (page: Page, name: string) => index(page).getByRole("button", { name: new RegExp(`^${name}\\s*\\d+$`) });

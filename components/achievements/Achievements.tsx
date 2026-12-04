@@ -42,6 +42,7 @@ type AchievementsDoc = {
   achivements: {
     GSoC?: AchievementEntry[];
     LFX?: AchievementEntry[];
+    MITACS?: AchievementEntry[];
     SIH?: AchievementEntry[];
     LIFT?: AchievementEntry[];
     Hackathons?: AchievementEntry[];
@@ -62,6 +63,7 @@ type MemberOption = {
 const DB_CATEGORIES = [
   "GSoC",
   "LFX",
+  "MITACS",
   "SIH",
   "LIFT",
   "Hackathons",
@@ -76,6 +78,7 @@ type DbCategory = (typeof DB_CATEGORIES)[number];
 const HIERARCHY: DbCategory[] = [
   "LFX",
   "GSoC",
+  "MITACS",
   "SIH",
   "CTF",
   "Hackathons",
@@ -89,6 +92,7 @@ const HIERARCHY: DbCategory[] = [
 const CATEGORY_FILTER_MAP: Record<DbCategory, string> = {
   GSoC: "GSOC",
   LFX: "LFX",
+  MITACS: "MITACS",
   SIH: "SIH",
   LIFT: "LIFT",
   Hackathons: "HACKATHONS",
@@ -104,6 +108,7 @@ const FILTER_CATEGORIES = [
   "HACKATHONS",
   "GSOC",
   "LFX",
+  "MITACS",
   "SIH",
   "LIFT",
   "ACM",
@@ -132,6 +137,7 @@ const FILTER_LABELS: Record<string, string> = {
   ALL: "All",
   HACKATHONS: "Hackathons",
   GSOC: "GSoC",
+  MITACS: "Mitacs",
   CERTIFICATIONS: "Certifications",
 };
 

@@ -1,6 +1,7 @@
 export const LINK_CATEGORIES = [
   "GSoC",
   "LFX",
+  "MITACS",
   "SIH",
   "LIFT",
   "Hackathons",
@@ -24,6 +25,11 @@ const LINK_CONFIG: Record<
     label: "LFX mentorship link",
     placeholder: "https://mentorship.lfx.linuxfoundation.org/project/...",
     officialHosts: ["linuxfoundation.org"],
+  },
+  MITACS: {
+    label: "Mitacs link",
+    placeholder: "https://... (official Mitacs page or the award announcement)",
+    officialHosts: [],
   },
   SIH: {
     label: "SIH result link",
