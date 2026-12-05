@@ -4,7 +4,7 @@ import cloudinaryLoader from "@/components/ui/cloudinaryLoader";
 export type AchievementItem = {
   event: string;
   result: string;
-  category: string; // "GSOC" | "LFX" | "HACKATHONS" | "SIH" | "LIFT" | "ACM" | "CP" | "CTF" | "GHCI" | "CERTIFICATIONS"
+  category: string; // "GSOC" | "LFX" | "MITACS" | "HACKATHONS" | "SIH" | "LIFT" | "ACM" | "CP" | "CTF" | "GHCI" | "CERTIFICATIONS"
   url?: string;
 };
 

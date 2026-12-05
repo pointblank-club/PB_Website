@@ -12,6 +12,7 @@ export interface Achievements extends mongoose.Document {
   achivements: {
     GSoC?: Achievement[];
     LFX?: Achievement[];
+    MITACS?: Achievement[];
     SIH?: Achievement[];
     LIFT?: Achievement[];
     Hackathons?: Achievement[];
@@ -40,6 +41,7 @@ const AchievementsSchema = new mongoose.Schema(
     achivements: {
       GSoC: [EntrySchema],
       LFX: [EntrySchema],
+      MITACS: [EntrySchema],
       SIH: [EntrySchema],
       LIFT: [EntrySchema],
       Hackathons: [EntrySchema],
