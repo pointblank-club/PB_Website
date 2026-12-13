@@ -3,7 +3,6 @@ import HomeClient from "@/components/homepage/HomeClient";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import HeroSection from "@/components/homepage/HeroSection";
-import Recruitment from "@/components/ui/Recruitment";
 import MissionVisionSection from "@/components/homepage/MissionVisionSection";
 import CommunityStories from "@/components/homepage/CommunityStories";
 import HomeStats from "@/components/homepage/HomeStats";
