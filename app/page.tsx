@@ -37,7 +37,6 @@ export default function Home() {
       />
       <HomeClient />
       <div className="relative">
-        <Recruitment />
         <HeroSection />
       </div>
       <HomeStats />
