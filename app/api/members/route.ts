@@ -8,7 +8,7 @@ import {
 } from "@/lib/server/members";
 import { createLog } from "@/lib/server/logs";
 import { type Members } from "@/lib/db/models/members";
-import { verifyToken } from "@/lib/server/auth";
+import { requireAdmin } from "@/lib/server/session";
 import connectDB from "@/lib/db/connection";
 import { getPostHogClient } from "@/lib/posthog-server";
 
@@ -37,27 +37,14 @@ export async function GET(request: Request) {
 
 /*
  * POST /api/members
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *    Body { Members }
  *
  */
 export async function POST(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
 
@@ -95,26 +82,13 @@ export async function POST(request: Request) {
 
 /*
  * PUT /api/members
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   Body { Members } (must include _id)
  */
 export async function PUT(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
   const { _id, name, role, year }: Members & { _id: string } = body;
@@ -162,26 +136,13 @@ export async function PUT(request: Request) {
 
 /*
  * DELETE /api/members
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   searchParams: { id: string }
  */
 export async function DELETE(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

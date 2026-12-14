@@ -8,7 +8,7 @@ import {
 } from "@/lib/server/events";
 import { createLog } from "@/lib/server/logs";
 import { type Events } from "@/lib/db/models/events";
-import { verifyToken } from "@/lib/server/auth";
+import { requireAdmin } from "@/lib/server/session";
 import connectDB from "@/lib/db/connection";
 
 /*
@@ -36,26 +36,13 @@ export async function GET(request: Request) {
 
 /*
  * POST /api/events
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   Body { Events }
  */
 export async function POST(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
 
@@ -95,26 +82,13 @@ export async function POST(request: Request) {
 
 /*
  * PUT /api/events
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   Body { Events }
  */
 export async function PUT(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
   const {
@@ -167,26 +141,13 @@ export async function PUT(request: Request) {
 
 /*
  * DELETE /api/events
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   searchParams: { id: string }
  */
 export async function DELETE(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

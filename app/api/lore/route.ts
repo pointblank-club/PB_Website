@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken } from "@/lib/server/auth";
+import { requireAdmin } from "@/lib/server/session";
 import LoreType from "@/types/lore/loreType";
 import {
   deleteLore,
@@ -24,20 +24,8 @@ export async function GET() {
  */
 export async function POST(request: NextRequest) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
   const { title, date, location, preview, story, images }: Partial<LoreType> =
@@ -76,20 +64,8 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
   const {
@@ -145,20 +121,8 @@ export async function PUT(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
