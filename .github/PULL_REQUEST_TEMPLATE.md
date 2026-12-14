@@ -59,6 +59,7 @@ Please describe the test cases and expected behavior:
 
 - [ ] I have updated the documentation accordingly
 - [ ] Documentation update is not required
+- [ ] Any new or changed copy follows [docs/content-style.md](../docs/content-style.md)
 
 ## Comments:
 
