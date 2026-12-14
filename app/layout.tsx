@@ -7,8 +7,6 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import { Analytics } from "@hellyeah/x-ray/next";
 
 import Footer from "@/components/ui/Footer";
-import { cookies } from "next/headers";
-import verifyAuth from "@/lib/verifyAuth";
 import ico from "@/public/favicon.ico";
 import ReactLenis from "lenis/react";
 import ScrollToTop from "@/components/ui/ScrollToTop";
@@ -64,15 +62,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("session");
-  const user = sessionCookie ? (await verifyAuth(sessionCookie.value)) || null : null;
-
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -97,12 +91,7 @@ export default async function RootLayout({
           env={process.env.NEXT_PUBLIC_HELLYEAH_TRACKER_ENV}
           domains="www.pointblank.club"
         />
-        <AuthInitializer
-          authenticated={!!user}
-          email={user?.email ?? null}
-          name={user?.name ?? null}
-          token={sessionCookie?.value ?? null}
-        />
+        <AuthInitializer />
         <ReactLenis root>
           <ScrollToTop />
           {/* <DotWaveAnimation /> */}

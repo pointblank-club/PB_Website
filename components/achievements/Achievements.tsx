@@ -170,7 +170,7 @@ export default function Achievements({
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const { authenticated, token } = useAuthStore();
+  const { authenticated } = useAuthStore();
   const lenis = useLenis();
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -278,7 +278,6 @@ export default function Achievements({
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(updatedDoc),
         });
@@ -304,7 +303,6 @@ export default function Achievements({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(payload),
         });
@@ -375,7 +373,6 @@ export default function Achievements({
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });
@@ -399,7 +396,6 @@ export default function Achievements({
     try {
       const res = await fetch(`/api/achievements?id=${deleteDoc._id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (data.success) {

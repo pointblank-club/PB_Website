@@ -124,7 +124,7 @@ const getLinkedinUsername = (url: string) => {
 export default function Talks(props: { talks: Talk[] }) {
   const [talks, setTalks] = useState<Talk[]>(props.talks);
   const [activeTab, setActiveTab] = useState<TabType>("all");
-  const { authenticated, token } = useAuthStore();
+  const { authenticated } = useAuthStore();
 
   const [expanded, setExpanded] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -206,7 +206,6 @@ export default function Talks(props: { talks: Talk[] }) {
     try {
       const res = await fetch("/api/files", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -238,7 +237,6 @@ export default function Talks(props: { talks: Talk[] }) {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ ...form, _id: editTalk._id }),
         });
@@ -258,7 +256,6 @@ export default function Talks(props: { talks: Talk[] }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(form),
         });
@@ -282,7 +279,6 @@ export default function Talks(props: { talks: Talk[] }) {
     try {
       const res = await fetch(`/api/talks?id=${deleteTarget._id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (data.success) {

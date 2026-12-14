@@ -3,7 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import posthog from "posthog-js";
 import { logout } from "@/app/admin/actions";
+import { useAuthStore } from "@/lib/store/auth";
 
 const adminLinks: { name: string; href: string; icon: React.ReactNode }[] = [
   {
@@ -121,7 +123,13 @@ export default function AdminSidebar({
         </div>
 
         <div className="px-4 py-4 border-t border-white/10">
-          <form action={logout}>
+          <form
+            action={async () => {
+              useAuthStore.getState().clearAuth();
+              posthog.reset();
+              await logout();
+            }}
+          >
             <button
               type="submit"
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"

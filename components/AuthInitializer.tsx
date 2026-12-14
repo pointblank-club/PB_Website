@@ -4,32 +4,31 @@ import { useEffect } from "react";
 import { useAuthStore } from "@/lib/store/auth";
 import posthog from "posthog-js";
 
-type Props = {
-  authenticated: boolean;
-  email: string | null;
-  name: string | null;
-  token: string | null;
-};
-
-export default function AuthInitializer({
-  authenticated,
-  email,
-  name,
-  token,
-}: Props) {
+// Only admins ask the server; other visitors make no request.
+export default function AuthInitializer() {
   const setAuth = useAuthStore((s) => s.setAuth);
 
   useEffect(() => {
-    setAuth(authenticated, email, name, token);
-  }, [authenticated, email, name, token, setAuth]);
+    const flagged = document.cookie.split("; ").includes("pb_admin=1");
+    if (!flagged && !location.pathname.startsWith("/admin")) return;
 
-  useEffect(() => {
-    if (authenticated && email) {
-      posthog.identify(email, { email, name });
-    } else {
-      posthog.reset();
-    }
-  }, [authenticated, email, name]);
+    let cancelled = false;
+    fetch("/api/auth/session")
+      .then((res) => res.json())
+      .then((session: { authenticated: boolean; email?: string; name?: string }) => {
+        if (cancelled) return;
+        if (session.authenticated && session.email) {
+          setAuth(true, session.email, session.name ?? null);
+          posthog.identify(session.email, { email: session.email, name: session.name });
+        } else if (flagged) {
+          document.cookie = "pb_admin=; Max-Age=0; path=/";
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [setAuth]);
 
   return null;
 }
