@@ -290,7 +290,7 @@ export default function Achievements({
           setAddOpen(false);
         } 
         else {
-+          setAddError(data.error ?? "Failed to save");
+          setAddError(data.error ?? "Failed to save");
         }
       } else {
         const payload = {
@@ -315,8 +315,8 @@ export default function Achievements({
           ) as AchievementsDoc;
           setDocs((prev) => [...prev, newDoc]);
           setAddOpen(false);
-          } else {
-+          setAddError(data.error ?? "Failed to save");
+        } else {
+          setAddError(data.error ?? "Failed to save");
         }
       }
     } finally {
