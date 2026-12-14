@@ -11,7 +11,7 @@ const KERNEL_AVATAR =
   "https://www.kernel.org/theme/images/logos/favicon.png";
 
 const MAX_PAGES = 200;
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 60_000;
 
 export interface LinuxFetchOptions {
   kernelName?: string | null;
