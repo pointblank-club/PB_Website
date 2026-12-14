@@ -1,7 +1,6 @@
 import Lore from "@/components/lore/Lore";
 import LoreType from "@/types/lore/loreType";
-import { getAllLores } from "@/lib/server/lore";
-import connectDB from "@/lib/db/connection";
+import { getLoreForPage } from "@/lib/server/pageData";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -15,9 +14,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function LorePage() {
-  await connectDB();
-  const data = await getAllLores();
-  const lores: LoreType[] = JSON.parse(JSON.stringify(data));
+  const lores = [...((await getLoreForPage()) as LoreType[])];
   lores.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
