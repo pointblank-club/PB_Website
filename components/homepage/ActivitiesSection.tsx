@@ -37,7 +37,7 @@ const activities = [
     img: opensrcImg,
     alt: "A speaker presenting to a full room with hands raised",
     description:
-      "Our open-source community has produced GSoC contributors, LFX scholars, and GitHub Externs across global organizations.",
+      "Our open-source community has produced GSoC contributors, LFX scholars, and GitHub Externs across global organisations.",
   },
   {
     title: "Cybersecurity",

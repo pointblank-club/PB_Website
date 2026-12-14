@@ -11,7 +11,7 @@ test.describe("open source page", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto("/oss");
-    await expect(page.getByRole("tab", { name: "Organizations" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Organisations" })).toBeVisible();
   });
 
   test("the header carries three non-zero figures", async ({ page }) => {
@@ -52,11 +52,11 @@ test.describe("open source page", () => {
   });
 
   test("there is no separate dashboard tab any more", async ({ page }) => {
-    await expect(page.getByRole("tab")).toHaveText(["Organizations", "Contributors"]);
-    await expect(page.getByRole("tab", { name: "Organizations" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab")).toHaveText(["Organisations", "Contributors"]);
+    await expect(page.getByRole("tab", { name: "Organisations" })).toHaveAttribute("aria-selected", "true");
   });
 
-  for (const tab of ["Organizations", "Contributors"]) {
+  for (const tab of ["Organisations", "Contributors"]) {
     test.describe(`${tab} ledger`, () => {
       test.beforeEach(async ({ page }) => {
         await page.getByRole("tab", { name: tab }).click();
@@ -109,7 +109,7 @@ test.describe("open source page", () => {
 
       test("search is cleared when switching tabs", async ({ page }) => {
         await page.getByRole("searchbox").fill("zzzz-no-such-entry");
-        await page.getByRole("tab", { name: tab === "Organizations" ? "Contributors" : "Organizations" }).click();
+        await page.getByRole("tab", { name: tab === "Organisations" ? "Contributors" : "Organisations" }).click();
         await expect(page.getByRole("searchbox")).toHaveValue("");
         await expect(rows(page)).toHaveCount(20);
       });
