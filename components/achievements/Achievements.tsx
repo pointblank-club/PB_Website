@@ -485,7 +485,7 @@ export default function Achievements({
   return (
     <main>
       <PageHeader title="We Build. We Ship. We Win.">
-        A showcase of achievements by the talented members of PointBlank
+        A showcase of achievements by the talented members of Point Blank
       </PageHeader>
 
       <div className="wrap grid gap-8 pb-24 pt-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 md:pt-14">
