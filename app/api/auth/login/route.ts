@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   try {
     await connectDB();
     const { email } = await request.json();
-    if (!email) {
+    if (typeof email !== "string" || !email.trim()) {
       return NextResponse.json(
         { success: false, error: "Email is required" },
         { status: 400 },
