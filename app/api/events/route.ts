@@ -9,6 +9,7 @@ import {
 import { createLog } from "@/lib/server/logs";
 import { type Events } from "@/lib/db/models/events";
 import { requireAdmin } from "@/lib/server/session";
+import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";
 
 /*
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
     title: `Created event ${eventName}`,
   });
 
+  refreshPageData("events");
   return NextResponse.json({ success: true, event: newEvent });
 }
 
@@ -136,6 +138,7 @@ export async function PUT(request: Request) {
     title: `Updated event ${eventName}`,
   });
 
+  refreshPageData("events");
   return NextResponse.json({ success: true, event: updatedEvent });
 }
 
@@ -179,5 +182,6 @@ export async function DELETE(request: Request) {
     title: `Deleted event ${existing.eventName}`,
   });
 
+  refreshPageData("events");
   return NextResponse.json({ success: true });
 }

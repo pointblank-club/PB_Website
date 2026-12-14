@@ -6,6 +6,7 @@ import FireCrawlApp from "@mendable/firecrawl-js";
 import { parseVJudgeContests, getLatestContestId } from "@/lib/vjudgeParser";
 import { parseContestData } from "@/lib/hustleLeaderboard";
 import connectDB from "@/lib/db/connection";
+import { refreshPageData } from "@/lib/server/pageData";
 
 interface ContestRanking {
   rank: number;
@@ -187,6 +188,7 @@ export async function POST(request: Request) {
       { upsert: true },
     );
 
+    refreshPageData("hustle");
     return NextResponse.json(
       {
         message: "Leaderboard updated successfully",
