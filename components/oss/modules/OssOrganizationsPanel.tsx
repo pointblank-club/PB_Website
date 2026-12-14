@@ -37,8 +37,8 @@ export default function OssOrganizationsPanel({
 }) {
   return (
     <OssListPanel
-      searchPlaceholder="Search organizations"
-      emptyMessage="No organizations found matching your criteria."
+      searchPlaceholder="Search organisations"
+      emptyMessage="No organisations found matching your criteria."
       items={organizations}
       searchQuery={searchQuery}
       onSearchQueryChange={onSearchQueryChange}
