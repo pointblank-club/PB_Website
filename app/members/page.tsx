@@ -1,6 +1,6 @@
 import Members from "@/components/members/Members";
-import { getAllMembers } from "@/lib/server/members";
-import connectDB from "@/lib/db/connection";
+import { getMembersForPage } from "@/lib/server/pageData";
+import type { ComponentProps } from "react";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -14,10 +14,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function Events() {
-  await connectDB();
-  const allMembers = await getAllMembers();
-
-  const members = JSON.parse(JSON.stringify(allMembers));
+  const members = (await getMembersForPage()) as ComponentProps<typeof Members>["members"];
 
   return (
     <section id="members">
