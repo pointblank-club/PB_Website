@@ -32,3 +32,6 @@ jobs:
 
       - name: Run ESLint
         run: pnpm run lint
+
+      - name: Spell check
+        run: pnpm run spell
