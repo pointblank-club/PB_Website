@@ -10,10 +10,10 @@ import connectDB from "@/lib/db/connection";
  *   Auth: admin session cookie
  */
 export async function GET(request: Request) {
-  await connectDB()
-  const { searchParams } = new URL(request.url);
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
+  const { searchParams } = new URL(request.url);
 
   const logModule = (searchParams.get("module") as LogModule) || null;
   const logs = await getLogs(logModule!);

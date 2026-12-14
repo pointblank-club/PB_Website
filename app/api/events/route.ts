@@ -40,9 +40,9 @@ export async function GET(request: Request) {
  *   Body { Events }
  */
 export async function POST(request: Request) {
-  await connectDB()
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
 
   const body = await request.json();
 
@@ -86,9 +86,9 @@ export async function POST(request: Request) {
  *   Body { Events }
  */
 export async function PUT(request: Request) {
-  await connectDB()
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
 
   const body = await request.json();
   const {
@@ -145,9 +145,9 @@ export async function PUT(request: Request) {
  *   searchParams: { id: string }
  */
 export async function DELETE(request: Request) {
-  await connectDB()
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

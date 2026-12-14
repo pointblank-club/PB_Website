@@ -41,9 +41,9 @@ export async function GET(request: Request) {
  *   Body { Achievements }
  */
 export async function POST(request: Request) {
-  await connectDB();
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB();
 
   const body = await request.json();
   const { name, achivements }: Achievements = body;
@@ -78,9 +78,9 @@ export async function POST(request: Request) {
  *   Body { Achievements } (must include _id)
  */
 export async function PUT(request: Request) {
-  await connectDB();
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB();
 
   const body = await request.json();
   const { _id, name, achivements }: Achievements & { _id: string } = body;
@@ -122,9 +122,9 @@ export async function PUT(request: Request) {
  *   searchParams: { id: string }
  */
 export async function DELETE(request: Request) {
-  await connectDB();
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB();
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
