@@ -3,6 +3,8 @@ import OssDashboard from "@/components/oss/OssDashboard";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getOssDashboardData } from "@/lib/server/ossDashboard";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = buildMetadata({
   path: "/oss",
   title: "OSS",
