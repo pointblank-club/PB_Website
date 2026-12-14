@@ -11,4 +11,4 @@ export const LINKS = {
 } as const;
 
 /** Profiles that are the club's own, for the Organization `sameAs` in JSON-LD. */
-export const SAME_AS = [LINKS.x, LINKS.instagram, LINKS.linkedin];
+export const SAME_AS = [LINKS.x, LINKS.instagram, LINKS.linkedin, LINKS.github, LINKS.youtube];
