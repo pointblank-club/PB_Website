@@ -39,6 +39,7 @@ function stripHtml(html: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
+    // cspell:disable-next-line
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
     .trim();
@@ -102,7 +103,7 @@ function parseLinuxCommits(html: string): ParsedCommit[] {
         : null;
 
     if (!date || Number.isNaN(date.getTime())) {
-      console.warn(`[Linux] Skipping row with unparseable date: ${hash}`);
+      console.warn(`[Linux] Skipping row with invalid date: ${hash}`);
       continue;
     }
 
