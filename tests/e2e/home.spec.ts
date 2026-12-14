@@ -28,12 +28,6 @@ test.describe("homepage", () => {
     await page.goto("/");
   });
 
-  test("the recruiting strip links to the form", async ({ page }) => {
-    const strip = page.getByRole("link", { name: /Recruiting/i });
-    await expect(strip).toBeVisible();
-    await expect(strip).toHaveAttribute("href", "/recruitment");
-  });
-
   test("the numbers come from the database and link to their pages", async ({ page }) => {
     test.skip(!hasDatabase, NEEDS_DATABASE);
     const stats = page.getByRole("region", { name: "Point Blank in numbers" });

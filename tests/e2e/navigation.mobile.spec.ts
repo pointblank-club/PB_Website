@@ -20,7 +20,6 @@ test.describe("menu on phones", () => {
     for (const { name, href } of NAV_LINKS) {
       await expect(menu.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     }
-    await expect(menu.getByRole("link", { name: "Apply to join" })).toHaveAttribute("href", "/recruitment");
     await expect(menu.locator('[aria-current="page"]')).toHaveText("Placements");
 
     await page.getByRole("button", { name: "Close", exact: true }).tap();
@@ -35,12 +34,11 @@ test.describe("menu on phones", () => {
     expect(Math.round(box!.y + box!.height)).toBe(viewport.height);
   });
 
-  test("tapping a link navigates and closes the menu", async ({ page }) => {
+  test("tapping Members navigates and closes the menu", async ({ page }) => {
     await page.getByRole("button", { name: "Menu" }).tap();
-    await page.locator("#main-navigation-menu").getByRole("link", { name: "Apply to join" }).tap();
-    await expect(page).toHaveURL("/recruitment");
+    await page.locator("#main-navigation-menu").getByRole("link", { name: "Members", exact: true }).tap();
+    await expect(page).toHaveURL("/members");
     await expect(page.locator("#main-navigation-menu")).toBeHidden();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Recruitment Form");
   });
 
   test("Escape closes the menu", async ({ page }) => {

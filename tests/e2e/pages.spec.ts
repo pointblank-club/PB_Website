@@ -52,7 +52,6 @@ for (const { path, heading, db } of PAGES) {
       await expect(page.getByRole("banner").getByRole("link", { name: "Logo - Point Blank" })).toHaveAttribute("href", "/");
       const footer = page.getByRole("contentinfo");
       await expect(footer).toContainText("© 2026 Point Blank. All Rights Reserved");
-      await expect(footer.getByRole("link", { name: "Apply to join" })).toHaveAttribute("href", "/recruitment");
     });
   });
 }

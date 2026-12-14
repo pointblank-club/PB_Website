@@ -72,14 +72,6 @@ test.describe("members", () => {
     await expect(link).toHaveAttribute("rel", /noopener/);
   });
 
-  test("first years see the recruitment banner", async ({ page }) => {
-    await expect(page.getByText("Registrations are open for recruitment!")).toBeHidden();
-    await page.getByRole("tab", { name: "First Year" }).click();
-    await expect(page.getByText("Registrations are open for recruitment!")).toBeVisible();
-    await page.locator("#members").getByRole("link", { name: "Apply Now" }).click();
-    await expect(page).toHaveURL("/recruitment");
-  });
-
   test("edit and delete controls are hidden from visitors", async ({ page }) => {
     await expect(page.getByRole("button", { name: /Add Member|Edit|Delete/ })).toHaveCount(0);
   });

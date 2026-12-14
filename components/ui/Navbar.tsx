@@ -93,13 +93,6 @@ export default function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-6 xl:flex">
-            {adminButton}
-            <Link href="/recruitment" className="btn btn-green">
-              Apply
-            </Link>
-          </div>
-
           <div className="ml-auto flex items-center gap-5 xl:hidden">
             {adminButton}
             <button
