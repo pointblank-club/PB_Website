@@ -18,6 +18,8 @@ interface CustomSelectProps {
   error?: string;
   required?: boolean;
   disabled?: boolean;
+  /** Id of the visible label, so screen readers announce the field's name. */
+  labelledBy?: string;
 }
 
 const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
@@ -32,6 +34,7 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
       error,
       required = false,
       disabled = false,
+      labelledBy,
       ...props
     },
     ref
@@ -137,9 +140,10 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
           aria-expanded={isOpen}
           aria-controls={dropdownId}
           aria-haspopup="listbox"
+          aria-labelledby={labelledBy}
           aria-disabled={disabled}
         >
-          <span className={selectedOption ? "" : "text-fg-muted/70"}>
+          <span className={selectedOption ? "" : "text-fg-muted"}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDownIcon

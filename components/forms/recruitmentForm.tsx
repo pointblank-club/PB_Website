@@ -241,7 +241,7 @@ const RecruitmentForm: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-fg-body">
+                  <label id="branch-label" className="block text-sm font-medium text-fg-body">
                     Branch<span className="text-danger"> * </span>
                   </label>
                   <CustomSelect
@@ -258,12 +258,13 @@ const RecruitmentForm: React.FC = () => {
                       clearErrors("branch");
                     }}
                     placeholder="Select Branch"
+                    labelledBy="branch-label"
                     error={errors.branch?.message}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-fg-body">
+                  <label id="year-label" className="block text-sm font-medium text-fg-body">
                     Year of Study<span className="text-danger"> * </span>
                   </label>
                   <CustomSelect
@@ -280,6 +281,7 @@ const RecruitmentForm: React.FC = () => {
                       clearErrors("year_of_study");
                     }}
                     placeholder="Select Year"
+                    labelledBy="year-label"
                     error={errors.year_of_study?.message}
                   />
                 </div>
