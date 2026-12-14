@@ -2,12 +2,17 @@ import { NextResponse } from "next/server";
 import { sendVerificationEmail } from "@/lib/server/auth";
 import connectDB from "@/lib/db/connection";
 import { getPostHogClient } from "@/lib/posthog-server";
+import { rateLimit } from "@/lib/server/rateLimit";
 
 /*
  * POST /api/auth/login
  *   body: { email: string }
  */
 export async function POST(request: Request) {
+  // Each request can send an email, so keep it to a handful per address.
+  const limited = rateLimit(request, "login", 5, 15 * 60 * 1000);
+  if (limited) return limited;
+
   try {
     await connectDB();
     const { email } = await request.json();
