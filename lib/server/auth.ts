@@ -12,20 +12,18 @@ export async function sendVerificationEmail(to: string): Promise<boolean> {
   const normalizedEmail = to.trim().toLowerCase();
 
   try {
+    // The email goes in as a variable, never into the query text, so it cannot change the filter.
     const query = {
-      query: `query CheckActiveUserMembership {
-  users(filter: { 
-    email: { eq: "${normalizedEmail}" },
-    active: { eq: true }
-  }) {
+      query: `query CheckActiveUserMembership($email: String!) {
+  users(filter: { email: { eq: $email }, active: { eq: true } }) {
     nodes {
       id
       name
       email
     }
   }
-}
-`,
+}`,
+      variables: { email: normalizedEmail },
     };
     const response = await fetch("https://api.linear.app/graphql", {
       method: "POST",
@@ -83,8 +81,9 @@ export async function sendVerificationEmail(to: string): Promise<boolean> {
       },
     });
 
+    // Send to the address Linear has on file, not to whatever the request said.
     await transporter.sendMail({
-      to: normalizedEmail,
+      to: userNode.email,
       from: `Webadmin - Point Blank <${process.env.MAIL_USER}>`,
       subject: "Point Blank - Login Link",
       html: `<p>Hello ${userNode.name},</p>
