@@ -3,10 +3,12 @@ name: Lint
 on:
   push:
     branches:
-      - master
+      - staging
+      - prod
   pull_request:
     branches:
-      - master
+      - staging
+      - prod
 
 jobs:
   lint:
