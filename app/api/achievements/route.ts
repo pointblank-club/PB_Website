@@ -9,6 +9,7 @@ import {
 import { createLog } from "@/lib/server/logs";
 import { type Achievements } from "@/lib/db/models/achievements";
 import { requireAdmin } from "@/lib/server/session";
+import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";
 import { validateAchievementUrls } from "@/lib/server/achievementLinks";
 
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
     title: `Created achievement for ${name}`,
   });
 
+  refreshPageData("achievements");
   return NextResponse.json({ success: true, achievement: newAchievement });
 }
 
@@ -113,6 +115,7 @@ export async function PUT(request: Request) {
     title: `Updated achievement for ${name}`,
   });
 
+  refreshPageData("achievements");
   return NextResponse.json({ success: true, achievement: updatedAchievement });
 }
 
@@ -156,5 +159,6 @@ export async function DELETE(request: Request) {
     title: `Deleted achievement for ${existing.name}`,
   });
 
+  refreshPageData("achievements");
   return NextResponse.json({ success: true });
 }

@@ -9,6 +9,7 @@ import {
 import { createLog } from "@/lib/server/logs";
 import { type Members } from "@/lib/db/models/members";
 import { requireAdmin } from "@/lib/server/session";
+import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";
 import { getPostHogClient } from "@/lib/posthog-server";
 
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
     await posthogCreate.flush();
   }
 
+  refreshPageData("members");
   return NextResponse.json({ success: true, member: newMember });
 }
 
@@ -131,6 +133,7 @@ export async function PUT(request: Request) {
     await posthogUpdate.flush();
   }
 
+  refreshPageData("members");
   return NextResponse.json({ success: true, member: updatedMember });
 }
 
@@ -184,5 +187,6 @@ export async function DELETE(request: Request) {
     await posthogDelete.flush();
   }
 
+  refreshPageData("members");
   return NextResponse.json({ success: true });
 }
