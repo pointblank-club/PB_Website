@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { track } from "@hellyeah/x-ray";
 import SectionRow from "@/components/ui/SectionRow";
+import { LINKS } from "@/lib/constants/links";
 
 const links: {
   title: string;
@@ -14,21 +15,21 @@ const links: {
     title: "Hire Us",
     description:
       "Let's discuss how we can bring your ideas to life and help your business succeed with our expertise.",
-    href: "https://careers.pointblank.club",
+    href: LINKS.careers,
     trackTarget: "careers",
   },
   {
     title: "Connect With Us",
     description:
       "Follow us across all our social platforms to stay updated with events, releases and community highlights.",
-    href: "https://linktr.ee/pointblank_club",
+    href: LINKS.linktree,
     trackTarget: "linktree",
   },
   {
     title: "Read Our Blog",
     description:
       "Explore stories and experiences shared by our members on their tech journey and community adventures.",
-    href: "https://blog.pointblank.club",
+    href: LINKS.blog,
     trackTarget: "blog",
   },
   {
@@ -41,14 +42,14 @@ const links: {
     title: "Join Us on YouTube",
     description:
       "We upload event recaps, fun activities and vibes of mixtapes on YouTube. Check it out now!",
-    href: "https://youtube.com/@pointblank_club",
+    href: LINKS.youtube,
     trackTarget: "youtube",
   },
   {
     title: "GitHub",
     description:
       "Meet the amazing contributors who have helped shape this project with their dedication and hard work.",
-    href: "https://github.com/pointblank-club",
+    href: LINKS.github,
     trackTarget: "github",
   },
 ];
