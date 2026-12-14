@@ -9,7 +9,6 @@ import { rateLimit } from "@/lib/server/rateLimit";
  *   body: { email: string }
  */
 export async function POST(request: Request) {
-  // Each request can send an email, so keep it to a handful per address.
   const limited = rateLimit(request, "login", 5, 15 * 60 * 1000);
   if (limited) return limited;
 

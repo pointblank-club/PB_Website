@@ -18,7 +18,6 @@ interface CustomSelectProps {
   error?: string;
   required?: boolean;
   disabled?: boolean;
-  /** Id of the visible label, so screen readers announce the field's name. */
   labelledBy?: string;
 }
 
