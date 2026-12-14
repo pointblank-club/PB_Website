@@ -29,6 +29,8 @@ export default async function EventsPage() {
         name: event.eventName,
         description: event.description,
         startDate: event.eventDate,
+        ...(event.imageURL && { image: event.imageURL }),
+        ...(event.registrationLink && { url: event.registrationLink }),
         organizer: {
           "@type": "Organization",
           name: "Point Blank",
