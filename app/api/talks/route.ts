@@ -8,7 +8,7 @@ import {
 } from "@/lib/server/talks";
 import { createLog } from "@/lib/server/logs";
 import { type Talk } from "@/lib/db/models/talks";
-import { verifyToken } from "@/lib/server/auth";
+import { requireAdmin } from "@/lib/server/session";
 import connectDB from "@/lib/db/connection";
 
 /*
@@ -36,26 +36,13 @@ export async function GET(request: Request) {
 
 /*
  * POST /api/talks
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   Body { Talk }
  */
 export async function POST(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
   const { title, description, images, type, name, date, speakers, speakerLinkedins, link }: Talk = body;
@@ -99,26 +86,13 @@ export async function POST(request: Request) {
 
 /*
  * PUT /api/talks
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   Body { Talk & { _id: string } }
  */
 export async function PUT(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const body = await request.json();
   const { _id, title, description, images, type, name, date, speakers }: Talk =
@@ -166,26 +140,13 @@ export async function PUT(request: Request) {
 
 /*
  * DELETE /api/talks
- *   Header
- *     { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  *   searchParams: { id: string }
  */
 export async function DELETE(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-
-  const admin = await verifyToken(token);
-  if (!admin?.email)
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

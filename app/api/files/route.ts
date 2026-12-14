@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyToken } from "@/lib/server/auth";
+import { requireAdmin } from "@/lib/server/session";
 import { uploadImage, deleteImage, UploadModule } from "@/lib/cloudinary";
 import connectDB from "@/lib/db/connection";
 
@@ -9,18 +9,12 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 /*
  * POST /api/files
  *   Body: FormData { module: UploadModule, file: File }
- *   Header: { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  */
 export async function POST(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const user = await verifyToken(token);
-  if (!user?.email)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const user = await requireAdmin(request);
+  if (user instanceof NextResponse) return user;
 
   const formData = await request.formData();
   const uploadModule = formData.get("module") as UploadModule;
@@ -64,18 +58,12 @@ export async function POST(request: Request) {
 /*
  * DELETE /api/files
  *   Body: JSON { publicId: string }
- *   Header: { Authorization: "Bearer <token>" }
+ *   Auth: admin session cookie
  */
 export async function DELETE(request: Request) {
   await connectDB()
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  if (!token)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const user = await verifyToken(token);
-  if (!user?.email)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const user = await requireAdmin(request);
+  if (user instanceof NextResponse) return user;
 
   const { publicId } = await request.json();
   if (!publicId)
