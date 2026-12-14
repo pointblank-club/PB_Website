@@ -12,9 +12,9 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
  *   Auth: admin session cookie
  */
 export async function POST(request: Request) {
-  await connectDB()
   const user = await requireAdmin(request);
   if (user instanceof NextResponse) return user;
+  await connectDB()
 
   const formData = await request.formData();
   const uploadModule = formData.get("module") as UploadModule;
@@ -61,9 +61,9 @@ export async function POST(request: Request) {
  *   Auth: admin session cookie
  */
 export async function DELETE(request: Request) {
-  await connectDB()
   const user = await requireAdmin(request);
   if (user instanceof NextResponse) return user;
+  await connectDB()
 
   const { publicId } = await request.json();
   if (!publicId)

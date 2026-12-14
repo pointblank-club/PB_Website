@@ -23,9 +23,9 @@ export async function GET() {
  * POST /api/lore
  */
 export async function POST(request: NextRequest) {
-  await connectDB()
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
 
   const body = await request.json();
   const { title, date, location, preview, story, images }: Partial<LoreType> =
@@ -63,9 +63,9 @@ export async function POST(request: NextRequest) {
  * PUT /api/lore
  */
 export async function PUT(request: NextRequest) {
-  await connectDB()
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
 
   const body = await request.json();
   const {
@@ -120,9 +120,9 @@ export async function PUT(request: NextRequest) {
  * DELETE /api/lore
  */
 export async function DELETE(request: NextRequest) {
-  await connectDB()
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
+  await connectDB()
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
