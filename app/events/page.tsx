@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
-import { getAllEvents } from "@/lib/server/events";
-import connectDB from "@/lib/db/connection";
+import { getEventsForPage } from "@/lib/server/pageData";
 import Events, { type Event } from "@/components/events/Events";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -17,9 +16,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function EventsPage() {
-  await connectDB();
-  const rawEvents = await getAllEvents();
-  const events: Event[] = JSON.parse(JSON.stringify(rawEvents));
+  const events = (await getEventsForPage()) as Event[];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",

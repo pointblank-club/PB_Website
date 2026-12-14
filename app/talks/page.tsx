@@ -1,6 +1,6 @@
 import Talks from "@/components/talks/Talks";
-import { getAllTalks } from "@/lib/server/talks";
-import connectDB from "@/lib/db/connection";
+import { getTalksForPage } from "@/lib/server/pageData";
+import type { ComponentProps } from "react";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -14,10 +14,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function TalksPage() {
-  await connectDB();
-  const allTalks = await getAllTalks();
-
-  const talks = JSON.parse(JSON.stringify(allTalks));
+  const talks = (await getTalksForPage()) as ComponentProps<typeof Talks>["talks"];
 
   return (
     <section id="talks">

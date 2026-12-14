@@ -1,6 +1,6 @@
 import Hustle from "@/components/hustle/Hustle";
-import { type Latest, type Leaderboard, LatestModel, LeaderboardModel } from "@/lib/db/models/hustle";
-import connectDB from "@/lib/db/connection";
+import type { Latest, Leaderboard } from "@/lib/db/models/hustle";
+import { getHustleForPage } from "@/lib/server/pageData";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -14,13 +14,9 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function HustlePage() {
-  await connectDB();
-
-  const latestDoc = await LatestModel.findOne({ name: "latest" }).lean();
-  const leaderboardDoc = await LeaderboardModel.findOne({ name: "leaderboard" }).lean();
-
-  const latest: Latest | null = latestDoc ? JSON.parse(JSON.stringify(latestDoc)) : null;
-  const leaderboard: Leaderboard | null = leaderboardDoc ? JSON.parse(JSON.stringify(leaderboardDoc)) : null;
+  const data = await getHustleForPage();
+  const latest = data.latest as Latest | null;
+  const leaderboard = data.leaderboard as Leaderboard | null;
 
   return (
     <section id="hustle">
