@@ -1,12 +1,8 @@
 import { NextResponse } from "next/server";
 
-/**
- * A fixed-window rate limiter kept in memory. Each pod counts on its own, so with N replicas a
- * caller gets up to N times the limit: a brake on abuse, not an exact quota.
- */
+// In memory, so each pod counts on its own: with N replicas a caller gets up to N times the limit.
 const windows = new Map<string, { count: number; resetAt: number }>();
 
-/** The client's address: Cloudflare's header first, then the first proxy hop. */
 export function clientIp(request: Request): string {
   return (
     request.headers.get("cf-connecting-ip") ||
@@ -16,10 +12,6 @@ export function clientIp(request: Request): string {
   );
 }
 
-/**
- * Counts this request against `limit` per `windowMs` for the caller's IP in `bucket`.
- * Returns a 429 response once the limit is passed, or null if the request may go ahead.
- */
 export function rateLimit(request: Request, bucket: string, limit: number, windowMs: number): NextResponse | null {
   const now = Date.now();
   const key = `${bucket}:${clientIp(request)}`;
