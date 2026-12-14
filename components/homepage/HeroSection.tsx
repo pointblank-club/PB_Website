@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import WocCallout from "@/components/homepage/WocCallout";
 import ridgeFar from "@/public/images/hero/ridge-far.webp";
@@ -24,55 +24,155 @@ function drift(section: HTMLElement, nx: number, ny: number) {
   }
 }
 
+type Fx = "lite" | "full";
+
+// `?hero=full` or `?hero=lite` forces a tier.
+function useHeroEffects(): Fx {
+  const [fx, setFx] = useState<Fx>("lite");
+
+  useEffect(() => {
+    const forced = new URLSearchParams(location.search).get("hero");
+    if (forced === "lite") return;
+
+    const nav = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    const capable =
+      forced === "full" ||
+      (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !nav.connection?.saveData &&
+        !/2g$/.test(nav.connection?.effectiveType ?? "") &&
+        (nav.hardwareConcurrency ?? 4) >= 4 &&
+        (nav.deviceMemory ?? 8) >= 4 &&
+        sessionStorage.getItem("pb-hero") !== "lite");
+    if (!capable) return;
+
+    let cancelled = false;
+    let frame = 0;
+    const timers: number[] = [];
+
+    function watch() {
+      const times: number[] = [];
+      const tick = (now: number) => {
+        if (cancelled) return;
+        times.push(now);
+        if (now - times[0] < 2000) {
+          frame = requestAnimationFrame(tick);
+          return;
+        }
+        const fps = ((times.length - 1) * 1000) / (now - times[0]);
+        if (fps < 45) {
+          sessionStorage.setItem("pb-hero", "lite");
+          setFx("lite");
+        }
+      };
+      frame = requestAnimationFrame(tick);
+    }
+
+    function enable() {
+      if (cancelled) return;
+      setFx("full");
+      // Let the glow images decode before judging the frame rate.
+      if (forced !== "full") timers.push(window.setTimeout(watch, 1500));
+    }
+
+    // Safari has no requestIdleCallback.
+    const afterIdle = () =>
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(enable, { timeout: 2000 })
+        : timers.push(window.setTimeout(enable, 200));
+    if (document.readyState === "complete") afterIdle();
+    else window.addEventListener("load", afterIdle, { once: true });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+      window.removeEventListener("load", afterIdle);
+    };
+  }, []);
+
+  return fx;
+}
+
 export default function HeroSection() {
   // The glass mask reuses the trophy file the <img> picked from its srcset; pointing it at trophy.src would download the original as well.
   // Masks are fetched in CORS mode, so the <img> loads with crossOrigin too, or the browser fetches the same file again.
   const [trophyMask, setTrophyMask] = useState("");
+  const fx = useHeroEffects();
+  const full = fx === "full";
+  const sectionRef = useRef<HTMLElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const pending = useRef(0);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => section.toggleAttribute("data-offscreen", !entry.isIntersecting));
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
+
+  function applyPointer() {
+    pending.current = 0;
+    const section = sectionRef.current;
+    const at = pointer.current;
+    if (!section || !at) return;
+    const bounds = section.getBoundingClientRect();
+    const nx = (at.x - bounds.left) / bounds.width * 2 - 1, ny = (at.y - bounds.top) / bounds.height * 2 - 1;
+    if (full) {
+      const lit = [...section.querySelectorAll<HTMLElement>("[data-rock-light]")];
+      const litBoxes = lit.map((el) => el.getBoundingClientRect());
+      lit.forEach((el, i) => {
+        el.style.setProperty("--lx", `${(at.x - litBoxes[i].left).toFixed(0)}px`);
+        el.style.setProperty("--ly", `${(at.y - litBoxes[i].top).toFixed(0)}px`);
+      });
+      section.style.setProperty("--lp", "1");
+    }
+    drift(section, nx, ny);
+  }
 
   function movePointer(event: PointerEvent<HTMLElement>) {
-    const section = event.currentTarget;
-    const bounds = section.getBoundingClientRect();
-    const nx = (event.clientX - bounds.left) / bounds.width * 2 - 1, ny = (event.clientY - bounds.top) / bounds.height * 2 - 1;
-    const lit = [...section.querySelectorAll<HTMLElement>("[data-rock-light]")];
-    const litBoxes = lit.map((el) => el.getBoundingClientRect());
-    lit.forEach((el, i) => {
-      el.style.setProperty("--lx", `${(event.clientX - litBoxes[i].left).toFixed(0)}px`);
-      el.style.setProperty("--ly", `${(event.clientY - litBoxes[i].top).toFixed(0)}px`);
-    });
-    drift(section, nx, ny);
-    section.style.setProperty("--lp", "1");
+    pointer.current = { x: event.clientX, y: event.clientY };
+    if (!pending.current) pending.current = requestAnimationFrame(applyPointer);
   }
 
   function leavePointer(event: PointerEvent<HTMLElement>) {
+    pointer.current = null;
+    cancelAnimationFrame(pending.current);
+    pending.current = 0;
     drift(event.currentTarget, 0, 0);
     event.currentTarget.style.setProperty("--lp", "0");
   }
 
   return (
-    <section id="home" aria-labelledby="hero-heading" className={styles.hero}
+    <section ref={sectionRef} id="home" aria-labelledby="hero-heading" className={styles.hero} data-fx={fx}
       onPointerDown={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
       <div className={styles.scene}>
         <div className={styles.frame}>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="6" className={`${styles.layer} ${styles.ridge}`}>
             <Image src={ridgeFar} alt="" priority sizes={RIDGE_SIZES} draggable={false} />
-            <RockLight glow={ridgeGlow} sizes={RIDGE_SIZES} />
+            {full && <RockLight glow={ridgeGlow} sizes={RIDGE_SIZES} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="10" className={`${styles.layer} ${styles.columns}`}>
             <Image src={columnsFar} alt="" priority sizes={COLUMNS_SIZES} draggable={false} />
-            <RockLight glow={columnsGlow} sizes={COLUMNS_SIZES} />
+            {full && <RockLight glow={columnsGlow} sizes={COLUMNS_SIZES} />}
           </div>
           <div data-layer="trophy" data-parallax data-drift="18" className={`${styles.layer} ${styles.trophy}`}>
             <Image src={trophy}
               alt="Point Blank's crystal trophy for the FOSS Awards 2026 Student Community of the Year"
               priority sizes="(max-width: 900px) 60vw, 20vw" draggable={false} crossOrigin="anonymous"
               onLoad={(event) => setTrophyMask(`url("${event.currentTarget.currentSrc}")`)} />
-            <span aria-hidden="true" className={styles.charge} />
-            {trophyMask && <span aria-hidden="true" className={styles.glass}
+            {full && <span aria-hidden="true" className={styles.charge} />}
+            {full && trophyMask && <span aria-hidden="true" className={styles.glass}
               style={{ maskImage: trophyMask, WebkitMaskImage: trophyMask }} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="22" className={`${styles.layer} ${styles.cliff}`}>
             <Image src={cliffFront} alt="" priority sizes={CLIFF_SIZES} draggable={false} />
-            <RockLight glow={cliffGlow} sizes={CLIFF_SIZES} />
+            {full && <RockLight glow={cliffGlow} sizes={CLIFF_SIZES} />}
           </div>
           <div aria-hidden="true" data-parallax data-drift="9" className={styles.fogBack} />
           <div aria-hidden="true" data-parallax data-drift="24" className={styles.fogFront} />

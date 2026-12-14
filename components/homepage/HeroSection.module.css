@@ -124,6 +124,10 @@
 .tagline { margin: 15px 0 0; font-size: clamp(13px, 1.2vw, 21px); font-style: italic; letter-spacing: -.045em; white-space: nowrap; }
 .award { margin: 40px 0 0; width: fit-content; max-width: 100%; }
 
+.hero:not([data-fx="full"]) :is(.fogBack, .fogFront)::before { animation: none; }
+.hero[data-offscreen] :is(.crackPulse, .glass, .charge) { animation-play-state: paused; }
+.hero[data-offscreen] :is(.fogBack, .fogFront)::before { animation-play-state: paused; }
+
 @media (hover: hover) { .crackGlow { will-change: transform; } }
 @media (prefers-reduced-motion: reduce) { .crackPulse, .glass, .charge, .hero [data-parallax], .fogBack::before, .fogFront::before { animation: none; } }
 @media (min-width: 1800px) { .copy { width: 45%; } }
