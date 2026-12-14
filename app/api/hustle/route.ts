@@ -49,6 +49,11 @@ interface LeaderboardData {
 // }
 
 export async function POST(request: Request) {
+  const key = new URL(request.url).searchParams.get("key");
+  if (!key || key !== process.env.SCRAPE_SECRET) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   await connectDB()
   try {
     // Check for force refresh parameter
