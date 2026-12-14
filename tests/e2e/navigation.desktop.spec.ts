@@ -21,7 +21,7 @@ test.describe("navbar on desktop", () => {
   for (const { name, href, db } of NAV_LINKS.filter((link) => link.href.startsWith("/") && !link.zone)) {
     test(`${name} navigates and is marked current`, async ({ page }) => {
       test.skip(db && !hasDatabase, NEEDS_DATABASE);
-      await page.goto("/recruitment");
+      await page.goto("/placements");
       const link = page.getByRole("banner").getByRole("link", { name, exact: true });
       await link.click();
       await expect(page).toHaveURL(href);
@@ -30,10 +30,8 @@ test.describe("navbar on desktop", () => {
     });
   }
 
-  test("Apply goes to the recruitment form and the logo goes home", async ({ page }) => {
+  test("the logo goes home", async ({ page }) => {
     await page.goto("/placements");
-    await page.getByRole("banner").getByRole("link", { name: "Apply", exact: true }).click();
-    await expect(page).toHaveURL("/recruitment");
     await page.getByRole("banner").getByRole("link", { name: "Logo - Point Blank" }).click();
     await expect(page).toHaveURL("/");
   });
