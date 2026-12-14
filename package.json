@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/image-variants.mjs",
     "start": "next start",
     "lint": "eslint",
     "spell": "cspell --no-progress --gitignore",
@@ -60,6 +60,7 @@
     "cspell": "^9.8.0",
     "eslint": "^10.3.0",
     "eslint-config-next": "16.2.4",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.2.4",
     "typescript": "^6.0.3"
   },
