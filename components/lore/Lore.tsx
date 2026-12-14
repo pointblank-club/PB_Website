@@ -52,7 +52,7 @@ const TEXT_FIELDS: {
 
 export default function Lore(props: { lores: LoreType[] }) {
   const [lores, setLores] = useState<LoreType[]>(props.lores);
-  const { authenticated, token } = useAuthStore();
+  const { authenticated } = useAuthStore();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editLore, setEditLore] = useState<LoreType | null>(null);
@@ -101,7 +101,6 @@ export default function Lore(props: { lores: LoreType[] }) {
     try {
       const res = await fetch("/api/files", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -157,7 +156,6 @@ export default function Lore(props: { lores: LoreType[] }) {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ ...payload, _id: editLore._id }),
         });
@@ -177,7 +175,6 @@ export default function Lore(props: { lores: LoreType[] }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(payload),
         });
@@ -201,7 +198,6 @@ export default function Lore(props: { lores: LoreType[] }) {
     try {
       const res = await fetch(`/api/lore?id=${deleteTarget._id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (data.success) {

@@ -116,7 +116,7 @@ const TEXT_FIELDS: {
 export default function Members(props: { members: Member[] }) {
   const [activeGroup, setActiveGroup] = useState<Heading>("Current Leads");
   const [members, setMembers] = useState<Member[]>(props.members);
-  const { authenticated, token } = useAuthStore();
+  const { authenticated } = useAuthStore();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editMember, setEditMember] = useState<Member | null>(null);
@@ -167,7 +167,6 @@ export default function Members(props: { members: Member[] }) {
     try {
       const res = await fetch("/api/files", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -203,7 +202,6 @@ export default function Members(props: { members: Member[] }) {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ ...payload, _id: editMember._id }),
           },
@@ -222,7 +220,6 @@ export default function Members(props: { members: Member[] }) {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
           },
@@ -246,7 +243,6 @@ export default function Members(props: { members: Member[] }) {
         `/api/members?id=${deleteTarget._id}`,
         {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
         },
       );
       const data = await res.json();

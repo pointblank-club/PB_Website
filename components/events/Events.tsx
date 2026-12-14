@@ -92,7 +92,7 @@ const TEXT_FIELDS: {
 
 export default function Events(props: { events: Event[] }) {
   const [events, setEvents] = useState<Event[]>(props.events || []);
-  const { authenticated, token } = useAuthStore();
+  const { authenticated } = useAuthStore();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editEvent, setEditEvent] = useState<Event | null>(null);
@@ -149,7 +149,6 @@ export default function Events(props: { events: Event[] }) {
     try {
       const res = await fetch("/api/files", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -185,7 +184,6 @@ export default function Events(props: { events: Event[] }) {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ ...payload, _id: editEvent._id }),
         });
@@ -201,7 +199,6 @@ export default function Events(props: { events: Event[] }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(payload),
         });
@@ -222,7 +219,6 @@ export default function Events(props: { events: Event[] }) {
     try {
       const res = await fetch(`/api/events?id=${deleteTarget._id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (data.success) {
