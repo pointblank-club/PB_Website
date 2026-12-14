@@ -46,15 +46,15 @@ export default function WocCallout() {
         <a href="/woc" className={styles.head}>
           <Image src={mark} alt="" className={styles.mark} />
           <span>
-            <span className={styles.label}>Now open for maintainers</span>
+            <span className={styles.label}>Now open to contributors</span>
             <span className={styles.title}>Point Blank Winter of Code</span>
-            <span className={styles.note}>Maintainer registration closes on 10 December.</span>
+            <span className={styles.note}>Coding Period Runs from 14-31 December.</span>
           </span>
         </a>
 
         <div className={styles.actions}>
           <a href="/woc/register" className="btn btn-green">
-            Register your project
+            Start Contributing
           </a>
           <a href="/woc" className={styles.more}>
             What is PBWoC?

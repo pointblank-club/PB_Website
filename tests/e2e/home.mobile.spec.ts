@@ -13,7 +13,7 @@ test.describe("homepage on phones", () => {
     const woc = hero.getByRole("link", { name: /Point Blank Winter of Code/ });
     await expect(woc).toBeVisible();
     await expect(woc).toHaveAttribute("href", "/woc");
-    await expect(hero.getByRole("link", { name: "Register your project" })).toHaveAttribute("href", "/woc/register");
+    await expect(hero.getByRole("link", { name: "Start Contributing" })).toHaveAttribute("href", "/woc/register");
   });
 
   test("every hero image loads", async ({ page }) => {
