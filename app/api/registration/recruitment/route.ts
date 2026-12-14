@@ -3,6 +3,7 @@ import RecruitmentModel from "@/models/Recruitment";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { getPostHogClient } from "@/lib/posthog-server";
+import { rateLimit } from "@/lib/server/rateLimit";
 
 /**
  * @swagger
@@ -58,6 +59,10 @@ import { getPostHogClient } from "@/lib/posthog-server";
  *                   example: "An error occurred"
  */
 export async function GET(request: Request) {
+  // Generous, since a whole campus can share one address, but enough to stop bulk lookups.
+  const limited = rateLimit(request, "recruitment-check", 60, 10 * 60 * 1000);
+  if (limited) return limited;
+
   await connectDB();
 
   // Wait for connection with timeout
@@ -196,6 +201,9 @@ export async function GET(request: Request) {
  *                   example: "An error occurred"
  */
 export async function POST(request: Request) {
+  const limited = rateLimit(request, "recruitment-submit", 30, 10 * 60 * 1000);
+  if (limited) return limited;
+
   try {
     const { searchParams } = new URL(request.url);
     const action = searchParams.get("action");
