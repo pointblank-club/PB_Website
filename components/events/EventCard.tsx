@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import cloudinaryLoader from "@/components/ui/cloudinaryLoader";
 import { useState } from "react";
 
 export default function EventCard({
@@ -40,7 +39,6 @@ export default function EventCard({
       <div className="relative aspect-4/3 overflow-hidden rounded-xs bg-page-sunk">
         {image && (
           <Image
-            loader={cloudinaryLoader}
             src={image}
             alt={title}
             fill
