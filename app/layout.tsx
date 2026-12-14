@@ -14,6 +14,7 @@ import ReactLenis from "lenis/react";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import { Toaster } from "react-hot-toast";
 import { safeJsonLd } from "@/lib/seo/jsonld";
+import { SAME_AS } from "@/lib/constants/links";
 import { SITE_NAME, DEFAULT_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/constants";
 
 const lexand = Lexend({
@@ -78,11 +79,7 @@ export default async function RootLayout({
     name: SITE_NAME,
     url: SITE_URL,
     logo: DEFAULT_OG_IMAGE.url,
-    sameAs: [
-      "https://x.com/pointblank_club",
-      "https://instagram.com/pointblank_club_",
-      "https://linkedin.com/company/pointblank-club",
-    ],
+    sameAs: SAME_AS,
   };
   return (
     <html lang="en-IN">
