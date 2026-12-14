@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyLoginToken } from "@/lib/server/auth";
 import connectDB from "@/lib/db/connection";
 import { getPostHogClient } from "@/lib/posthog-server";
+import { ADMIN_HINT_COOKIE, SESSION_COOKIE } from "@/lib/server/session";
 
 function getRedirectUrl(path: string, request: NextRequest): URL {
   const host =
@@ -63,13 +64,14 @@ export async function GET(request: NextRequest) {
     const response = NextResponse.redirect(
       getRedirectUrl("/admin/logs", request),
     );
-    response.cookies.set("session", sessionToken, {
-      httpOnly: true,
+    const cookie = {
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "lax" as const,
       maxAge: 60 * 60 * 24, // 1 day
       path: "/",
-    });
+    };
+    response.cookies.set(SESSION_COOKIE, sessionToken, { ...cookie, httpOnly: true });
+    response.cookies.set(ADMIN_HINT_COOKIE, "1", cookie);
 
     return response;
   } catch (error) {
