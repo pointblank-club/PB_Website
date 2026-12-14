@@ -17,7 +17,7 @@ import { safeJsonLd } from "@/lib/seo/jsonld";
 import { SAME_AS } from "@/lib/constants/links";
 import { SITE_NAME, DEFAULT_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/constants";
 
-const lexand = Lexend({
+const lexend = Lexend({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -87,7 +87,7 @@ export default async function RootLayout({
         <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
       )}
 
-      <body className={`bg-page text-fg ${lexand.className}`}>
+      <body className={`bg-page text-fg ${lexend.className}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationJsonLd) }}
