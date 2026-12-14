@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       .lean();
 
     return NextResponse.json({ data: orgs, total: orgs.length });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
       { error: "Failed to fetch org lists" },
       { status: 500 }
