@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import logo from "@/public/logo.svg";
 import { track } from "@hellyeah/x-ray";
+import { LINKS } from "@/lib/constants/links";
 
 type FooterLink = { name: string; href: string; trackTarget?: string };
 
@@ -32,17 +33,17 @@ const groups: { title: string; surface: string; links: FooterLink[] }[] = [
     title: "Elsewhere",
     surface: "footer_nav",
     links: [
-      { name: "Blog", href: "https://blog.pointblank.club", trackTarget: "blog" },
-      { name: "GitHub", href: "https://github.com/pointblank-club" },
+      { name: "Blog", href: LINKS.blog, trackTarget: "blog" },
+      { name: "GitHub", href: LINKS.github },
     ],
   },
   {
     title: "Social",
     surface: "footer_socials",
     links: [
-      { name: "Instagram", href: "https://instagram.com/pointblank_club_", trackTarget: "instagram" },
-      { name: "X", href: "https://x.com/pointblank_club", trackTarget: "twitter" },
-      { name: "LinkedIn", href: "https://linkedin.com/company/pointblank-club", trackTarget: "linkedin" },
+      { name: "Instagram", href: LINKS.instagram, trackTarget: "instagram" },
+      { name: "X", href: LINKS.x, trackTarget: "twitter" },
+      { name: "LinkedIn", href: LINKS.linkedin, trackTarget: "linkedin" },
     ],
   },
 ];

@@ -8,6 +8,7 @@ import { useLoadingStore } from "@/lib/store/loading";
 import logo from "@/public/logo.svg";
 import { useAuthStore } from "@/lib/store/auth";
 import AdminSidebar from "@/components/ui/AdminSidebar";
+import { LINKS } from "@/lib/constants/links";
 
 // `zone` marks a link to another app served under this domain, such as PBWoC at /woc.
 // It gets a plain anchor: a client-side navigation would look for the page in this app.
@@ -21,7 +22,7 @@ const pages: { name: string; href: string; ext?: boolean; zone?: boolean }[] = [
   { name: "Lore", href: "/lore" },
   { name: "Talks", href: "/talks" },
   { name: "Hustle", href: "/hustle" },
-  { name: "GitHub", href: "https://github.com/pointblank-club", ext: true },
+  { name: "GitHub", href: LINKS.github, ext: true },
 ];
 
 export default function Navbar() {
