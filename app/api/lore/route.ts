@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/session";
+import { refreshPageData } from "@/lib/server/pageData";
 import LoreType from "@/types/lore/loreType";
 import {
   deleteLore,
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
   if (!newLore) return NextResponse.json({ success: false }, { status: 500 });
 
   console.log(`[lore] created by ${admin.email}: ${title}`);
+  refreshPageData("lore");
   return NextResponse.json({ success: true, lore: newLore }, { status: 201 });
 }
 
@@ -113,6 +115,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ success: false }, { status: 500 });
 
   console.log(`[lore] updated by ${admin.email}: ${title}`);
+  refreshPageData("lore");
   return NextResponse.json({ success: true, lore: updatedLore });
 }
 
@@ -148,5 +151,6 @@ export async function DELETE(request: NextRequest) {
     );
 
   console.log(`[lore] deleted by ${admin.email}: ${id}`);
+  refreshPageData("lore");
   return NextResponse.json({ success: true });
 }

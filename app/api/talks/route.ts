@@ -9,6 +9,7 @@ import {
 import { createLog } from "@/lib/server/logs";
 import { type Talk } from "@/lib/db/models/talks";
 import { requireAdmin } from "@/lib/server/session";
+import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";
 
 /*
@@ -81,6 +82,7 @@ export async function POST(request: Request) {
     title: `Created talk ${title}`,
   });
 
+  refreshPageData("talks");
   return NextResponse.json({ success: true, talk: newTalk });
 }
 
@@ -135,6 +137,7 @@ export async function PUT(request: Request) {
     title: `Updated talk ${title}`,
   });
 
+  refreshPageData("talks");
   return NextResponse.json({ success: true, talk: updatedTalk });
 }
 
@@ -178,5 +181,6 @@ export async function DELETE(request: Request) {
     title: `Deleted talk ${existing.title}`,
   });
 
+  refreshPageData("talks");
   return NextResponse.json({ success: true });
 }
