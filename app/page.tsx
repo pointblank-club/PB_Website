@@ -12,6 +12,8 @@ import StayConnectedSection from "@/components/homepage/StayConnectedSection";
 
 const SITE_URL = "https://www.pointblank.club";
 
+export const revalidate = 60;
+
 export const metadata = buildMetadata({
   path: "/",
   absoluteTitle: "Point Blank",
