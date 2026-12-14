@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { retagAllContributions } from "@/lib/server/contributionsV2";
 
@@ -10,7 +9,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await retagAllContributions();
     return NextResponse.json({ message: "Retag complete", ...result });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json({ error: "Failed to retag" }, { status: 500 });
   }
 }

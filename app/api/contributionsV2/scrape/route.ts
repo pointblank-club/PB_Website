@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { after, NextRequest, NextResponse } from "next/server";
 import { runScrapeJob } from "@/lib/server/contributionsV2";
 
@@ -27,7 +26,7 @@ export async function POST(req: NextRequest) {
       { message: "Scrape job started", incremental, memberFilter: memberFilter ?? "all" },
       { status: 202 }
     );
-  } catch (err: any) {
+  } catch {
     return NextResponse.json({ error: "Failed to start scrape job" }, { status: 500 });
   }
 }
