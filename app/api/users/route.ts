@@ -9,7 +9,7 @@ export async function GET() {
     await connectDB();
     const users = await User.find({}, { __v: 0 }).lean();
     return NextResponse.json({ data: users });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
       { error: "Failed to fetch users" },
       { status: 500 }

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import HomeClient from "@/components/homepage/HomeClient";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
