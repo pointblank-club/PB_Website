@@ -7,6 +7,8 @@ import { safeJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/constants"
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = buildMetadata({
   path: "/events",
   title: "Events",
