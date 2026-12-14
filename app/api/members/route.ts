@@ -48,14 +48,14 @@ export async function POST(request: Request) {
   const token = authHeader?.split(" ")[1];
   if (!token)
     return NextResponse.json(
-      { success: true, error: "Unauthorized" },
+      { success: false, error: "Unauthorized" },
       { status: 401 },
     );
 
   const admin = await verifyToken(token);
   if (!admin?.email)
     return NextResponse.json(
-      { success: true, error: "Unauthorized" },
+      { success: false, error: "Unauthorized" },
       { status: 401 },
     );
 
