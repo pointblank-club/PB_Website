@@ -250,9 +250,12 @@ async function checkDuplicates(request: Request) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
-    const { email, whatsapp_number, college_id } = await request.json();
-    const normalizedEmail = email?.toLowerCase().trim();
-    const normalizedCollegeId = college_id?.toUpperCase().trim();
+    const body = await request.json();
+    // Only plain strings reach the query, so a body like { "$ne": null } cannot act as an operator.
+    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    const normalizedEmail = text(body.email)?.toLowerCase().trim();
+    const whatsapp_number = text(body.whatsapp_number);
+    const normalizedCollegeId = text(body.college_id)?.toUpperCase().trim();
 
     const [existingEmail, existingPhone, existingCollegeId] = await Promise.all([
       normalizedEmail
