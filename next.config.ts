@@ -10,6 +10,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "latest",
+  },
   output: "standalone",
   images: {
     loader: "custom",
