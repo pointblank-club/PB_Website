@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import logo from "@/public/logo.svg";
+import { SITE_LOGO_URL } from "@/lib/seo/constants";
 import { track } from "@hellyeah/x-ray";
 import { LINKS } from "@/lib/constants/links";
 
@@ -55,7 +55,8 @@ export default function Footer() {
         <div className="col-span-2 md:col-span-1">
           <Link href="/">
             <Image
-              src={logo}
+              src={SITE_LOGO_URL}
+              unoptimized
               alt="Logo - Point Blank"
               width={164}
               height={42}
