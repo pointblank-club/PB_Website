@@ -38,6 +38,7 @@ export const PAGES = [
   { path: "/lore", heading: "Our Lore", db: true },
   { path: "/talks", heading: "We Speak. We Share. We Lead.", db: true },
   { path: "/hustle", heading: "PB Hustle", db: true },
+  // { path: "/recruitment", heading: "Recruitment Form", db: false },
 ] as const;
 
 /** The links in the navbar, in order. `zone` is a link to another app under this domain. */
