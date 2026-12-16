@@ -65,9 +65,6 @@ export default function Footer() {
           <p className="mt-5 max-w-[32ch] text-[15px] text-mist">
             Student run Open Source Community from India
           </p>
-          <Link href="/recruitment" className="btn btn-green mt-6">
-            Apply to join
-          </Link>
         </div>
 
         {groups.map((group) => (
