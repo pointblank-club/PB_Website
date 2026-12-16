@@ -130,6 +130,13 @@ export default function Navbar() {
             </Item>
             );
           })}
+          {/* <Link
+            href="/recruitment"
+            onClick={() => setIsOpen(false)}
+            className="btn btn-green mt-7"
+          >
+            Apply to join
+          </Link> */}
         </nav>
       </header>
 
