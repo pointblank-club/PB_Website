@@ -1,6 +1,8 @@
 import HomeClient from "@/components/homepage/HomeClient";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { SITE_NAME } from "@/lib/seo/constants";
+import { socialImage } from "@/components/homepage/images";
 import HeroSection from "@/components/homepage/HeroSection";
 import MissionVisionSection from "@/components/homepage/MissionVisionSection";
 import CommunityStories from "@/components/homepage/CommunityStories";
@@ -16,7 +18,13 @@ export const revalidate = 60;
 
 export const metadata = buildMetadata({
   path: "/",
-  absoluteTitle: "Point Blank",
+  absoluteTitle: SITE_NAME,
+  image: {
+    url: socialImage.src,
+    width: socialImage.width,
+    height: socialImage.height,
+    alt: SITE_NAME,
+  },
 });
 
 

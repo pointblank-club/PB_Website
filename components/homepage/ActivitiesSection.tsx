@@ -1,10 +1,12 @@
 import Image from "next/image";
-import hustleImg from "@/public/images/hustle.webp";
-import chroniclesImg from "@/public/images/chronicles.webp";
-import sihImg from "@/public/images/sih.webp";
-import opensrcImg from "@/public/images/opensource.webp";
-import cybersecImg from "@/public/images/cybersec.webp";
-import innovationImg from "@/public/images/innovation.webp";
+import {
+  hustleImg,
+  chroniclesImg,
+  sihImg,
+  opensrcImg,
+  cybersecImg,
+  innovationImg,
+} from "./images";
 
 const activities = [
   {

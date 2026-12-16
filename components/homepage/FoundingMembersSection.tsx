@@ -1,8 +1,6 @@
 import Image from "next/image";
 import SectionRow from "@/components/ui/SectionRow";
-import mohitImg from "@/public/images/mohit.webp";
-import soumyaImg from "@/public/images/soumya.webp";
-import ashutoshImg from "@/public/images/ashutosh.webp";
+import { mohitImg, soumyaImg, ashutoshImg } from "./images";
 
 const members = [
   {

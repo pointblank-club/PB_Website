@@ -1,7 +1,5 @@
 import Image from "next/image";
-import connect from "@/public/images/connect.webp";
-import learn from "@/public/images/learn.webp";
-import bored from "@/public/images/bored.webp";
+import { connect, learn, bored } from "./images";
 
 const stories = [
   {

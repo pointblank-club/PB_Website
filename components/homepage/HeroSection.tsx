@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import WocCallout from "@/components/homepage/WocCallout";
-import ridgeFar from "@/public/images/hero/ridge-far.webp";
-import trophy from "@/public/images/hero/trophy.webp";
-import columnsFar from "@/public/images/hero/columns-far.webp";
-import cliffFront from "@/public/images/hero/cliff-front.webp";
-import ridgeGlow from "@/public/images/hero/ridge-far-glow.webp";
-import columnsGlow from "@/public/images/hero/columns-far-glow.webp";
-import cliffGlow from "@/public/images/hero/cliff-front-glow.webp";
+import {
+  ridgeFar,
+  trophy,
+  columnsFar,
+  cliffFront,
+  ridgeGlow,
+  columnsGlow,
+  cliffGlow,
+} from "./images";
 import { RockLight } from "@/components/homepage/RockLight";
 import styles from "./HeroSection.module.css";
 
