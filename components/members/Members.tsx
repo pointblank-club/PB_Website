@@ -5,7 +5,6 @@ import Image from "next/image";
 import Card from "@/components/members/MembersCard";
 import PageHeader from "@/components/ui/PageHeader";
 import TabBar from "@/components/ui/TabBar";
-import RecruitmentBanner from "@/components/members/RecruitmentBanner";
 import { useAuthStore } from "@/lib/store/auth";
 import {
   Dialog,
@@ -284,7 +283,6 @@ export default function Members(props: { members: Member[] }) {
         />
 
         <div className="mt-10">
-          {activeGroup === "First Year" && <RecruitmentBanner />}
           {visibleMembers.length === 0 ? (
             <p className="text-fg-muted">No members here yet.</p>
           ) : (
