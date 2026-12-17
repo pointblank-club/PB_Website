@@ -13,7 +13,8 @@
     "prepare": "husky",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "knip": "knip"
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
