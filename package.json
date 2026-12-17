@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "depcruise": "depcruise app components lib models types tests scripts middleware.ts next.config.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm spell"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm spell && pnpm test",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
@@ -72,7 +73,9 @@
     "sharp": "0.35.6",
     "tailwindcss": "^4.2.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "8.76.0"
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   },
   "packageManager": "pnpm@10.26.1",
   "lint-staged": {

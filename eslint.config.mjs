@@ -71,6 +71,13 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: ["tests/e2e/**"],
+    rules: {
+      // Playwright's test.skip(condition, reason) is a conditional skip, not a forgotten one.
+      "sonarjs/no-skipped-tests": "off",
+    },
+  },
+  {
     files: ["**/*.{js,mjs,cjs}"],
     extends: [tseslint.configs.disableTypeChecked],
   },
