@@ -10,7 +10,8 @@
     "spell": "cspell --no-progress --gitignore",
     "test:e2e": "playwright test",
     "test:mobile": "playwright test --project=iphone --project=pixel",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
