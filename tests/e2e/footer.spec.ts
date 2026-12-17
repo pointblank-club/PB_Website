@@ -49,7 +49,7 @@ test.describe("footer", () => {
   });
 
   test("sits at the bottom of a short page", async ({ page }) => {
-    await page.goto("/recruitment");
+    await page.goto("/placements");
     const gap = await page.evaluate(() => {
       const footer = document.querySelector("footer")!.getBoundingClientRect();
       return document.documentElement.scrollHeight - (footer.bottom + window.scrollY);
