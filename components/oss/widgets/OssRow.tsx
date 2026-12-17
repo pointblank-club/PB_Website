@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 
 const SHOWN_RELATED = 6;
+
+export type RelatedItem = string | { label: string; href?: string };
 
 /**
  * One line of the ledger: rank, who, a bar scaled to the largest PR count in
@@ -25,7 +27,7 @@ export default function OssRow({
   handle?: string;
   prCount: number;
   maxPrCount: number;
-  related: string[];
+  related: RelatedItem[];
 }) {
   const share = maxPrCount > 0 ? (prCount / maxPrCount) * 100 : 0;
   const [expanded, setExpanded] = useState(false);
@@ -78,7 +80,27 @@ export default function OssRow({
 
       {related.length > 0 && (
         <p className="col-span-3 text-sm text-fg-muted md:col-span-3 md:col-start-2">
-          {shown.join(", ")}
+          {shown.map((item, idx) => {
+            const label = typeof item === "string" ? item : item.label;
+            const itemHref = typeof item === "string" ? undefined : item.href;
+            return (
+              <Fragment key={`${label}-${idx}`}>
+                {idx > 0 && ", "}
+                {itemHref ? (
+                  <a
+                    href={itemHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline-offset-4 hover:text-fg hover:underline"
+                  >
+                    {label}
+                  </a>
+                ) : (
+                  label
+                )}
+              </Fragment>
+            );
+          })}
           {hiddenCount > 0 && !expanded && (
             <button
               onClick={() => setExpanded(true)}

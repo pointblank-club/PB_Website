@@ -1,7 +1,10 @@
 import type { OrganizationView } from "@/components/oss/types";
 import OssAvatar from "@/components/oss/widgets/OssAvatar";
 import OssRow from "@/components/oss/widgets/OssRow";
-import { getOrganizationGithubUrl } from "@/components/oss/utils";
+import {
+  getContributorGithubUrl,
+  getOrganizationGithubUrl,
+} from "@/components/oss/utils";
 
 export default function OssOrganizationRow({
   organization,
@@ -28,7 +31,10 @@ export default function OssOrganizationRow({
       href={getOrganizationGithubUrl(organization.name, organization.url)}
       prCount={organization.prCount}
       maxPrCount={maxPrCount}
-      related={organization.contributors.map((contributor) => contributor.name)}
+      related={organization.contributors.map((contributor) => ({
+        label: contributor.name,
+        href: getContributorGithubUrl(contributor),
+      }))}
     />
   );
 }
