@@ -1,0 +1,108 @@
+name: PR Hygiene
+
+# `pull_request`, not `pull_request_target`: a read-only token is all these checks need.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+    branches: [staging, prod]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: PR Hygiene
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      - name: Title follows Conventional Commits
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const title = context.payload.pull_request.title;
+            const types = ["feat", "fix", "perf", "refactor", "style", "test", "docs", "build", "ci", "chore", "revert"];
+            const pattern = new RegExp(`^(${types.join("|")})(\\([a-z0-9-]+\\))?!?: [a-z].*[^.]$`);
+            if (!pattern.test(title)) {
+              core.setFailed([
+                `PR title "${title}" does not follow Conventional Commits.`,
+                "PRs are squash-merged, so this title becomes the commit message on staging.",
+                "Use `type(scope): what changed`, lower case, no trailing full stop. For example:",
+                "  fix(members): show the year tabs on small screens",
+                "  feat(events): add a past events filter",
+                `Allowed types: ${types.join(", ")}.`,
+                "See CONTRIBUTING.md#pull-request-titles.",
+              ].join("\n"));
+            }
+
+      - name: Links an issue
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { title, body } = context.payload.pull_request;
+            const needsIssue = /^(feat|fix|perf|refactor)[(!:]/.test(title);
+            const linked = /\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\s+(#\d+|https:\/\/github\.com\/\S+\/issues\/\d+)/i.test(body ?? "");
+            if (needsIssue && !linked) {
+              core.setFailed([
+                "feat, fix, perf and refactor PRs must link the issue they solve.",
+                "Add a line like `Fixes #123` to the PR description. If there is no issue yet,",
+                "open one first so maintainers can agree on the approach before you write code.",
+                "See CONTRIBUTING.md#before-you-start.",
+              ].join("\n"));
+            }
+
+      - name: Commits are signed off
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const unsigned = commits.filter((c) => !/^Signed-off-by: .+ <.+>$/m.test(c.commit.message));
+            if (unsigned.length > 0) {
+              core.setFailed([
+                "These commits are missing a `Signed-off-by:` line (Developer Certificate of Origin):",
+                ...unsigned.map((c) => `  ${c.sha.slice(0, 7)} ${c.commit.message.split("\n")[0]}`),
+                "Sign off with `git commit -s`. To fix the commits already in this PR:",
+                "  git rebase --signoff origin/staging && git push --force-with-lease",
+                "See CONTRIBUTING.md#sign-off-your-commits.",
+              ].join("\n"));
+            }
+
+      - name: Small enough to review
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const LIMIT = 500;
+            const pr = context.payload.pull_request;
+            if (pr.labels.some((l) => l.name === "allow-large")) return;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const generated = ["pnpm-lock.yaml", "eslint-suppressions.json"];
+            const changed = files
+              .filter((f) => !generated.includes(f.filename))
+              .reduce((sum, f) => sum + f.additions + f.deletions, 0);
+            if (changed > LIMIT) {
+              core.setFailed([
+                `This PR changes ${changed} lines; the limit is ${LIMIT} (lockfiles not counted).`,
+                "Large PRs are hard to review well, and most of them mix several changes.",
+                "Split it into smaller PRs that each do one thing. If it really cannot be split",
+                "(for example a generated file or a rename), ask a maintainer to add the `allow-large` label.",
+                "See CONTRIBUTING.md#keep-prs-small.",
+              ].join("\n"));
+            }
