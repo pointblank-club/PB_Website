@@ -11,7 +11,9 @@
     "test:e2e": "playwright test",
     "test:mobile": "playwright test --project=iphone --project=pixel",
     "prepare": "husky",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
@@ -61,6 +63,8 @@
     "cspell": "^9.8.0",
     "eslint": "^10.3.0",
     "eslint-config-next": "16.5.2",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
     "sharp": "0.35.6",
     "tailwindcss": "^4.2.4",
     "typescript": "^6.0.3"
