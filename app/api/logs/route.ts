@@ -3,7 +3,6 @@ import { getLogs, LogModule } from "@/lib/server/logs";
 import { requireAdmin } from "@/lib/server/session";
 import connectDB from "@/lib/db/connection";
 
-
 /*
  * GET /api/logs
  *   searchParams: { module?: string }
@@ -12,7 +11,7 @@ import connectDB from "@/lib/db/connection";
 export async function GET(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
   const { searchParams } = new URL(request.url);
 
   const logModule = (searchParams.get("module") as LogModule) || null;

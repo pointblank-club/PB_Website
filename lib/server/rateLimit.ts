@@ -12,7 +12,12 @@ export function clientIp(request: Request): string {
   );
 }
 
-export function rateLimit(request: Request, bucket: string, limit: number, windowMs: number): NextResponse | null {
+export function rateLimit(
+  request: Request,
+  bucket: string,
+  limit: number,
+  windowMs: number,
+): NextResponse | null {
   const now = Date.now();
   const key = `${bucket}:${clientIp(request)}`;
   const entry = windows.get(key);

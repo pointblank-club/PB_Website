@@ -32,7 +32,6 @@ import {
   officialLinkWarning,
 } from "@/lib/achievementLinkHints";
 
-
 type AchievementEntry = { title: string; description?: string; url?: string };
 
 type AchievementsDoc = {
@@ -87,7 +86,7 @@ const HIERARCHY: DbCategory[] = [
   "LIFT",
   "GHCI",
   "Certifications",
-]
+];
 
 const CATEGORY_FILTER_MAP: Record<DbCategory, string> = {
   GSoC: "GSOC",
@@ -144,7 +143,12 @@ const FILTER_LABELS: Record<string, string> = {
 const PAGE_SIZE = 25;
 
 function docToDisplayMember(doc: AchievementsDoc) {
-  const items: { event: string; result: string; category: string; url?: string }[] = [];
+  const items: {
+    event: string;
+    result: string;
+    category: string;
+    url?: string;
+  }[] = [];
 
   for (const cat of DB_CATEGORIES) {
     const entries = doc.achivements[cat] ?? [];
@@ -270,7 +274,11 @@ export default function Achievements({
             ...existingDoc.achivements,
             [addCategory]: [
               ...(existingDoc.achivements[addCategory] ?? []),
-              { title: addTitle, description: addDesc, url: supportsLink(addCategory) ? addUrl.trim() : undefined },
+              {
+                title: addTitle,
+                description: addDesc,
+                url: supportsLink(addCategory) ? addUrl.trim() : undefined,
+              },
             ],
           },
         };
@@ -287,8 +295,7 @@ export default function Achievements({
             prev.map((d) => (d._id === existingDoc._id ? updatedDoc : d)),
           );
           setAddOpen(false);
-        } 
-        else {
+        } else {
           setAddError(data.error ?? "Failed to save");
         }
       } else {
@@ -296,7 +303,13 @@ export default function Achievements({
           name: selectedMember.name,
           imageUrl: selectedMember.imageUrl ?? "",
           achivements: {
-            [addCategory]: [{ title: addTitle, description: addDesc, url: supportsLink(addCategory) ? addUrl.trim() : undefined }],
+            [addCategory]: [
+              {
+                title: addTitle,
+                description: addDesc,
+                url: supportsLink(addCategory) ? addUrl.trim() : undefined,
+              },
+            ],
           },
         };
         const res = await fetch("/api/achievements", {
@@ -328,8 +341,14 @@ export default function Achievements({
       ...prev,
       [newEntryCategory]: [
         ...(prev[newEntryCategory] ?? []),
-        { title: newEntryTitle, description: newEntryDesc, url:
-            supportsLink(newEntryCategory) && newEntryUrl.trim() ? newEntryUrl.trim(): undefined, },
+        {
+          title: newEntryTitle,
+          description: newEntryDesc,
+          url:
+            supportsLink(newEntryCategory) && newEntryUrl.trim()
+              ? newEntryUrl.trim()
+              : undefined,
+        },
       ],
     }));
     setNewEntryTitle("");
@@ -348,7 +367,7 @@ export default function Achievements({
         i === idx ? { ...entry, url: value } : entry,
       ),
     }));
-   };
+  };
 
   // entries that still have no link (shown as a nudge in the editor)
   const missingLinkCount = DB_CATEGORIES.filter(supportsLink).reduce(
@@ -382,8 +401,8 @@ export default function Achievements({
           prev.map((d) => (d._id === editDoc._id ? payload : d)),
         );
         setEditDoc(null);
-         } else {
-            setEditError(data.error ?? "Failed to save");
+      } else {
+        setEditError(data.error ?? "Failed to save");
       }
     } finally {
       setEditSaving(false);
@@ -432,11 +451,12 @@ export default function Achievements({
       if (diff !== 0) return diff;
 
       for (const category of HIERARCHY) {
+        const auraDiff =
+          (b.achivements[category]?.length ?? 0) -
+          (a.achivements[category]?.length ?? 0);
 
-        const auraDiff =(b.achivements[category]?.length ?? 0) - (a.achivements[category]?.length ?? 0);
-
-        if (auraDiff != 0){
-          return auraDiff
+        if (auraDiff != 0) {
+          return auraDiff;
         }
       }
 
@@ -458,7 +478,8 @@ export default function Achievements({
         count:
           filters.length === 0
             ? entries.length
-            : entries.filter((entry) => filters.includes(entry.category)).length,
+            : entries.filter((entry) => filters.includes(entry.category))
+                .length,
       };
     }).filter((category) => category.count > 0);
   }, [docs]);
@@ -471,7 +492,9 @@ export default function Achievements({
     // where it rests under the navbar; anything below that is already in view and stays put.
     const list = listRef.current;
     if (!list) return;
-    const restingTop = Number.parseFloat(getComputedStyle(list).scrollMarginTop);
+    const restingTop = Number.parseFloat(
+      getComputedStyle(list).scrollMarginTop,
+    );
     if (list.getBoundingClientRect().top >= restingTop) return;
     // Lenis owns the scroll position, so go through it or an in-flight glide carries on.
     if (lenis) lenis.scrollTo(list, { immediate: true });
@@ -484,7 +507,7 @@ export default function Achievements({
         A showcase of achievements by the talented members of Point Blank
       </PageHeader>
 
-      <div className="wrap grid gap-8 pb-24 pt-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 md:pt-14">
+      <div className="wrap grid gap-8 pt-8 pb-24 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 md:pt-14">
         <nav
           aria-label="Categories"
           className="-mx-5 flex gap-1 overflow-x-auto px-5 md:sticky md:top-24 md:mx-0 md:flex-col md:self-start md:overflow-visible md:px-0"
@@ -494,7 +517,7 @@ export default function Achievements({
               key={category.id}
               onClick={() => selectCategory(category.id)}
               aria-pressed={activeCategory === category.id}
-              className="flex shrink-0 cursor-pointer items-baseline justify-between gap-3 border-b-2 border-transparent px-1 py-2 text-[15px] text-fg-muted transition-colors hover:text-fg aria-pressed:border-pbgreen aria-pressed:font-medium aria-pressed:text-fg md:border-b-0 md:border-l-2 md:py-1.5 md:pl-4 md:pr-0"
+              className="flex shrink-0 cursor-pointer items-baseline justify-between gap-3 border-b-2 border-transparent px-1 py-2 text-[15px] text-fg-muted transition-colors hover:text-fg aria-pressed:border-pbgreen aria-pressed:font-medium aria-pressed:text-fg md:border-b-0 md:border-l-2 md:py-1.5 md:pr-0 md:pl-4"
             >
               {category.label}
               <span className="text-sm tabular-nums">{category.count}</span>
@@ -557,7 +580,7 @@ export default function Achievements({
           {visibleCount < filteredDocs.length && (
             <button
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-              className="btn btn-line mt-8"
+              className="mt-8 btn btn-line"
             >
               View More
             </button>
@@ -566,9 +589,9 @@ export default function Achievements({
       </div>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="dark max-h-[90vh] max-w-md overflow-y-auto border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               Add Achievement
             </DialogTitle>
           </DialogHeader>
@@ -576,24 +599,24 @@ export default function Achievements({
           <div className="flex flex-col gap-4 py-2">
             {/* Member searchable dropdown */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Member<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Member<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
               <div className="relative" ref={memberDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setMemberDropdownOpen((o) => !o)}
-                  className="w-full flex items-center justify-between bg-pbgray border border-pbborder text-white text-sm rounded-md px-3 h-9 hover:border-pbgreen transition-colors cursor-pointer"
+                  className="flex h-9 w-full cursor-pointer items-center justify-between rounded-md border border-pbborder bg-pbgray px-3 text-sm text-white transition-colors hover:border-pbgreen"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex min-w-0 items-center gap-2">
                     {selectedMember ? (
                       <>
-                        <div className="w-5 h-5 rounded-full shrink-0 overflow-hidden bg-white/10 flex items-center justify-center text-[9px] font-bold text-white">
+                        <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-[9px] font-bold text-white">
                           {selectedMember.imageUrl ? (
                             <Image
                               src={selectedMember.imageUrl}
                               alt={selectedMember.name}
-                              className="w-full h-full object-cover"
+                              className="h-full w-full object-cover"
                               width={20}
                               height={20}
                             />
@@ -605,37 +628,37 @@ export default function Achievements({
                               .slice(0, 2)
                           )}
                         </div>
-                        <span className="text-white truncate">
+                        <span className="truncate text-white">
                           {selectedMember.name}
                         </span>
                       </>
                     ) : (
-                      <span className="text-white/40 text-xs">
+                      <span className="text-xs text-white/40">
                         Select a member...
                       </span>
                     )}
                   </div>
                   <ChevronDown
                     size={14}
-                    className="text-pbtext shrink-0 ml-2"
+                    className="ml-2 shrink-0 text-pbtext"
                   />
                 </button>
 
                 {memberDropdownOpen && (
-                  <div className="absolute z-50 mt-1 w-full bg-pbgray border border-pbborder rounded-md shadow-lg flex flex-col max-h-60">
-                    <div className="p-2 border-b border-pbborder shrink-0">
+                  <div className="absolute z-50 mt-1 flex max-h-60 w-full flex-col rounded-md border border-pbborder bg-pbgray shadow-lg">
+                    <div className="shrink-0 border-b border-pbborder p-2">
                       <input
                         type="text"
                         placeholder="Search members..."
                         value={memberSearch}
                         onChange={(e) => setMemberSearch(e.target.value)}
-                        className="w-full bg-transparent text-white text-xs placeholder-white/40 outline-none px-1 py-0.5"
+                        className="w-full bg-transparent px-1 py-0.5 text-xs text-white placeholder-white/40 outline-none"
                         autoFocus
                       />
                     </div>
                     <div className="overflow-y-auto">
                       {filteredMemberOptions.length === 0 ? (
-                        <p className="text-pbtext text-xs text-center py-3">
+                        <p className="py-3 text-center text-xs text-pbtext">
                           No members found
                         </p>
                       ) : (
@@ -648,14 +671,14 @@ export default function Achievements({
                               setMemberDropdownOpen(false);
                               setMemberSearch("");
                             }}
-                            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-white hover:bg-white/5 transition-colors cursor-pointer"
+                            className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-white transition-colors hover:bg-white/5"
                           >
-                            <div className="w-6 h-6 rounded-full shrink-0 overflow-hidden bg-white/10 flex items-center justify-center text-[9px] font-bold text-white">
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-[9px] font-bold text-white">
                               {m.imageUrl ? (
                                 <Image
                                   src={m.imageUrl}
                                   alt={m.name}
-                                  className="w-full h-full object-cover"
+                                  className="h-full w-full object-cover"
                                   width={20}
                                   height={20}
                                 />
@@ -679,8 +702,8 @@ export default function Achievements({
 
             {/* Category */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Category<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Category<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
               <Select
                 value={addCategory}
@@ -690,10 +713,10 @@ export default function Achievements({
                   setAddError("");
                 }}
               >
-                <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
+                <SelectTrigger className="h-8 w-full border-pbborder bg-pbgray text-white focus:border-pbgreen focus:ring-pbgreen/20">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="dark bg-pbgray border-pbborder text-white">
+                <SelectContent className="dark border-pbborder bg-pbgray text-white">
                   {DB_CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat}>
                       {cat}
@@ -705,21 +728,21 @@ export default function Achievements({
 
             {/* Title */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Title / Event<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Title / Event<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
               <Input
                 type="text"
                 value={addTitle}
                 onChange={(e) => setAddTitle(e.target.value)}
                 placeholder="e.g. GSoC '24"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
               />
             </div>
 
             {/* Description */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
+              <Label className="text-xs text-pbtext">
                 Description / Result
               </Label>
               <Input
@@ -727,13 +750,13 @@ export default function Achievements({
                 value={addDesc}
                 onChange={(e) => setAddDesc(e.target.value)}
                 placeholder="e.g. @Keploy, Winner, Top 5%"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
               />
             </div>
             {/* Proof link — GSoC and LFX only */}
             {supportsLink(addCategory) && (
               <div className="flex flex-col gap-1.5">
-                <Label className="text-pbtext text-xs">
+                <Label className="text-xs text-pbtext">
                   {linkConfig(addCategory).label}
                 </Label>
                 <Input
@@ -741,7 +764,7 @@ export default function Achievements({
                   value={addUrl}
                   onChange={(e) => setAddUrl(e.target.value)}
                   placeholder={linkConfig(addCategory).placeholder}
-                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                  className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                 />
                 {officialLinkWarning(addCategory, addUrl) && (
                   <p className="text-[11px] text-yellow-500/90">
@@ -757,14 +780,14 @@ export default function Achievements({
             <Button
               variant="outline"
               onClick={() => setAddOpen(false)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleAddSave}
               disabled={addSaving || !selectedMember || !addTitle}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              className="flex-1 bg-pbgreen font-medium text-black hover:bg-pbgreen/90"
             >
               {addSaving ? "Saving…" : "Save"}
             </Button>
@@ -776,9 +799,9 @@ export default function Achievements({
         open={!!editDoc}
         onOpenChange={(open) => !open && setEditDoc(null)}
       >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="dark max-h-[90vh] max-w-lg overflow-y-auto border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               Edit Achievements — {editDoc?.name}
             </DialogTitle>
           </DialogHeader>
@@ -786,9 +809,9 @@ export default function Achievements({
           <div className="flex flex-col gap-4 py-2">
             {missingLinkCount > 0 && (
               <p className="text-[11px] text-yellow-500/90">
-                {missingLinkCount} {" "}
-                {missingLinkCount === 1 ? "entry has" : "entries have"} no
-                links yet.
+                {missingLinkCount}{" "}
+                {missingLinkCount === 1 ? "entry has" : "entries have"} no links
+                yet.
               </p>
             )}
             {/* Existing entries per category */}
@@ -797,20 +820,20 @@ export default function Achievements({
               if (entries.length === 0) return null;
               return (
                 <div key={cat} className="flex flex-col gap-2">
-                  <p className="text-xs font-semibold text-pbgreen uppercase tracking-wide">
+                  <p className="text-xs font-semibold tracking-wide text-pbgreen uppercase">
                     {cat}
                   </p>
                   {entries.map((entry, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-2 bg-pbgray border border-pbborder rounded-lg px-3 py-2"
+                      className="flex items-center gap-2 rounded-lg border border-pbborder bg-pbgray px-3 py-2"
                     >
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-white truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm text-white">
                           {entry.title}
                         </p>
                         {entry.description && (
-                          <p className="text-xs text-pbtext truncate">
+                          <p className="truncate text-xs text-pbtext">
                             {entry.description}
                           </p>
                         )}
@@ -824,10 +847,10 @@ export default function Achievements({
                               }
                               placeholder={linkConfig(cat).placeholder}
                               aria-label={`${linkConfig(cat).label} for ${entry.title}`}
-                              className="bg-pbpages border-pbborder text-white text-xs placeholder:text-pbtext/40 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-7"
+                              className="h-7 border-pbborder bg-pbpages text-xs text-white placeholder:text-pbtext/40 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                             />
                             {officialLinkWarning(cat, entry.url) && (
-                              <p className="text-[10px] text-yellow-500/90 mt-1">
+                              <p className="mt-1 text-[10px] text-yellow-500/90">
                                 {officialLinkWarning(cat, entry.url)}
                               </p>
                             )}
@@ -837,7 +860,7 @@ export default function Achievements({
                       <button
                         type="button"
                         onClick={() => handleRemoveEntry(cat, idx)}
-                        className="shrink-0 p-1 rounded hover:bg-red-500/20 text-pbtext hover:text-red-400 transition-colors cursor-pointer"
+                        className="shrink-0 cursor-pointer rounded p-1 text-pbtext transition-colors hover:bg-red-500/20 hover:text-red-400"
                         title="Remove entry"
                       >
                         <X size={14} />
@@ -849,8 +872,8 @@ export default function Achievements({
             })}
 
             {/* Add new entry section */}
-            <div className="border border-dashed border-pbborder rounded-lg p-3 flex flex-col gap-3">
-              <p className="text-xs text-pbtext font-medium">Add Entry</p>
+            <div className="flex flex-col gap-3 rounded-lg border border-dashed border-pbborder p-3">
+              <p className="text-xs font-medium text-pbtext">Add Entry</p>
               <Select
                 value={newEntryCategory}
                 onValueChange={(v) => {
@@ -858,10 +881,10 @@ export default function Achievements({
                   if (!supportsLink(v)) setNewEntryUrl("");
                 }}
               >
-                <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
+                <SelectTrigger className="h-8 w-full border-pbborder bg-pbgray text-white focus:border-pbgreen focus:ring-pbgreen/20">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="dark bg-pbgray border-pbborder text-white">
+                <SelectContent className="dark border-pbborder bg-pbgray text-white">
                   {DB_CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat}>
                       {cat}
@@ -874,14 +897,14 @@ export default function Achievements({
                 value={newEntryTitle}
                 onChange={(e) => setNewEntryTitle(e.target.value)}
                 placeholder="Title / Event *"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
               />
               <Input
                 type="text"
                 value={newEntryDesc}
                 onChange={(e) => setNewEntryDesc(e.target.value)}
                 placeholder="Description / Result"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
               />
               {supportsLink(newEntryCategory) && (
                 <>
@@ -891,10 +914,10 @@ export default function Achievements({
                     onChange={(e) => setNewEntryUrl(e.target.value)}
                     placeholder={linkConfig(newEntryCategory).placeholder}
                     aria-label={linkConfig(newEntryCategory).label}
-                    className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                    className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                   />
                   {officialLinkWarning(newEntryCategory, newEntryUrl) && (
-                    <p className="text-[11px] text-yellow-500/90 -mt-1">
+                    <p className="-mt-1 text-[11px] text-yellow-500/90">
                       {officialLinkWarning(newEntryCategory, newEntryUrl)}
                     </p>
                   )}
@@ -905,7 +928,7 @@ export default function Achievements({
                 variant="outline"
                 onClick={handleAddNewEntry}
                 disabled={!newEntryTitle}
-                className="border-pbborder text-pbtext hover:text-white hover:border-pbgreen bg-transparent h-8 text-xs cursor-pointer"
+                className="h-8 cursor-pointer border-pbborder bg-transparent text-xs text-pbtext hover:border-pbgreen hover:text-white"
               >
                 <Plus size={12} className="mr-1" />
                 Add Entry
@@ -913,19 +936,19 @@ export default function Achievements({
             </div>
           </div>
 
-        {editError && <p className="text-xs text-red-400">{editError}</p>}
+          {editError && <p className="text-xs text-red-400">{editError}</p>}
           <DialogFooter className="gap-2 pt-2">
             <Button
               variant="outline"
               onClick={() => setEditDoc(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleEditSave}
               disabled={editSaving}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              className="flex-1 bg-pbgreen font-medium text-black hover:bg-pbgreen/90"
             >
               {editSaving ? "Saving…" : "Save"}
             </Button>
@@ -937,29 +960,29 @@ export default function Achievements({
         open={!!deleteDoc}
         onOpenChange={(open) => !open && setDeleteDoc(null)}
       >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-sm">
+        <DialogContent className="dark max-w-sm border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               Delete Achievement
             </DialogTitle>
           </DialogHeader>
-          <p className="text-pbtext text-sm py-2">
+          <p className="py-2 text-sm text-pbtext">
             Are you sure you want to delete all achievements for{" "}
-            <span className="text-white font-medium">{deleteDoc?.name}</span>?
+            <span className="font-medium text-white">{deleteDoc?.name}</span>?
             This action cannot be undone.
           </p>
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
               onClick={() => setDeleteDoc(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-red-500 hover:bg-red-600 text-white font-medium flex-1"
+              className="flex-1 bg-red-500 font-medium text-white hover:bg-red-600"
             >
               {deleting ? "Deleting…" : "Delete"}
             </Button>

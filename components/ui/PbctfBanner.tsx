@@ -11,7 +11,7 @@ export default function PbctfBanner() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="group relative w-full overflow-hidden rounded-3xl bg-black border-2 border-pbgreen/40 shadow-[0_0_30px_rgba(55,255,0,0.15)] transition-all duration-300 hover:border-pbgreen/70 hover:shadow-[0_0_45px_rgba(55,255,0,0.28)]"
+      className="group relative w-full overflow-hidden rounded-3xl border-2 border-pbgreen/40 bg-black shadow-[0_0_30px_rgba(55,255,0,0.15)] transition-all duration-300 hover:border-pbgreen/70 hover:shadow-[0_0_45px_rgba(55,255,0,0.28)]"
     >
       {/* Decorative background layers */}
       <div
@@ -46,30 +46,30 @@ export default function PbctfBanner() {
       {/* Corner brackets */}
       <span
         aria-hidden="true"
-        className="absolute left-3 top-3 h-5 w-5 border-l-2 border-t-2 border-pbgreen/60 rounded-tl-md"
+        className="absolute top-3 left-3 h-5 w-5 rounded-tl-md border-t-2 border-l-2 border-pbgreen/60"
       />
       <span
         aria-hidden="true"
-        className="absolute right-3 top-3 h-5 w-5 border-r-2 border-t-2 border-pbgreen/60 rounded-tr-md"
+        className="absolute top-3 right-3 h-5 w-5 rounded-tr-md border-t-2 border-r-2 border-pbgreen/60"
       />
       <span
         aria-hidden="true"
-        className="absolute left-3 bottom-3 h-5 w-5 border-l-2 border-b-2 border-pbgreen/60 rounded-bl-md"
+        className="absolute bottom-3 left-3 h-5 w-5 rounded-bl-md border-b-2 border-l-2 border-pbgreen/60"
       />
       <span
         aria-hidden="true"
-        className="absolute right-3 bottom-3 h-5 w-5 border-r-2 border-b-2 border-pbgreen/60 rounded-br-md"
+        className="absolute right-3 bottom-3 h-5 w-5 rounded-br-md border-r-2 border-b-2 border-pbgreen/60"
       />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col gap-5 px-6 sm:px-8 py-6 sm:py-7">
+      <div className="relative z-10 flex flex-col gap-5 px-6 py-6 sm:px-8 sm:py-7">
         {/* Terminal title bar */}
         <div className="flex items-center justify-between border-b border-pbgreen/15 pb-3">
           <div className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-pbgreen/80" />
-            <span className="font-mono text-[10px] sm:text-xs text-pbtext/70">
+            <span className="font-mono text-[10px] text-pbtext/70 sm:text-xs">
               pbctf@pointblank:~$
             </span>
           </div>
@@ -83,7 +83,7 @@ export default function PbctfBanner() {
                 ease: "easeInOut",
               }}
             />
-            <span className="font-mono text-[10px] sm:text-xs uppercase tracking-widest text-pbgreen">
+            <span className="font-mono text-[10px] tracking-widest text-pbgreen uppercase sm:text-xs">
               Registrations Open
             </span>
           </div>
@@ -91,15 +91,15 @@ export default function PbctfBanner() {
 
         {/* Heading */}
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-pbgreen/10 border border-pbgreen/40">
-            <Flag className="h-6 w-6 sm:h-7 sm:w-7 text-pbgreen" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-pbgreen/40 bg-pbgreen/10 sm:h-14 sm:w-14">
+            <Flag className="h-6 w-6 text-pbgreen sm:h-7 sm:w-7" />
           </div>
           <div className="min-w-0">
-            <span className="font-mono text-[10px] sm:text-xs uppercase tracking-widest text-pbgreen">
+            <span className="font-mono text-[10px] tracking-widest text-pbgreen uppercase sm:text-xs">
               Capture The Flag
             </span>
             <h3
-              className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-none mt-1"
+              className="mt-1 text-3xl leading-none font-black text-white sm:text-4xl lg:text-5xl"
               style={{ textShadow: "0 0 18px rgba(55,255,0,0.45)" }}
             >
               PBCTF <span className="text-pbgreen">5.0</span>
@@ -108,7 +108,7 @@ export default function PbctfBanner() {
         </div>
 
         {/* Tagline */}
-        <p className="text-sm sm:text-base text-pbtext leading-relaxed">
+        <p className="text-sm leading-relaxed text-pbtext sm:text-base">
           Point Blank&apos;s flagship Capture The Flag Event. Break challenges
           across web, binary exploitation, cryptography and more - solo or with
           your squad.
@@ -119,7 +119,7 @@ export default function PbctfBanner() {
           {categories.map((c) => (
             <span
               key={c}
-              className="rounded-full border border-pbgreen/30 bg-pbgreen/5 px-3 py-1 font-mono text-[10px] sm:text-xs text-pbgreen/90"
+              className="rounded-full border border-pbgreen/30 bg-pbgreen/5 px-3 py-1 font-mono text-[10px] text-pbgreen/90 sm:text-xs"
             >
               {c}
             </span>
@@ -127,26 +127,26 @@ export default function PbctfBanner() {
         </div>
 
         {/* Date strips */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-2.5 rounded-2xl border border-pbgreen/20 bg-pbgreen/4 px-4 py-3">
-            <Clock className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-pbgreen" />
+            <Clock className="h-4 w-4 shrink-0 text-pbgreen sm:h-5 sm:w-5" />
             <div className="min-w-0">
-              <span className="block font-mono text-[10px] uppercase tracking-widest text-pbtext/60">
+              <span className="block font-mono text-[10px] tracking-widest text-pbtext/60 uppercase">
                 Register By
               </span>
-              <span className="block text-sm sm:text-base font-semibold text-pbgreen leading-tight">
+              <span className="block text-sm leading-tight font-semibold text-pbgreen sm:text-base">
                 19th July
               </span>
             </div>
           </div>
           <div className="flex items-center gap-2.5 rounded-2xl border border-pbgreen/20 bg-pbgreen/4 px-4 py-3">
-            <Calendar className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-pbgreen" />
+            <Calendar className="h-4 w-4 shrink-0 text-pbgreen sm:h-5 sm:w-5" />
 
             <div className="min-w-0">
-              <span className="block font-mono text-[10px] uppercase tracking-widest text-pbtext/60">
+              <span className="block font-mono text-[10px] tracking-widest text-pbtext/60 uppercase">
                 Hacking Starts
               </span>
-              <span className="block text-sm sm:text-base font-semibold text-pbgreen leading-tight">
+              <span className="block text-sm leading-tight font-semibold text-pbgreen sm:text-base">
                 26th July
               </span>
             </div>

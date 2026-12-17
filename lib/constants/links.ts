@@ -9,4 +9,10 @@ export const LINKS = {
   careers: "https://careers.pointblank.club",
 } as const;
 
-export const SAME_AS = [LINKS.x, LINKS.instagram, LINKS.linkedin, LINKS.github, LINKS.youtube];
+export const SAME_AS = [
+  LINKS.x,
+  LINKS.instagram,
+  LINKS.linkedin,
+  LINKS.github,
+  LINKS.youtube,
+];

@@ -153,13 +153,19 @@ export function normalizeContributionsData(
     });
 
     for (const organization of contributor.orgs ?? []) {
-      const organizationId = toId([organization], `contributor-org-${index + 1}`);
+      const organizationId = toId(
+        [organization],
+        `contributor-org-${index + 1}`,
+      );
       orgNamesById.set(organizationId, organization);
     }
   }
 
-  for (const [index, organization] of (response.organizations ?? []).entries()) {
-    const orgLogin = organization.orgLogin?.trim() || `organization-${index + 1}`;
+  for (const [index, organization] of (
+    response.organizations ?? []
+  ).entries()) {
+    const orgLogin =
+      organization.orgLogin?.trim() || `organization-${index + 1}`;
     const id = toId([orgLogin], `organization-${index + 1}`);
     const contributorIds = uniqueValues(
       (organization.contributors ?? []).map((contributor) =>
@@ -182,13 +188,17 @@ export function normalizeContributionsData(
     orgNamesById.set(id, orgLogin);
 
     for (const contributor of organization.contributors ?? []) {
-      const contributorId = toId([contributor], `organization-contributor-${index + 1}`);
+      const contributorId = toId(
+        [contributor],
+        `organization-contributor-${index + 1}`,
+      );
       const existingContributor = contributorMap.get(contributorId);
 
       if (existingContributor) {
         if (!existingContributor.organizationIds.includes(id)) {
           existingContributor.organizationIds.push(id);
-          existingContributor.totalOrganizations = existingContributor.organizationIds.length;
+          existingContributor.totalOrganizations =
+            existingContributor.organizationIds.length;
         }
         continue;
       }
@@ -222,7 +232,10 @@ export function normalizeContributionsData(
       }
 
       const organization = organizationMap.get(organizationId);
-      if (organization && !organization.contributorIds.includes(contributor.id)) {
+      if (
+        organization &&
+        !organization.contributorIds.includes(contributor.id)
+      ) {
         organization.contributorIds.push(contributor.id);
       }
     }
@@ -238,21 +251,25 @@ export function normalizeContributionsData(
     contributor.totalOrganizations = contributor.organizationIds.length;
   }
 
-  const organizations = Array.from(organizationMap.values()).sort((left, right) => {
-    return (
-      right.totalContributions - left.totalContributions ||
-      right.prCount - left.prCount ||
-      left.name.localeCompare(right.name)
-    );
-  });
+  const organizations = Array.from(organizationMap.values()).sort(
+    (left, right) => {
+      return (
+        right.totalContributions - left.totalContributions ||
+        right.prCount - left.prCount ||
+        left.name.localeCompare(right.name)
+      );
+    },
+  );
 
-  const contributors = Array.from(contributorMap.values()).sort((left, right) => {
-    return (
-      right.totalContributions - left.totalContributions ||
-      right.prCount - left.prCount ||
-      left.name.localeCompare(right.name)
-    );
-  });
+  const contributors = Array.from(contributorMap.values()).sort(
+    (left, right) => {
+      return (
+        right.totalContributions - left.totalContributions ||
+        right.prCount - left.prCount ||
+        left.name.localeCompare(right.name)
+      );
+    },
+  );
 
   const statsFromOrganizations = organizations.reduce(
     (accumulator, organization) => {
@@ -273,11 +290,14 @@ export function normalizeContributionsData(
     stats: {
       totalMergedPRs:
         response.stats?.totalMergedPRs ?? statsFromOrganizations.totalMergedPRs,
-      totalCommits: response.stats?.totalCommits ?? statsFromOrganizations.totalCommits,
+      totalCommits:
+        response.stats?.totalCommits ?? statsFromOrganizations.totalCommits,
       totalContributions:
-        response.stats?.totalContributions ?? statsFromOrganizations.totalContributions,
+        response.stats?.totalContributions ??
+        statsFromOrganizations.totalContributions,
       totalOrganizations: response.stats?.totalOrgs ?? organizations.length,
-      totalContributors: response.stats?.totalContributors ?? contributors.length,
+      totalContributors:
+        response.stats?.totalContributors ?? contributors.length,
     },
     organizations,
     contributors,

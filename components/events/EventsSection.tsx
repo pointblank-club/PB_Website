@@ -30,7 +30,7 @@ export default function EventsSection({
 }: EventsSectionProps) {
   return (
     <section className="wrap py-12 md:py-16">
-      <h2 className="title-section mb-8">{title}</h2>
+      <h2 className="mb-8 title-section">{title}</h2>
       <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {events.map((ev, i) => (
           <EventCard

@@ -50,7 +50,7 @@ const groups: { title: string; surface: string; links: FooterLink[] }[] = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-ink-rule bg-ink pb-8 pt-16 text-white">
+    <footer className="border-t border-ink-rule bg-ink pt-16 pb-8 text-white">
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[4fr_repeat(4,2fr)] md:gap-x-10">
         <div className="col-span-2 md:col-span-1">
           <Link href="/">
@@ -66,7 +66,7 @@ export default function Footer() {
           <p className="mt-5 max-w-[32ch] text-[15px] text-mist">
             Student run Open Source Community from India
           </p>
-          <Link href="/recruitment" className="btn btn-green mt-6">
+          <Link href="/recruitment" className="mt-6 btn btn-green">
             Apply to join
           </Link>
         </div>

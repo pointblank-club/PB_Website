@@ -36,7 +36,7 @@ export default function OssRow({
 
   return (
     <li className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-rule py-4 md:grid-cols-[2.5rem_minmax(0,17rem)_minmax(0,1fr)_5.5rem] md:gap-x-5">
-      <span className="text-sm tabular-nums text-fg-muted">{rank}</span>
+      <span className="text-sm text-fg-muted tabular-nums">{rank}</span>
 
       <div className="flex min-w-0 items-center gap-3">
         {avatar}
@@ -72,7 +72,7 @@ export default function OssRow({
       </div>
 
       <p className="col-start-3 row-start-1 text-right text-sm text-fg-body md:col-start-4">
-        <span className="mr-1 text-lg font-medium tabular-nums tracking-[-0.02em] text-fg">
+        <span className="mr-1 text-lg font-medium tracking-[-0.02em] text-fg tabular-nums">
           {prCount}
         </span>{" "}
         PRs

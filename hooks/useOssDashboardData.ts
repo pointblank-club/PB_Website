@@ -12,10 +12,7 @@ import {
   type NormalizedOssOrganization,
 } from "@/lib/oss";
 import { buildViewUrl } from "@/components/oss/utils";
-import type {
-  ContributorView,
-  OrganizationView,
-} from "@/components/oss/types";
+import type { ContributorView, OrganizationView } from "@/components/oss/types";
 
 export function useOssDashboardData(endpoint: string) {
   const [status, setStatus] = useState<"loading" | "error" | "success">(
@@ -114,18 +111,20 @@ export function useOssDashboardData(endpoint: string) {
       (organization) => ({
         ...organization,
         contributors: organization.contributorIds
-        .map((contributorId) => {
-        const contributor = contributorsById.get(contributorId);
+          .map((contributorId) => {
+            const contributor = contributorsById.get(contributorId);
 
-        if (!contributor) return null;
+            if (!contributor) return null;
 
-    return {
-      id: contributor.id,
-      name: contributor.name,
-      login: contributor.login ?? contributor.id, // 🔥 FIX
-    };
-  })
-  .filter((c): c is { id: string; name: string; login: string } => Boolean(c)),
+            return {
+              id: contributor.id,
+              name: contributor.name,
+              login: contributor.login ?? contributor.id, // 🔥 FIX
+            };
+          })
+          .filter((c): c is { id: string; name: string; login: string } =>
+            Boolean(c),
+          ),
       }),
     );
 
@@ -134,9 +133,8 @@ export function useOssDashboardData(endpoint: string) {
         ...contributor,
         organizations: contributor.organizationIds
           .map((organizationId) => organizationsById.get(organizationId))
-          .filter(
-            (organization): organization is NormalizedOssOrganization =>
-              Boolean(organization),
+          .filter((organization): organization is NormalizedOssOrganization =>
+            Boolean(organization),
           ),
       }),
     );

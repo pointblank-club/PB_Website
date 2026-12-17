@@ -35,7 +35,7 @@ const ContributionSchema = new Schema<IContribution>(
     },
     scrapedAt: { type: Date, default: Date.now },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 ContributionSchema.index({ username: 1, url: 1 }, { unique: true });
@@ -47,7 +47,7 @@ const ContributionV2: Model<IContribution> =
   mongoose.model<IContribution>(
     "ContributionV2",
     ContributionSchema,
-    "contributions_v2" 
+    "contributions_v2",
   );
 
 export default ContributionV2;

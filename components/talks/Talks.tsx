@@ -61,14 +61,24 @@ const TEXT_FIELDS: {
   type: string;
   required?: boolean;
 }[] = [
-    { label: "Title", key: "title", type: "text", required: true },
-    { label: "Description", key: "description", type: "text", required: true },
-    { label: "Venue / Event Name", key: "name", type: "text", required: true },
-    { label: "Speakers (Comma separated)", key: "speakers", type: "text", required: true },
-    { label: "Speaker LinkedIns (Comma separated)", key: "speakerLinkedins", type: "text", required: false },
-    { label: "Date", key: "date", type: "date", required: true },
-    { label: "Link (Optional)", key: "link", type: "text", required: false },
-  ];
+  { label: "Title", key: "title", type: "text", required: true },
+  { label: "Description", key: "description", type: "text", required: true },
+  { label: "Venue / Event Name", key: "name", type: "text", required: true },
+  {
+    label: "Speakers (Comma separated)",
+    key: "speakers",
+    type: "text",
+    required: true,
+  },
+  {
+    label: "Speaker LinkedIns (Comma separated)",
+    key: "speakerLinkedins",
+    type: "text",
+    required: false,
+  },
+  { label: "Date", key: "date", type: "date", required: true },
+  { label: "Link (Optional)", key: "link", type: "text", required: false },
+];
 
 const TABS: { id: TabType; label: string }[] = [
   { id: "all", label: "All" },
@@ -113,9 +123,7 @@ const getLinkedinUsername = (url: string) => {
   try {
     const parsed = new URL(url.trim());
     const parts = parsed.pathname.split("/").filter(Boolean);
-    return parts[0] === "in" && parts[1]
-      ? parts[1].toLowerCase()
-      : "";
+    return parts[0] === "in" && parts[1] ? parts[1].toLowerCase() : "";
   } catch {
     return "";
   }
@@ -172,9 +180,10 @@ export default function Talks(props: { talks: Talk[] }) {
     setModalOpen(true);
   };
 
-
   const filteredTalks = useMemo(() => {
-    return (activeTab === "all" ? talks : talks.filter((t) => t.type === activeTab))
+    return (
+      activeTab === "all" ? talks : talks.filter((t) => t.type === activeTab)
+    )
       .filter((talk) => {
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
@@ -183,14 +192,15 @@ export default function Talks(props: { talks: Talk[] }) {
         if (talk.name.toLowerCase().includes(q)) return true;
         return talk.speakers.split(",").some((s, i) => {
           const name = s.trim().toLowerCase();
-          const username = getLinkedinUsername(talk.speakerLinkedins?.split(",")[i] || "");
+          const username = getLinkedinUsername(
+            talk.speakerLinkedins?.split(",")[i] || "",
+          );
           return name.includes(q) || username.includes(q);
         });
       })
       .slice()
       .sort((a, b) => Number(new Date(b.date)) - Number(new Date(a.date)));
   }, [talks, activeTab, searchQuery]);
-
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -316,7 +326,7 @@ export default function Talks(props: { talks: Talk[] }) {
         Blank.
       </PageHeader>
 
-      <div className="wrap pb-24 pt-8 md:pt-12">
+      <div className="wrap pt-8 pb-24 md:pt-12">
         <TabBar
           label="Talk types"
           tabs={TABS}
@@ -349,7 +359,7 @@ export default function Talks(props: { talks: Talk[] }) {
             const id = String(talk._id);
             const isExpanded = expanded === id;
             return (
-              <article key={id} className="card flex flex-col">
+              <article key={id} className="flex flex-col card">
                 <ImageGallery
                   images={talk.images}
                   alt={talk.title}
@@ -370,7 +380,7 @@ export default function Talks(props: { talks: Talk[] }) {
                     linkedins={talk.speakerLinkedins}
                   />
                   {isExpanded && (
-                    <p className="mt-3 text-[15px] text-fg-body wrap-break-word">
+                    <p className="mt-3 text-[15px] wrap-break-word text-fg-body">
                       {talk.description}
                     </p>
                   )}
@@ -419,7 +429,7 @@ export default function Talks(props: { talks: Talk[] }) {
         {visibleCount < filteredTalks.length && (
           <button
             onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-            className="btn btn-line mt-10"
+            className="mt-10 btn btn-line"
           >
             View More
           </button>
@@ -428,9 +438,9 @@ export default function Talks(props: { talks: Talk[] }) {
 
       {/* Add / Edit Dialog */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="dark max-h-[90vh] max-w-md overflow-y-auto border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               {editTalk ? "Edit Talk" : "Add Talk"}
             </DialogTitle>
           </DialogHeader>
@@ -438,9 +448,9 @@ export default function Talks(props: { talks: Talk[] }) {
           <div className="flex flex-col gap-4 py-2">
             {TEXT_FIELDS.map(({ label, key, type, required }) => (
               <div key={key} className="flex flex-col gap-1.5">
-                <Label className="text-pbtext text-xs">
+                <Label className="text-xs text-pbtext">
                   {label}
-                  {required && <span className="text-pbgreen ml-0.5">*</span>}
+                  {required && <span className="ml-0.5 text-pbgreen">*</span>}
                 </Label>
                 <Input
                   type={type}
@@ -448,14 +458,14 @@ export default function Talks(props: { talks: Talk[] }) {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, [key]: e.target.value }))
                   }
-                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                  className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                 />
               </div>
             ))}
 
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Type<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Type<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
               <Select
                 value={form.type}
@@ -463,10 +473,10 @@ export default function Talks(props: { talks: Talk[] }) {
                   setForm((prev) => ({ ...prev, type: v as Talk["type"] }))
                 }
               >
-                <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
+                <SelectTrigger className="h-8 w-full border-pbborder bg-pbgray text-white focus:border-pbgreen focus:ring-pbgreen/20">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="dark bg-pbgray border-pbborder text-white">
+                <SelectContent className="dark border-pbborder bg-pbgray text-white">
                   <SelectItem value="conference">Conference</SelectItem>
                   <SelectItem value="talks">Talk</SelectItem>
                   <SelectItem value="other">Other</SelectItem>
@@ -476,8 +486,8 @@ export default function Talks(props: { talks: Talk[] }) {
 
             {/* Images */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Images<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Images<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
 
               <input
@@ -493,7 +503,7 @@ export default function Talks(props: { talks: Talk[] }) {
                   {form.images.map((url, idx) => (
                     <div
                       key={idx}
-                      className="relative w-20 h-20 rounded-xl overflow-hidden border border-pbborder group"
+                      className="group relative h-20 w-20 overflow-hidden rounded-xl border border-pbborder"
                     >
                       <Image
                         src={url}
@@ -506,7 +516,7 @@ export default function Talks(props: { talks: Talk[] }) {
                       <button
                         type="button"
                         onClick={() => removeImage(idx)}
-                        className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-black/70 hover:bg-black transition-colors opacity-0 group-hover:opacity-100"
+                        className="absolute top-0.5 right-0.5 rounded-full bg-black/70 p-0.5 opacity-0 transition-colors group-hover:opacity-100 hover:bg-black"
                       >
                         <XIcon className="h-3 w-3 text-white" />
                       </button>
@@ -519,13 +529,13 @@ export default function Talks(props: { talks: Talk[] }) {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="flex flex-col items-center justify-center gap-2 w-full py-4 rounded-xl border border-dashed border-pbborder hover:border-pbgreen transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-pbborder py-4 transition-colors hover:border-pbgreen disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <UploadCloudIcon className="h-5 w-5 text-pbtext" />
-                <span className="text-pbtext text-xs">
+                <span className="text-xs text-pbtext">
                   {uploading ? "Uploading…" : "Click to upload image"}
                 </span>
-                <span className="text-pbtext/50 text-[10px]">
+                <span className="text-[10px] text-pbtext/50">
                   PNG, JPG, WEBP — max 10 MB
                 </span>
               </button>
@@ -534,16 +544,16 @@ export default function Talks(props: { talks: Talk[] }) {
                 <div className="flex flex-col gap-1">
                   <Progress
                     value={null}
-                    className="h-1.5 bg-pbborder *:data-[slot=progress-indicator]:bg-pbgreen animate-pulse"
+                    className="h-1.5 animate-pulse bg-pbborder *:data-[slot=progress-indicator]:bg-pbgreen"
                   />
-                  <span className="text-pbtext/60 text-[10px] text-right">
+                  <span className="text-right text-[10px] text-pbtext/60">
                     Uploading…
                   </span>
                 </div>
               )}
 
               {uploadError && (
-                <p className="text-red-400 text-xs">{uploadError}</p>
+                <p className="text-xs text-red-400">{uploadError}</p>
               )}
             </div>
           </div>
@@ -552,14 +562,14 @@ export default function Talks(props: { talks: Talk[] }) {
             <Button
               variant="outline"
               onClick={() => setModalOpen(false)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSave}
               disabled={isSaveDisabled}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              className="flex-1 bg-pbgreen font-medium text-black hover:bg-pbgreen/90"
             >
               {saving ? "Saving…" : "Save"}
             </Button>
@@ -572,16 +582,16 @@ export default function Talks(props: { talks: Talk[] }) {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-sm">
+        <DialogContent className="dark max-w-sm border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               Delete Talk
             </DialogTitle>
           </DialogHeader>
 
-          <p className="text-pbtext text-sm py-2">
+          <p className="py-2 text-sm text-pbtext">
             Are you sure you want to delete{" "}
-            <span className="text-white font-medium">
+            <span className="font-medium text-white">
               {deleteTarget?.title}
             </span>
             ? This action cannot be undone.
@@ -591,14 +601,14 @@ export default function Talks(props: { talks: Talk[] }) {
             <Button
               variant="outline"
               onClick={() => setDeleteTarget(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-red-500 hover:bg-red-600 text-white font-medium flex-1"
+              className="flex-1 bg-red-500 font-medium text-white hover:bg-red-600"
             >
               {deleting ? "Deleting…" : "Delete"}
             </Button>

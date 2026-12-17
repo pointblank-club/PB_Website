@@ -9,10 +9,16 @@ export interface IOrgList extends Document {
 
 const OrgListSchema = new Schema<IOrgList>(
   {
-    login:    { type: String, required: true, unique: true, lowercase: true, trim: true },
+    login: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
     programs: { type: [String], enum: ["gsoc", "lfx"], required: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 OrgListSchema.index({ programs: 1 });
 

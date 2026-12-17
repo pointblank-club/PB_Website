@@ -7,7 +7,7 @@ import connectDB from "@/lib/db/connection";
  *   searchParams: { token: string }
  */
 export async function GET(request: Request) {
-  await connectDB()
+  await connectDB();
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");
   if (!token)

@@ -13,10 +13,10 @@ async function buildCache(): Promise<Map<string, OrgTag>> {
   const map = new Map<string, OrgTag>();
   for (const doc of docs) {
     const inGsoc = doc.programs.includes("gsoc");
-    const inLfx  = doc.programs.includes("lfx");
+    const inLfx = doc.programs.includes("lfx");
     if (inGsoc && inLfx) map.set(doc.login, "both");
-    else if (inGsoc)     map.set(doc.login, "gsoc");
-    else if (inLfx)      map.set(doc.login, "lfx");
+    else if (inGsoc) map.set(doc.login, "gsoc");
+    else if (inLfx) map.set(doc.login, "lfx");
   }
   return map;
 }

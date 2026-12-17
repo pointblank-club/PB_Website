@@ -23,12 +23,28 @@ async function loadHomeStats(): Promise<HomeStat[] | null> {
       );
 
     return [
-      { value: oss.totalMergedPRs, label: "pull requests merged", href: "/oss" },
-      { value: oss.totalOrganizations, label: "open source organisations", href: "/oss" },
+      {
+        value: oss.totalMergedPRs,
+        label: "pull requests merged",
+        href: "/oss",
+      },
+      {
+        value: oss.totalOrganizations,
+        label: "open source organisations",
+        href: "/oss",
+      },
       { value: count("GSoC"), label: "GSoC selections", href: "/achievements" },
       { value: count("LFX"), label: "LFX mentorships", href: "/achievements" },
-      { value: count("Hackathons") + count("SIH"), label: "hackathon wins", href: "/achievements" },
-      { value: PLACEMENT_BATCH.totalOffers, label: `offers, batch of ${PLACEMENT_BATCH.year}`, href: "/placements" },
+      {
+        value: count("Hackathons") + count("SIH"),
+        label: "hackathon wins",
+        href: "/achievements",
+      },
+      {
+        value: PLACEMENT_BATCH.totalOffers,
+        label: `offers, batch of ${PLACEMENT_BATCH.year}`,
+        href: "/placements",
+      },
     ];
   } catch (error) {
     console.error("Error loading home stats:", error);

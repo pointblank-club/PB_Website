@@ -12,8 +12,15 @@ const OctokitWithPlugins = Octokit.plugin(throttling, retry);
 const octokit = new OctokitWithPlugins({
   auth: process.env.TOKEN_GITHUB,
   throttle: {
-    onRateLimit: (retryAfter: number, options: any, _: any, retryCount: number) => {
-      console.warn(`[GitHub] Rate limit — retrying after ${retryAfter}s (attempt ${retryCount + 1}/3)`);
+    onRateLimit: (
+      retryAfter: number,
+      options: any,
+      _: any,
+      retryCount: number,
+    ) => {
+      console.warn(
+        `[GitHub] Rate limit — retrying after ${retryAfter}s (attempt ${retryCount + 1}/3)`,
+      );
       return retryCount < 3;
     },
     onSecondaryRateLimit: (_: number, options: any) => {
@@ -28,7 +35,6 @@ const STAR_THRESHOLD = parseInt(process.env.GITHUB_STAR_THRESHOLD || "100", 10);
 const GITHUB_USERNAMES = process.env.GITHUB_USERNAMES
   ? process.env.GITHUB_USERNAMES.split(",").map((u) => u.trim())
   : [];
-
 
 interface RepoDetails {
   full_name: string;
@@ -56,10 +62,11 @@ interface ContributionData {
   committedAt: string | null;
 }
 
-
 const repoCache = new Map<string, RepoDetails | null>();
 
-async function getRepoDetails(repoFullName: string): Promise<RepoDetails | null> {
+async function getRepoDetails(
+  repoFullName: string,
+): Promise<RepoDetails | null> {
   if (repoCache.has(repoFullName)) return repoCache.get(repoFullName)!;
 
   try {
@@ -76,12 +83,12 @@ async function getRepoDetails(repoFullName: string): Promise<RepoDetails | null>
   }
 }
 
-
 function isQualityRepo(repo: RepoDetails, authorUsername: string): boolean {
   if (repo.owner.type !== "Organization") return false;
   if (repo.private) return false;
   if (repo.stargazers_count < STAR_THRESHOLD) return false;
-  if (repo.owner.login.toLowerCase() === authorUsername.toLowerCase()) return false;
+  if (repo.owner.login.toLowerCase() === authorUsername.toLowerCase())
+    return false;
   return true;
 }
 
@@ -96,7 +103,7 @@ async function fetchMergedPRs(username: string): Promise<ContributionData[]> {
 
   for (const year of years) {
     const from = `${year}-01-01`;
-    const to   = `${year}-12-31`;
+    const to = `${year}-12-31`;
 
     const iterator = octokit.paginate.iterator(
       octokit.rest.search.issuesAndPullRequests,
@@ -105,7 +112,7 @@ async function fetchMergedPRs(username: string): Promise<ContributionData[]> {
         sort: "created",
         order: "desc",
         per_page: 100,
-      }
+      },
     );
 
     for await (const page of iterator) {
@@ -113,7 +120,10 @@ async function fetchMergedPRs(username: string): Promise<ContributionData[]> {
         if (seenUrls.has(pr.html_url)) continue;
         seenUrls.add(pr.html_url);
 
-        const repoFullName = pr.repository_url.replace("https://api.github.com/repos/", "");
+        const repoFullName = pr.repository_url.replace(
+          "https://api.github.com/repos/",
+          "",
+        );
         const repo = await getRepoDetails(repoFullName);
         if (!repo || !isQualityRepo(repo, username)) continue;
         const mergedAt = pr.pull_request?.merged_at ?? null;
@@ -154,7 +164,7 @@ async function getQualifyingOrgRepos(orgLogin: string): Promise<RepoDetails[]> {
 
   for await (const page of iterator) {
     for (const repo of page.data) {
-        if ((repo.stargazers_count ?? 0) >= STAR_THRESHOLD) {
+      if ((repo.stargazers_count ?? 0) >= STAR_THRESHOLD) {
         const details = repo as unknown as RepoDetails;
         repoCache.set(repo.full_name, details);
         repos.push(details);
@@ -168,7 +178,7 @@ async function getQualifyingOrgRepos(orgLogin: string): Promise<RepoDetails[]> {
 
 async function fetchCommits(
   username: string,
-  orgLoginsFromPRs: string[]
+  orgLoginsFromPRs: string[],
 ): Promise<ContributionData[]> {
   console.log(`[Scraper] Fetching commits for: ${username}`);
   const results: ContributionData[] = [];
@@ -183,12 +193,15 @@ async function fetchCommits(
 
     for (const repo of repos) {
       try {
-        const iterator = octokit.paginate.iterator(octokit.rest.repos.listCommits, {
-          owner: repo.owner.login,
-          repo:  repo.full_name.split("/")[1],
-          author: username,
-          per_page: 100,
-        });
+        const iterator = octokit.paginate.iterator(
+          octokit.rest.repos.listCommits,
+          {
+            owner: repo.owner.login,
+            repo: repo.full_name.split("/")[1],
+            author: username,
+            per_page: 100,
+          },
+        );
 
         for await (const page of iterator) {
           for (const commit of page.data) {
@@ -198,16 +211,16 @@ async function fetchCommits(
 
             results.push({
               username,
-              repoFullName:  repo.full_name,
-              repoStars:     repo.stargazers_count,
-              orgLogin:      repo.owner.login,
-              orgAvatarUrl:  repo.owner.avatar_url,
-              type:          "commit",
-              title:         commit.commit.message.split("\n")[0],
+              repoFullName: repo.full_name,
+              repoStars: repo.stargazers_count,
+              orgLogin: repo.owner.login,
+              orgAvatarUrl: repo.owner.avatar_url,
+              type: "commit",
+              title: commit.commit.message.split("\n")[0],
               url,
-              isMerged:      null,
-              mergedAt:      null,
-              committedAt:   commit.commit.committer?.date ?? null,
+              isMerged: null,
+              mergedAt: null,
+              committedAt: commit.commit.committer?.date ?? null,
             });
           }
         }
@@ -225,13 +238,16 @@ async function fetchCommits(
 // ─── Save to DB ───────────────────────────────────────────────────────────────
 
 async function saveToDB(contributions: ContributionData[]): Promise<void> {
-  const orgsMap = new Map<string, { login: string; avatarUrl: string; htmlUrl: string }>();
+  const orgsMap = new Map<
+    string,
+    { login: string; avatarUrl: string; htmlUrl: string }
+  >();
   for (const c of contributions) {
     if (!orgsMap.has(c.orgLogin)) {
       orgsMap.set(c.orgLogin, {
-        login:    c.orgLogin,
+        login: c.orgLogin,
         avatarUrl: c.orgAvatarUrl,
-        htmlUrl:  `https://github.com/${c.orgLogin}`,
+        htmlUrl: `https://github.com/${c.orgLogin}`,
       });
     }
   }
@@ -240,7 +256,7 @@ async function saveToDB(contributions: ContributionData[]): Promise<void> {
     await Org.findOneAndUpdate(
       { login: org.login },
       { ...org, lastFetched: new Date() },
-      { upsert: true, returnDocument: "after" }
+      { upsert: true, returnDocument: "after" },
     );
   }
 
@@ -248,26 +264,32 @@ async function saveToDB(contributions: ContributionData[]): Promise<void> {
     await Contribution.findOneAndUpdate(
       { username: c.username, url: c.url },
       {
-        username:     c.username,
+        username: c.username,
         repoFullName: c.repoFullName,
-        repoStars:    c.repoStars,
-        orgLogin:     c.orgLogin,
-        type:         c.type,
-        title:        c.title,
-        url:          c.url,
-        isMerged:     c.isMerged,
-        mergedAt:     c.mergedAt,
-        committedAt:  c.committedAt,
-        scrapedAt:    new Date(),
+        repoStars: c.repoStars,
+        orgLogin: c.orgLogin,
+        type: c.type,
+        title: c.title,
+        url: c.url,
+        isMerged: c.isMerged,
+        mergedAt: c.mergedAt,
+        committedAt: c.committedAt,
+        scrapedAt: new Date(),
       },
-      { upsert: true, returnDocument: "after" }
+      { upsert: true, returnDocument: "after" },
     );
   }
 
-  console.log(`[DB] Saved ${contributions.length} records across ${orgsMap.size} orgs`);
+  console.log(
+    `[DB] Saved ${contributions.length} records across ${orgsMap.size} orgs`,
+  );
 }
 
-export async function runScrapeJob(): Promise<{ totalPRs: number; totalCommits: number; users: number }> {
+export async function runScrapeJob(): Promise<{
+  totalPRs: number;
+  totalCommits: number;
+  users: number;
+}> {
   await connectDB();
 
   if (GITHUB_USERNAMES.length === 0) {
@@ -277,14 +299,15 @@ export async function runScrapeJob(): Promise<{ totalPRs: number; totalCommits: 
   repoCache.clear();
   orgRepoCache.clear();
 
-  console.log(`[Job] Scraping ${GITHUB_USERNAMES.length} users: ${GITHUB_USERNAMES.join(", ")}`);
+  console.log(
+    `[Job] Scraping ${GITHUB_USERNAMES.length} users: ${GITHUB_USERNAMES.join(", ")}`,
+  );
 
   let totalPRs = 0;
   let totalCommits = 0;
 
   for (const username of GITHUB_USERNAMES) {
     try {
- 
       const prs = await fetchMergedPRs(username);
       const orgLoginsFromPRs = [...new Set(prs.map((p) => p.orgLogin))];
 
@@ -293,7 +316,7 @@ export async function runScrapeJob(): Promise<{ totalPRs: number; totalCommits: 
       const all = [...prs, ...commits];
       if (all.length > 0) await saveToDB(all);
 
-      totalPRs     += prs.length;
+      totalPRs += prs.length;
       totalCommits += commits.length;
     } catch (err: any) {
       console.error(`[Job] Failed for ${username}:`, err.message);
@@ -303,7 +326,6 @@ export async function runScrapeJob(): Promise<{ totalPRs: number; totalCommits: 
   console.log(`[Job] Done — PRs: ${totalPRs}, Commits: ${totalCommits}`);
   return { totalPRs, totalCommits, users: GITHUB_USERNAMES.length };
 }
-
 
 export async function getOrgBreakdown() {
   await connectDB();
@@ -346,6 +368,24 @@ export async function getOrgBreakdown() {
         totalMergedPRs: 1,
         totalCommits: 1,
         contributors: {
+          $ifNull: [
+            {
+              $reduce: {
+                input: "$allContributors",
+                initialValue: [],
+                in: { $setUnion: ["$$value", "$$this"] },
+              },
+            },
+            [],
+          ],
+        },
+      },
+    },
+    {
+      $addFields: {
+        totalContributions: "$totalMergedPRs",
+        contributorCount: {
+          $size: {
             $ifNull: [
               {
                 $reduce: {
@@ -357,27 +397,9 @@ export async function getOrgBreakdown() {
               [],
             ],
           },
-      },
-    },
-    {
-        $addFields: {
-          totalContributions: "$totalMergedPRs",
-          contributorCount: {
-            $size: {
-              $ifNull: [
-                {
-                  $reduce: {
-                    input: "$allContributors",
-                    initialValue: [],
-                    in: { $setUnion: ["$$value", "$$this"] },
-                  },
-                },
-                [],
-              ],
-            },
-          },
         },
       },
+    },
     { $sort: { totalContributions: -1 } },
   ]);
 
@@ -394,9 +416,9 @@ export async function getGlobalStats() {
     {
       $group: {
         _id: null,
-        totalMergedPRs:     { $sum: { $cond: [{ $eq: ["$type", "pr"] }, 1, 0] } },
-        totalCommits:       { $sum: { $cond: [{ $eq: ["$type", "commit"] }, 1, 0] } },
-        uniqueOrgs:         { $addToSet: "$orgLogin" },
+        totalMergedPRs: { $sum: { $cond: [{ $eq: ["$type", "pr"] }, 1, 0] } },
+        totalCommits: { $sum: { $cond: [{ $eq: ["$type", "commit"] }, 1, 0] } },
+        uniqueOrgs: { $addToSet: "$orgLogin" },
         uniqueContributors: { $addToSet: "$username" },
       },
     },
@@ -406,19 +428,21 @@ export async function getGlobalStats() {
         totalMergedPRs: 1,
         totalCommits: 1,
         totalContributions: "$totalMergedPRs",
-        totalOrgs:          { $size: "$uniqueOrgs" },
-        totalContributors:  { $size: "$uniqueContributors" },
+        totalOrgs: { $size: "$uniqueOrgs" },
+        totalContributors: { $size: "$uniqueContributors" },
       },
     },
   ]);
 
-  return result ?? {
-    totalMergedPRs: 0,
-    totalCommits: 0,
-    totalContributions: 0,
-    totalOrgs: 0,
-    totalContributors: 0,
-  };
+  return (
+    result ?? {
+      totalMergedPRs: 0,
+      totalCommits: 0,
+      totalContributions: 0,
+      totalOrgs: 0,
+      totalContributors: 0,
+    }
+  );
 }
 
 export async function getContributorStats(username?: string) {

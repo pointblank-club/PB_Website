@@ -4,17 +4,30 @@ import { expect, test } from "@playwright/test";
 const LCP_BUDGET_MS = Number(process.env.LCP_BUDGET_MS ?? 4000);
 
 // Roughly a fast 4G connection on a mid-range phone.
-const NETWORK = { offline: false, latency: 150, downloadThroughput: 9_000_000 / 8, uploadThroughput: 1_500_000 / 8 };
+const NETWORK = {
+  offline: false,
+  latency: 150,
+  downloadThroughput: 9_000_000 / 8,
+  uploadThroughput: 1_500_000 / 8,
+};
 const CPU_SLOWDOWN = 4;
 
 type Lcp = { time: number; element: string };
 
-test("homepage LCP stays under budget on a throttled phone", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "throttling and LCP entries need Chromium");
+test("homepage LCP stays under budget on a throttled phone", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "throttling and LCP entries need Chromium",
+  );
 
   await page.addInitScript(() => {
     new PerformanceObserver((list) => {
-      const entry = list.getEntries().at(-1) as PerformanceEntry & { element?: Element | null };
+      const entry = list.getEntries().at(-1) as PerformanceEntry & {
+        element?: Element | null;
+      };
       const el = entry.element;
       (window as unknown as { __lcp: Lcp }).__lcp = {
         time: entry.startTime,
@@ -40,10 +53,17 @@ test("homepage LCP stays under budget on a throttled phone", async ({ page, brow
   // LCP can still move to a later, larger paint just after load.
   await page.waitForTimeout(1000);
 
-  const lcp = await page.evaluate(() => (window as unknown as { __lcp?: Lcp }).__lcp);
+  const lcp = await page.evaluate(
+    () => (window as unknown as { __lcp?: Lcp }).__lcp,
+  );
   expect(lcp, "no largest-contentful-paint entry was recorded").toBeDefined();
-  test.info().annotations.push({ type: "LCP", description: `${Math.round(lcp!.time)} ms (${lcp!.element})` });
+  test.info().annotations.push({
+    type: "LCP",
+    description: `${Math.round(lcp!.time)} ms (${lcp!.element})`,
+  });
   console.log(`LCP ${Math.round(lcp!.time)} ms on ${lcp!.element}`);
 
-  expect(lcp!.time, `LCP element: ${lcp!.element}`).toBeLessThanOrEqual(LCP_BUDGET_MS);
+  expect(lcp!.time, `LCP element: ${lcp!.element}`).toBeLessThanOrEqual(
+    LCP_BUDGET_MS,
+  );
 });

@@ -6,7 +6,7 @@ export default function MissionVisionSection() {
   return (
     <div id="mission">
       <SectionRow title="Our Mission, together." divider={false}>
-        <p className="lede max-w-[46ch]">
+        <p className="max-w-[46ch] lede">
           In Point Blank, we believe in the concept of no spoon-feeding. We are
           here to help you learn and grow together. We are a community of
           coders, hackers, developers, and tech enthusiasts passionate about
@@ -29,7 +29,7 @@ export default function MissionVisionSection() {
               curiosity, effort, and people helping each other grow.
             </p>
             <p>
-              <mark className="box-decoration-clone bg-pbgreen px-1 py-0.5 font-medium text-ink">
+              <mark className="bg-pbgreen box-decoration-clone px-1 py-0.5 font-medium text-ink">
                 If you are stuck, ask. If you are learning, share. If you are
                 building something, show it.
               </mark>
@@ -43,11 +43,11 @@ export default function MissionVisionSection() {
             <h3 className="text-[15px] font-medium text-fg">Vision</h3>
             <p>
               We see a community where learning feels normal and not forced. A
-              place where beginners can start without hesitation and
-              experienced people still find new challenges. Over time, this
-              should become more than just a coding space. A group of people
-              who build things, share ideas, and keep pushing each other
-              forward. Not just better developers, but better thinkers.
+              place where beginners can start without hesitation and experienced
+              people still find new challenges. Over time, this should become
+              more than just a coding space. A group of people who build things,
+              share ideas, and keep pushing each other forward. Not just better
+              developers, but better thinkers.
             </p>
             <Image
               src={visionImg}

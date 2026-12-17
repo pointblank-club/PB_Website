@@ -45,7 +45,11 @@ export default function OssAvatar({
     return (
       <div
         className={`flex shrink-0 items-center justify-center rounded-xs bg-page-sunk font-semibold text-fg-muted ${className}`}
-        style={{ width: size, height: size, fontSize: Math.max(9, size * 0.34) }}
+        style={{
+          width: size,
+          height: size,
+          fontSize: Math.max(9, size * 0.34),
+        }}
       >
         {initialsFor(name)}
       </div>

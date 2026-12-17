@@ -37,7 +37,7 @@ export default function LoreCard({
       </div>
 
       <div>
-        <h2 className="text-[26px] font-medium leading-[1.1] tracking-[-0.04em] md:text-[32px]">
+        <h2 className="text-[26px] leading-[1.1] font-medium tracking-[-0.04em] md:text-[32px]">
           {title}
         </h2>
         <p className="mt-2 text-sm text-fg-muted">
@@ -66,7 +66,10 @@ export default function LoreCard({
             {expanded ? "Read Less" : "Read More"}
           </button>
           {onEdit && (
-            <button onClick={onEdit} className="cursor-pointer underline underline-offset-4">
+            <button
+              onClick={onEdit}
+              className="cursor-pointer underline underline-offset-4"
+            >
               Edit
             </button>
           )}

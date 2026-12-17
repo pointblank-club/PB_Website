@@ -9,7 +9,7 @@ export default function RecruitmentBanner() {
           Join Point Blank developer community &amp; start building with us.
         </p>
       </div>
-      <Link href="/recruitment" className="btn btn-green shrink-0">
+      <Link href="/recruitment" className="btn shrink-0 btn-green">
         Apply Now
       </Link>
     </div>

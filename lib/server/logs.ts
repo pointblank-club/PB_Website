@@ -1,11 +1,7 @@
 import Log from "@/lib/db/models/logs";
 
 export type LogModule =
-  | "events"
-  | "members"
-  | "lore"
-  | "talks"
-  | "achievements";
+  "events" | "members" | "lore" | "talks" | "achievements";
 export type LogAction = "CREATE" | "UPDATE" | "DELETE";
 
 export interface LogEntry {
@@ -33,7 +29,14 @@ export async function createLog(params: {
 }
 
 export async function getLogs(module?: LogModule): Promise<LogEntry[]> {
-  type RawLog = { _id: { toString(): string }; timestamp: Date; module: string; email: string; action: string; title?: string };
+  type RawLog = {
+    _id: { toString(): string };
+    timestamp: Date;
+    module: string;
+    email: string;
+    action: string;
+    title?: string;
+  };
   const filter = module ? { module } : {};
   const logs = await Log.find(filter).sort({ timestamp: -1 }).lean();
   return (logs as RawLog[]).map((log) => ({

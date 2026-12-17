@@ -5,15 +5,23 @@ test.describe("homepage on phones", () => {
     await page.goto("/");
   });
 
-  test("hero heading, tagline and Winter of Code callout render", async ({ page }) => {
+  test("hero heading, tagline and Winter of Code callout render", async ({
+    page,
+  }) => {
     const hero = page.locator("#home");
-    await expect(hero.getByRole("heading", { level: 1 })).toContainText("Point");
-    await expect(hero.getByText("Student run Open Source Community from India")).toBeVisible();
+    await expect(hero.getByRole("heading", { level: 1 })).toContainText(
+      "Point",
+    );
+    await expect(
+      hero.getByText("Student run Open Source Community from India"),
+    ).toBeVisible();
 
     const woc = hero.getByRole("link", { name: /Point Blank Winter of Code/ });
     await expect(woc).toBeVisible();
     await expect(woc).toHaveAttribute("href", "/woc");
-    await expect(hero.getByRole("link", { name: "Start Contributing" })).toHaveAttribute("href", "/woc/register");
+    await expect(
+      hero.getByRole("link", { name: "Start Contributing" }),
+    ).toHaveAttribute("href", "/woc/register");
   });
 
   test("every hero image loads", async ({ page }) => {
@@ -22,14 +30,18 @@ test.describe("homepage on phones", () => {
     await expect
       .poll(() =>
         images.evaluateAll((els) =>
-          (els as HTMLImageElement[]).filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.currentSrc || img.src),
+          (els as HTMLImageElement[])
+            .filter((img) => !img.complete || img.naturalWidth === 0)
+            .map((img) => img.currentSrc || img.src),
         ),
       )
       .toEqual([]);
   });
 
   test("page does not scroll sideways", async ({ page }) => {
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });

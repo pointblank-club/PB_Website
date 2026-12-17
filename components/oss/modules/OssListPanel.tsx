@@ -45,10 +45,15 @@ export default function OssListPanel<T>({
       </div>
 
       {items.length === 0 ? (
-        <p className="border-t border-rule py-10 text-fg-muted">{emptyMessage}</p>
+        <p className="border-t border-rule py-10 text-fg-muted">
+          {emptyMessage}
+        </p>
       ) : (
         <>
-          <ol aria-label="Ranked by merged pull requests" className="border-b border-rule">
+          <ol
+            aria-label="Ranked by merged pull requests"
+            className="border-b border-rule"
+          >
             {items.slice(0, visibleCount).map(renderItem)}
           </ol>
 
@@ -56,7 +61,7 @@ export default function OssListPanel<T>({
             <button
               type="button"
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-              className="btn btn-line mt-8"
+              className="mt-8 btn btn-line"
             >
               View More
             </button>

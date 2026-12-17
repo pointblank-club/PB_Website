@@ -75,7 +75,7 @@ const RecruitmentForm: React.FC = () => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(data),
-        }
+        },
       );
 
       const result = await response.json();
@@ -109,7 +109,7 @@ const RecruitmentForm: React.FC = () => {
               whatsapp_number: data.whatsapp_number,
               college_id: data.college_id,
             }),
-          }
+          },
         );
 
         const result = await response.json();
@@ -128,7 +128,9 @@ const RecruitmentForm: React.FC = () => {
 
         if (!response.ok) {
           // Server error (e.g. 500) — not a duplicate issue
-          toast.error(result.error || "Failed to verify details. Please try again.");
+          toast.error(
+            result.error || "Failed to verify details. Please try again.",
+          );
           setIsSubmitting(false);
           return;
         }
@@ -204,9 +206,8 @@ const RecruitmentForm: React.FC = () => {
   return (
     <>
       <PageHeader title="Recruitment Form" />
-      <div className="wrap pb-24 pt-10 md:pt-14">
+      <div className="wrap pt-10 pb-24 md:pt-14">
         <div className="max-w-[720px]">
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             <div className="space-y-6">
               <p className="text-sm text-fg-muted">
@@ -221,7 +222,8 @@ const RecruitmentForm: React.FC = () => {
                   {...register("name", {
                     required: "Name is required",
                     validate: (value) =>
-                      value.trim().length >= 2 || "Name must be at least 2 characters",
+                      value.trim().length >= 2 ||
+                      "Name must be at least 2 characters",
                     maxLength: {
                       value: 100,
                       message: "Name must be less than 100 characters",
@@ -239,9 +241,12 @@ const RecruitmentForm: React.FC = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                 <div className="space-y-2">
-                  <label id="branch-label" className="block text-sm font-medium text-fg-body">
+                  <label
+                    id="branch-label"
+                    className="block text-sm font-medium text-fg-body"
+                  >
                     Branch<span className="text-danger"> * </span>
                   </label>
                   <CustomSelect
@@ -264,7 +269,10 @@ const RecruitmentForm: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label id="year-label" className="block text-sm font-medium text-fg-body">
+                  <label
+                    id="year-label"
+                    className="block text-sm font-medium text-fg-body"
+                  >
                     Year of Study<span className="text-danger"> * </span>
                   </label>
                   <CustomSelect
@@ -300,8 +308,7 @@ const RecruitmentForm: React.FC = () => {
                           required: "Admission Number is required",
                           pattern: {
                             value: /^[1-9][0-9][A-Z]{4}[0-9]{4}$/,
-                            message:
-                              "Invalid format. Expected: 19ABCD1234",
+                            message: "Invalid format. Expected: 19ABCD1234",
                           },
                         })}
                         name="college_id"
@@ -321,8 +328,7 @@ const RecruitmentForm: React.FC = () => {
                           required: "USN is required",
                           pattern: {
                             value: /^[1][D][S][1-3][0-9][A-Z]{2}[0-9]{3}$/,
-                            message:
-                              "Invalid format. Expected: 1DS21CS123",
+                            message: "Invalid format. Expected: 1DS21CS123",
                           },
                         })}
                         name="college_id"
@@ -407,8 +413,12 @@ const RecruitmentForm: React.FC = () => {
                       message: "Please write at least 10 characters",
                     },
                     validate: (value) => {
-                      const wordCount = value.trim().split(/\s+/).filter(Boolean).length;
-                      if (wordCount > 150) return `Maximum 150 words allowed (you have ${wordCount})`;
+                      const wordCount = value
+                        .trim()
+                        .split(/\s+/)
+                        .filter(Boolean).length;
+                      if (wordCount > 150)
+                        return `Maximum 150 words allowed (you have ${wordCount})`;
                       return true;
                     },
                   })}
@@ -429,7 +439,7 @@ const RecruitmentForm: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn btn-solid w-full py-3"
+                  className="btn w-full py-3 btn-solid"
                 >
                   {isSubmitting ? "Processing..." : "Review Information"}
                 </button>

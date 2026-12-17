@@ -4,7 +4,7 @@ import { getEventsForPage } from "@/lib/server/pageData";
 import Events, { type Event } from "@/components/events/Events";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { SITE_URL } from "@/lib/seo/constants"
+import { SITE_URL } from "@/lib/seo/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +42,12 @@ export default async function EventsPage() {
   };
   return (
     <>
-    <script
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: safeJsonLd(jsonLd)}}
-       />
+          __html: safeJsonLd(jsonLd),
+        }}
+      />
       <PageHeader title="Events" />
       <Events events={events} />
     </>

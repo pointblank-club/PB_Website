@@ -18,13 +18,12 @@ const OrgSchema = new Schema<IOrg>(
     platform: { type: String, enum: ["github", "gitlab"], default: "github" },
     lastFetched: { type: Date, default: Date.now },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 OrgSchema.index({ login: 1, platform: 1 }, { unique: true });
 
 const OrgV2: Model<IOrg> =
-  mongoose.models.OrgV2 ||
-  mongoose.model<IOrg>("OrgV2", OrgSchema, "orgs_v2"); 
+  mongoose.models.OrgV2 || mongoose.model<IOrg>("OrgV2", OrgSchema, "orgs_v2");
 
 export default OrgV2;

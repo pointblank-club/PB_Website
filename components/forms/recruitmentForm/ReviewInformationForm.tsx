@@ -42,7 +42,7 @@ const ReviewInformationForm: React.FC<ReviewInformationFormProps> = ({
   return (
     <>
       <PageHeader title="Review Your Information" />
-      <div className="wrap pb-24 pt-10 md:pt-14">
+      <div className="wrap pt-10 pb-24 md:pt-14">
         <div className="max-w-[720px]">
           <dl className="grid gap-x-10 sm:grid-cols-2">
             {details.map(({ label, value }) => (
@@ -60,13 +60,16 @@ const ReviewInformationForm: React.FC<ReviewInformationFormProps> = ({
           </dl>
 
           <div className="mt-8 flex gap-3">
-            <button onClick={onEditInformation} className="btn btn-line flex-1 py-3">
+            <button
+              onClick={onEditInformation}
+              className="btn flex-1 btn-line py-3"
+            >
               Edit Information
             </button>
             <button
               onClick={() => onSubmitRegistration(formDataForSubmission)}
               disabled={isSubmitting}
-              className="btn btn-solid flex-1 py-3"
+              className="btn flex-1 py-3 btn-solid"
             >
               {isSubmitting ? "Proceeding..." : "Verify & Submit"}
             </button>

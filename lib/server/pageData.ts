@@ -7,13 +7,18 @@ import Lore from "@/lib/db/models/lores";
 import TalkModel from "@/lib/db/models/talks";
 import { LatestModel, LeaderboardModel } from "@/lib/db/models/hustle";
 
-export type PageDataTag = "events" | "members" | "achievements" | "lore" | "talks" | "hustle";
+export type PageDataTag =
+  "events" | "members" | "achievements" | "lore" | "talks" | "hustle";
 
 // Each pod keeps its own copy, so after an admin edit the other pods can lag by up to this long.
 const SECONDS = 60;
 
 // A failed read throws, so it is never cached; the page shows the fallback for that request only.
-function cachedRead<T>(tag: PageDataTag, load: () => Promise<unknown>, fallback: T) {
+function cachedRead<T>(
+  tag: PageDataTag,
+  load: () => Promise<unknown>,
+  fallback: T,
+) {
   const read = unstable_cache(
     async () => {
       await connectDB();
@@ -32,11 +37,31 @@ function cachedRead<T>(tag: PageDataTag, load: () => Promise<unknown>, fallback:
   };
 }
 
-export const getEventsForPage = cachedRead("events", () => EventModel.find().lean(), [] as unknown[]);
-export const getMembersForPage = cachedRead("members", () => MembersModel.find().lean(), [] as unknown[]);
-export const getAchievementsForPage = cachedRead("achievements", () => AchievementsModel.find().lean(), [] as unknown[]);
-export const getLoreForPage = cachedRead("lore", () => Lore.find().lean(), [] as unknown[]);
-export const getTalksForPage = cachedRead("talks", () => TalkModel.find().lean(), [] as unknown[]);
+export const getEventsForPage = cachedRead(
+  "events",
+  () => EventModel.find().lean(),
+  [] as unknown[],
+);
+export const getMembersForPage = cachedRead(
+  "members",
+  () => MembersModel.find().lean(),
+  [] as unknown[],
+);
+export const getAchievementsForPage = cachedRead(
+  "achievements",
+  () => AchievementsModel.find().lean(),
+  [] as unknown[],
+);
+export const getLoreForPage = cachedRead(
+  "lore",
+  () => Lore.find().lean(),
+  [] as unknown[],
+);
+export const getTalksForPage = cachedRead(
+  "talks",
+  () => TalkModel.find().lean(),
+  [] as unknown[],
+);
 export const getHustleForPage = cachedRead(
   "hustle",
   async () => ({

@@ -55,7 +55,7 @@ export default function ImageGallery({
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>
-          <p className="absolute bottom-2 right-2 z-10 rounded-xs bg-ink/70 px-2 py-0.5 text-xs tabular-nums text-white">
+          <p className="absolute right-2 bottom-2 z-10 rounded-xs bg-ink/70 px-2 py-0.5 text-xs text-white tabular-nums">
             {active + 1} / {images.length}
           </p>
         </>

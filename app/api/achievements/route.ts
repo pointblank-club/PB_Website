@@ -54,11 +54,11 @@ export async function POST(request: Request) {
       { success: false, error: "Missing required fields" },
       { status: 400 },
     );
-  
+
   const urlProblems = validateAchievementUrls(achivements);
   if (urlProblems.length > 0)
     return NextResponse.json(
-     { success: false, error: urlProblems.join("; ") },
+      { success: false, error: urlProblems.join("; ") },
       { status: 400 },
     );
   const newAchievement = await createAchievements({ ...body });
@@ -102,10 +102,10 @@ export async function PUT(request: Request) {
 
   const urlProblems = validateAchievementUrls(achivements);
   if (urlProblems.length > 0)
-  return NextResponse.json(
-    { success: false, error: urlProblems.join("; ") },
-    { status: 400 },
-  );
+    return NextResponse.json(
+      { success: false, error: urlProblems.join("; ") },
+      { status: 400 },
+    );
   const updatedAchievement = await updateAchievements({ ...body });
 
   await createLog({

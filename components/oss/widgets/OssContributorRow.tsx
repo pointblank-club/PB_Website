@@ -28,7 +28,9 @@ export default function OssContributorRow({
       handle={contributor.login ? `@${contributor.login}` : undefined}
       prCount={contributor.prCount}
       maxPrCount={maxPrCount}
-      related={contributor.organizations.map((organization) => organization.name)}
+      related={contributor.organizations.map(
+        (organization) => organization.name,
+      )}
     />
   );
 }

@@ -63,7 +63,9 @@ function Leaf({
   const d = `M0 0 C ${r * 0.34} ${-w} ${r * 1.5} ${-w} ${r * 2} 0 C ${r * 1.5} ${w} ${r * 0.34} ${w} 0 0 Z`;
 
   return (
-    <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle})`}>
+    <g
+      transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle})`}
+    >
       <path
         d={d}
         fill="currentColor"
@@ -115,7 +117,7 @@ export default function AwardBadge() {
       {/* glow anchoring the award to the hero */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[150%] w-[min(44rem,100%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(55,255,0,0.10),transparent_70%)]"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[150%] w-[min(44rem,100%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(55,255,0,0.10),transparent_70%)]"
       />
 
       <div className="relative flex w-fit max-w-full items-center justify-center gap-1.5 sm:gap-4 lg:gap-5">
@@ -126,11 +128,11 @@ export default function AwardBadge() {
             href="/achievements"
             className="group flex flex-col items-center gap-1.5 sm:gap-2"
           >
-            <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-pbgreen sm:text-xs sm:tracking-[0.38em]">
+            <span className="text-[10px] font-medium tracking-[0.3em] text-pbgreen uppercase sm:text-xs sm:tracking-[0.38em]">
               FOSS Awards 2026
             </span>
 
-            <span className="text-balance text-lg font-semibold leading-snug text-white transition-colors duration-300 group-hover:text-pbgreen sm:text-2xl lg:text-[28px]">
+            <span className="text-lg leading-snug font-semibold text-balance text-white transition-colors duration-300 group-hover:text-pbgreen sm:text-2xl lg:text-[28px]">
               Student Community of the Year
             </span>
           </Link>

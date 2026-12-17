@@ -27,7 +27,7 @@ export default function FoundingMembersSection() {
   return (
     <div id="founding-members">
       <SectionRow title="Our Founding Members" divider={false}>
-        <p className="lede max-w-[46ch]">
+        <p className="max-w-[46ch] lede">
           Point Blank is a passion project, born from a shared excitement to
           build and lead a platform for like-minded, driven students to come
           together and learn from each other.
@@ -41,7 +41,7 @@ export default function FoundingMembersSection() {
                 sizes="(max-width: 640px) 132px, 270px"
                 className="aspect-square w-33 rounded-xs object-cover sm:w-full"
               />
-              <h3 className="mb-2 mt-4 text-[19px] font-medium tracking-[-0.02em]">
+              <h3 className="mt-4 mb-2 text-[19px] font-medium tracking-[-0.02em]">
                 <a
                   href={member.linkedin}
                   target="_blank"

@@ -42,28 +42,28 @@ export default function LoginForm({ error }: { error?: string }) {
   }
 
   return (
-    <div className="bg-pbdark flex items-center justify-center px-4 py-12">
+    <div className="flex items-center justify-center bg-pbdark px-4 py-12">
       <div className="w-full max-w-md">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Sign In</h1>
-          <p className="text-white/50 mb-6">
+          <h1 className="mb-2 text-3xl font-bold text-white">Sign In</h1>
+          <p className="mb-6 text-white/50">
             Enter your email to receive a sign-in link.
           </p>
         </div>
         {/* Card */}
-        <div className="bg-pbcard border border-white/10 rounded-3xl p-8">
+        <div className="rounded-3xl border border-white/10 bg-pbcard p-8">
           {state === "success" ? (
-            <div className="text-center py-4">
-              <div className="w-16 h-16 bg-pbgreen/10 border border-pbgreen/20 rounded-full flex items-center justify-center mx-auto mb-5">
+            <div className="py-4 text-center">
+              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-pbgreen/20 bg-pbgreen/10">
                 <CheckCircle2
-                  className="w-8 h-8 text-pbgreen"
+                  className="h-8 w-8 text-pbgreen"
                   strokeWidth={1.5}
                 />
               </div>
-              <h2 className="text-white font-semibold text-lg mb-2">
+              <h2 className="mb-2 text-lg font-semibold text-white">
                 Check your inbox
               </h2>
-              <p className="text-white/50 text-sm leading-relaxed mb-6">
+              <p className="mb-6 text-sm leading-relaxed text-white/50">
                 We sent a sign-in link to{" "}
                 <span className="text-white">{email}</span>. The link expires in
                 15 minutes.
@@ -73,7 +73,7 @@ export default function LoginForm({ error }: { error?: string }) {
                   setState("idle");
                   setEmail("");
                 }}
-                className="text-pbgreen text-sm hover:underline transition-opacity"
+                className="text-sm text-pbgreen transition-opacity hover:underline"
               >
                 Use a different email
               </button>
@@ -81,12 +81,12 @@ export default function LoginForm({ error }: { error?: string }) {
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               {errorMsg && (
-                <div className="flex items-start gap-3 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
+                <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3">
                   <AlertCircle
-                    className="w-4 h-4 text-red-400 mt-0.5 shrink-0"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
                     strokeWidth={1.5}
                   />
-                  <p className="text-red-400 text-sm leading-relaxed">
+                  <p className="text-sm leading-relaxed text-red-400">
                     {errorMsg}
                   </p>
                 </div>
@@ -94,13 +94,13 @@ export default function LoginForm({ error }: { error?: string }) {
 
               <div className="flex flex-col gap-2">
                 <label
-                  className="text-white/60 text-sm font-medium"
+                  className="text-sm font-medium text-white/60"
                   htmlFor="email"
                 >
                   Email address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+                  <Mail className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-white/30" />
                   <input
                     id="email"
                     type="email"
@@ -108,7 +108,7 @@ export default function LoginForm({ error }: { error?: string }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@pointblank.club"
-                    className="w-full bg-pbsurface border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder:text-white/25 focus:outline-none focus:border-pbgreen/50 focus:ring-1 focus:ring-pbgreen/20 transition-colors placeholder:select-none"
+                    className="w-full rounded-xl border border-white/10 bg-pbsurface py-3 pr-4 pl-10 text-sm text-white transition-colors placeholder:text-white/25 placeholder:select-none focus:border-pbgreen/50 focus:ring-1 focus:ring-pbgreen/20 focus:outline-none"
                   />
                 </div>
               </div>
@@ -116,24 +116,24 @@ export default function LoginForm({ error }: { error?: string }) {
               <button
                 type="submit"
                 disabled={state === "loading" || !email}
-                className="w-full bg-pbgreen text-black font-semibold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-pbgreen/90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm select-none"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-pbgreen py-3 text-sm font-semibold text-black transition-all select-none hover:bg-pbgreen/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {state === "loading" ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Sending link...
                   </>
                 ) : (
                   <>
                     Send sign-in link
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="h-4 w-4" />
                   </>
                 )}
               </button>
             </form>
           )}
 
-          <p className="text-white/50 text-xs text-center mt-4">
+          <p className="mt-4 text-center text-xs text-white/50">
             Access is limited to active Point Blank team members.
           </p>
         </div>

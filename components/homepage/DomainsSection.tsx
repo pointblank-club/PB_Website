@@ -19,7 +19,7 @@ export default function DomainsSection() {
   return (
     <div id="domains">
       <SectionRow title="Domains we Love">
-        <p className="lede max-w-[46ch]">
+        <p className="max-w-[46ch] lede">
           Our club covers a wide range of interests and fields, bringing unique
           perspectives and expertise to every project!
         </p>

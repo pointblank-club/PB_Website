@@ -17,15 +17,18 @@ export async function POST(req: NextRequest) {
     const resultPromise = runScrapeJob();
 
     resultPromise.catch((err) =>
-      console.error("[Scrape] Background job failed:", err)
+      console.error("[Scrape] Background job failed:", err),
     );
 
-    return NextResponse.json({ message: "Scrape job started" }, { status: 202 });
+    return NextResponse.json(
+      { message: "Scrape job started" },
+      { status: 202 },
+    );
   } catch (err: any) {
     console.error("[API] POST /contributions/scrape error:", err);
     return NextResponse.json(
       { error: "Failed to start scrape job" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

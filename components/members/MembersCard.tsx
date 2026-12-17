@@ -32,7 +32,7 @@ export default function Card({
     .toUpperCase();
 
   return (
-    <article className="card flex h-full flex-col overflow-hidden">
+    <article className="flex h-full flex-col overflow-hidden card">
       <div className="relative flex aspect-square items-center justify-center bg-page-sunk">
         {imageUrl ? (
           <Image
@@ -59,7 +59,7 @@ export default function Card({
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-[17px] font-medium capitalize leading-snug tracking-[-0.02em]">
+        <h3 className="text-[17px] leading-snug font-medium tracking-[-0.02em] capitalize">
           {linkedInUrl ? (
             <a
               href={linkedInUrl}
@@ -80,7 +80,10 @@ export default function Card({
 
         {isAdmin && (
           <div className="mt-auto flex gap-4 pt-3 text-sm">
-            <button onClick={onEdit} className="cursor-pointer underline underline-offset-4">
+            <button
+              onClick={onEdit}
+              className="cursor-pointer underline underline-offset-4"
+            >
               Edit
             </button>
             <button

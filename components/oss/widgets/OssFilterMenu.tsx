@@ -55,7 +55,7 @@ export default function OssFilterMenu({
       {isOpen && (
         <div
           className={cn(
-            "absolute right-0 top-full z-20 mt-2 min-w-40 rounded-xs border border-fg bg-page p-2",
+            "absolute top-full right-0 z-20 mt-2 min-w-40 rounded-xs border border-fg bg-page p-2",
             panelClassName,
           )}
         >

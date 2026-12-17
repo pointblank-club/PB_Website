@@ -51,7 +51,9 @@ export function matchSearch(values: Array<unknown>, query: string) {
   });
 }
 
-export function contributorLabel(contributor: Pick<ContributorView, "login" | "name">) {
+export function contributorLabel(
+  contributor: Pick<ContributorView, "login" | "name">,
+) {
   return contributor.login ? `@${contributor.login}` : contributor.name;
 }
 
@@ -60,9 +62,8 @@ function buildProfileUrl(
   platform: ContributionPlatform | undefined,
 ) {
   if (!loginOrName) return undefined;
-  const baseUrl = platform === "gitlab"
-    ? "https://gitlab.com"
-    : "https://github.com";
+  const baseUrl =
+    platform === "gitlab" ? "https://gitlab.com" : "https://github.com";
   return `${baseUrl}/${loginOrName}`;
 }
 

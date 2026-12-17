@@ -15,7 +15,7 @@ import connectDB from "@/lib/db/connection";
  * GET /api/lore
  */
 export async function GET() {
-  await connectDB()
+  await connectDB();
   const data = await getAllLores();
   return NextResponse.json(data, { status: 200 });
 }
@@ -26,7 +26,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const body = await request.json();
   const { title, date, location, preview, story, images }: Partial<LoreType> =
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const body = await request.json();
   const {
@@ -125,7 +125,7 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

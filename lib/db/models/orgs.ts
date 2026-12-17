@@ -14,7 +14,7 @@ const OrgSchema = new Schema<IOrg>(
     htmlUrl: { type: String, required: true },
     lastFetched: { type: Date, default: Date.now },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Org: Model<IOrg> =

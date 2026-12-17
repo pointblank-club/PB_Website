@@ -9,7 +9,7 @@ export default function Recruitment() {
         href="/recruitment"
         className="group pointer-events-auto mx-auto flex w-fit max-w-full items-center justify-center gap-2.5 sm:gap-4"
       >
-        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-pbgreen sm:text-xs">
+        <span className="shrink-0 text-[10px] font-semibold tracking-[0.22em] text-pbgreen uppercase sm:text-xs">
           Recruiting
         </span>
 
@@ -22,7 +22,7 @@ export default function Recruitment() {
           Want to join us?
         </span>
 
-        <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-white underline decoration-pbgreen/50 decoration-2 underline-offset-4 transition-colors duration-300 group-hover:decoration-pbgreen sm:text-sm">
+        <span className="shrink-0 text-xs font-semibold whitespace-nowrap text-white underline decoration-pbgreen/50 decoration-2 underline-offset-4 transition-colors duration-300 group-hover:decoration-pbgreen sm:text-sm">
           Apply now
         </span>
       </Link>

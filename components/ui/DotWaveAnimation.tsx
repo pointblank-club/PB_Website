@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import './DotWaveAnimation.css';
+import { useEffect, useRef } from "react";
+import "./DotWaveAnimation.css";
 
 const SETTINGS = {
   gap: 15,
@@ -12,7 +12,7 @@ const SETTINGS = {
   waveAmplitude: 8,
   waveSpeed: 0.001,
   waveFrequency: 0.005,
-  color: 'rgba(0, 255, 0, 0.3)',
+  color: "rgba(0, 255, 0, 0.3)",
 };
 
 class Dot {
@@ -70,7 +70,12 @@ class Dot {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillRect(Math.round(this.x), Math.round(this.y), SETTINGS.dotSize, SETTINGS.dotSize);
+    ctx.fillRect(
+      Math.round(this.x),
+      Math.round(this.y),
+      SETTINGS.dotSize,
+      SETTINGS.dotSize,
+    );
   }
 }
 
@@ -91,7 +96,7 @@ const DotWaveAnimation = () => {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.scale(dpr, dpr);
 
@@ -118,24 +123,24 @@ const DotWaveAnimation = () => {
       mouse.current = { x: -1000, y: -1000 };
     };
 
-    window.addEventListener('resize', onResize);
-    window.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseleave', onMouseLeave);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseleave", onMouseLeave);
 
     const animate = (time: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.shadowBlur = 0;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 0;
-      ctx.shadowColor = 'transparent';
+      ctx.shadowColor = "transparent";
       ctx.fillStyle = SETTINGS.color;
 
-      dots.current.forEach(dot => {
+      dots.current.forEach((dot) => {
         dot.update(time, mouse.current.x, mouse.current.y);
         dot.draw(ctx);
       });
@@ -146,9 +151,9 @@ const DotWaveAnimation = () => {
     rafId.current = requestAnimationFrame(animate);
 
     return () => {
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseleave', onMouseLeave);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseleave", onMouseLeave);
       if (rafId.current) cancelAnimationFrame(rafId.current);
     };
   }, []);

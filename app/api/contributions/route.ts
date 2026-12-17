@@ -41,8 +41,10 @@ export async function GET(req: NextRequest) {
       if (tagFilter) {
         if (!VALID_TAGS.has(tagFilter)) {
           return NextResponse.json(
-            { error: `Invalid tag "${tagFilter}". Valid values: gsoc | lfx | both | none` },
-            { status: 400 }
+            {
+              error: `Invalid tag "${tagFilter}". Valid values: gsoc | lfx | both | none`,
+            },
+            { status: 400 },
           );
         }
         data = data.filter((org: any) => org.tag === tagFilter);
@@ -62,14 +64,17 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: "Missing ?view= param. Valid values: orgs | stats | contributors" },
-      { status: 400 }
+      {
+        error:
+          "Missing ?view= param. Valid values: orgs | stats | contributors",
+      },
+      { status: 400 },
     );
   } catch (err: any) {
     console.error("[API] GET /contributions error:", err);
     return NextResponse.json(
       { error: "Failed to fetch contributions" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

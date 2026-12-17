@@ -111,7 +111,9 @@ export default function HeroSection() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    const observer = new IntersectionObserver(([entry]) => section.toggleAttribute("data-offscreen", !entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) =>
+      section.toggleAttribute("data-offscreen", !entry.isIntersecting),
+    );
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
@@ -124,13 +126,22 @@ export default function HeroSection() {
     const at = pointer.current;
     if (!section || !at) return;
     const bounds = section.getBoundingClientRect();
-    const nx = (at.x - bounds.left) / bounds.width * 2 - 1, ny = (at.y - bounds.top) / bounds.height * 2 - 1;
+    const nx = ((at.x - bounds.left) / bounds.width) * 2 - 1,
+      ny = ((at.y - bounds.top) / bounds.height) * 2 - 1;
     if (full) {
-      const lit = [...section.querySelectorAll<HTMLElement>("[data-rock-light]")];
+      const lit = [
+        ...section.querySelectorAll<HTMLElement>("[data-rock-light]"),
+      ];
       const litBoxes = lit.map((el) => el.getBoundingClientRect());
       lit.forEach((el, i) => {
-        el.style.setProperty("--lx", `${(at.x - litBoxes[i].left).toFixed(0)}px`);
-        el.style.setProperty("--ly", `${(at.y - litBoxes[i].top).toFixed(0)}px`);
+        el.style.setProperty(
+          "--lx",
+          `${(at.x - litBoxes[i].left).toFixed(0)}px`,
+        );
+        el.style.setProperty(
+          "--ly",
+          `${(at.y - litBoxes[i].top).toFixed(0)}px`,
+        );
       });
       section.style.setProperty("--lp", "1");
     }
@@ -151,33 +162,104 @@ export default function HeroSection() {
   }
 
   return (
-    <section ref={sectionRef} id="home" aria-labelledby="hero-heading" className={styles.hero} data-fx={fx}
-      onPointerDown={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
+    <section
+      ref={sectionRef}
+      id="home"
+      aria-labelledby="hero-heading"
+      className={styles.hero}
+      data-fx={fx}
+      onPointerDown={movePointer}
+      onPointerMove={movePointer}
+      onPointerLeave={leavePointer}
+    >
       <div className={styles.scene}>
         <div className={styles.frame}>
-          <div aria-hidden="true" data-rock-light data-parallax data-drift="6" className={`${styles.layer} ${styles.ridge}`}>
-            <Image src={ridgeFar} alt="" priority sizes={RIDGE_SIZES} draggable={false} />
+          <div
+            aria-hidden="true"
+            data-rock-light
+            data-parallax
+            data-drift="6"
+            className={`${styles.layer} ${styles.ridge}`}
+          >
+            <Image
+              src={ridgeFar}
+              alt=""
+              priority
+              sizes={RIDGE_SIZES}
+              draggable={false}
+            />
             {full && <RockLight glow={ridgeGlow} sizes={RIDGE_SIZES} />}
           </div>
-          <div aria-hidden="true" data-rock-light data-parallax data-drift="10" className={`${styles.layer} ${styles.columns}`}>
-            <Image src={columnsFar} alt="" priority sizes={COLUMNS_SIZES} draggable={false} />
+          <div
+            aria-hidden="true"
+            data-rock-light
+            data-parallax
+            data-drift="10"
+            className={`${styles.layer} ${styles.columns}`}
+          >
+            <Image
+              src={columnsFar}
+              alt=""
+              priority
+              sizes={COLUMNS_SIZES}
+              draggable={false}
+            />
             {full && <RockLight glow={columnsGlow} sizes={COLUMNS_SIZES} />}
           </div>
-          <div data-layer="trophy" data-parallax data-drift="18" className={`${styles.layer} ${styles.trophy}`}>
-            <Image src={trophy}
+          <div
+            data-layer="trophy"
+            data-parallax
+            data-drift="18"
+            className={`${styles.layer} ${styles.trophy}`}
+          >
+            <Image
+              src={trophy}
               alt="Point Blank's crystal trophy for the FOSS Awards 2026 Student Community of the Year"
-              priority sizes="(max-width: 900px) 60vw, 20vw" draggable={false} crossOrigin="anonymous"
-              onLoad={(event) => setTrophyMask(`url("${event.currentTarget.currentSrc}")`)} />
+              priority
+              sizes="(max-width: 900px) 60vw, 20vw"
+              draggable={false}
+              crossOrigin="anonymous"
+              onLoad={(event) =>
+                setTrophyMask(`url("${event.currentTarget.currentSrc}")`)
+              }
+            />
             {full && <span aria-hidden="true" className={styles.charge} />}
-            {full && trophyMask && <span aria-hidden="true" className={styles.glass}
-              style={{ maskImage: trophyMask, WebkitMaskImage: trophyMask }} />}
+            {full && trophyMask && (
+              <span
+                aria-hidden="true"
+                className={styles.glass}
+                style={{ maskImage: trophyMask, WebkitMaskImage: trophyMask }}
+              />
+            )}
           </div>
-          <div aria-hidden="true" data-rock-light data-parallax data-drift="22" className={`${styles.layer} ${styles.cliff}`}>
-            <Image src={cliffFront} alt="" priority sizes={CLIFF_SIZES} draggable={false} />
+          <div
+            aria-hidden="true"
+            data-rock-light
+            data-parallax
+            data-drift="22"
+            className={`${styles.layer} ${styles.cliff}`}
+          >
+            <Image
+              src={cliffFront}
+              alt=""
+              priority
+              sizes={CLIFF_SIZES}
+              draggable={false}
+            />
             {full && <RockLight glow={cliffGlow} sizes={CLIFF_SIZES} />}
           </div>
-          <div aria-hidden="true" data-parallax data-drift="9" className={styles.fogBack} />
-          <div aria-hidden="true" data-parallax data-drift="24" className={styles.fogFront} />
+          <div
+            aria-hidden="true"
+            data-parallax
+            data-drift="9"
+            className={styles.fogBack}
+          />
+          <div
+            aria-hidden="true"
+            data-parallax
+            data-drift="24"
+            className={styles.fogFront}
+          />
         </div>
       </div>
       <div aria-hidden="true" className={styles.scrim} />
@@ -186,14 +268,22 @@ export default function HeroSection() {
         <div data-parallax className={styles.copy}>
           <h1 id="hero-heading" className={styles.heading}>
             <span className={styles.headingLine}>
-              <span className={styles.silver}>We Are</span>{" "}<span className={styles.brackets} aria-hidden="true">&lt;. &gt;</span>
+              <span className={styles.silver}>We Are</span>{" "}
+              <span className={styles.brackets} aria-hidden="true">
+                &lt;. &gt;
+              </span>
             </span>
             <span className={styles.headingLine}>
-              <span className={styles.green}>Point</span>{" "}<span className={styles.silver}>Blank</span>
+              <span className={styles.green}>Point</span>{" "}
+              <span className={styles.silver}>Blank</span>
             </span>
           </h1>
-          <p className={styles.tagline}>Student run Open Source Community from India</p>
-          <div className={styles.award}><WocCallout /></div>
+          <p className={styles.tagline}>
+            Student run Open Source Community from India
+          </p>
+          <div className={styles.award}>
+            <WocCallout />
+          </div>
         </div>
       </div>
     </section>

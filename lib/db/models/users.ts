@@ -12,13 +12,25 @@ export interface User extends Document {
 
 const UserSchema = new Schema<User>(
   {
-    name:            { type: String, required: true },
-    githubUsername:  { type: String, default: null, index: true, sparse: true, unique: true },
-    gitlabUsername:  { type: String, default: null, index: true, sparse: true, unique: true },
-    gitlabId:        { type: Number, default: null },
-    customOrgLinks:  { type: [String], default: [] },
+    name: { type: String, required: true },
+    githubUsername: {
+      type: String,
+      default: null,
+      index: true,
+      sparse: true,
+      unique: true,
+    },
+    gitlabUsername: {
+      type: String,
+      default: null,
+      index: true,
+      sparse: true,
+      unique: true,
+    },
+    gitlabId: { type: Number, default: null },
+    customOrgLinks: { type: [String], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 //UserSchema.index({ githubUsername: 1 }, { unique: true, sparse: true });

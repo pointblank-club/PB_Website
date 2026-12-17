@@ -84,8 +84,8 @@ export function normalizeDashboardData(raw: RawDashboardData): DashboardData {
     platform: getPreferredPlatform(c.platforms),
     prCount: c.totalMergedPRs,
     totalContributions: c.totalMergedPRs,
-    organizations: c.orgs.map((orgLogin) =>
-      orgRefMap.get(orgLogin) ?? { id: orgLogin, name: orgLogin },
+    organizations: c.orgs.map(
+      (orgLogin) => orgRefMap.get(orgLogin) ?? { id: orgLogin, name: orgLogin },
     ),
   }));
 

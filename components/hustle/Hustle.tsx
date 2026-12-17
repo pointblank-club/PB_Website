@@ -83,15 +83,15 @@ export default function Hustle({ latest, leaderboard }: HustleProps) {
 
   const updatedAtStr =
     isClient && updatedAt
-    ? new Date(updatedAt).toLocaleString("en-IN", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-      })
-    : null;
+      ? new Date(updatedAt).toLocaleString("en-IN", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+      : null;
 
   const colsClass =
     "grid grid-cols-[56px_minmax(0,1fr)_72px] md:grid-cols-[120px_minmax(0,1fr)_120px]";
@@ -104,7 +104,7 @@ export default function Hustle({ latest, leaderboard }: HustleProps) {
         Track latest results and overall rankings in real-time
       </PageHeader>
 
-      <div className="wrap pb-20 pt-8 md:pt-12">
+      <div className="wrap pt-8 pb-20 md:pt-12">
         <TabBar
           label="Results"
           tabs={tabs}
@@ -166,7 +166,9 @@ export default function Hustle({ latest, leaderboard }: HustleProps) {
             ))
           ) : (
             <p className="py-10 text-fg-muted">
-              {tab === "leaderboard" ? "No members found." : "No results found."}
+              {tab === "leaderboard"
+                ? "No members found."
+                : "No results found."}
             </p>
           )}
         </div>

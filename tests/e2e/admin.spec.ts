@@ -14,13 +14,22 @@ test.describe("admin area for a logged out visitor", () => {
 
   test("an expired link explains itself", async ({ page }) => {
     await page.goto("/admin?error=invalid_token");
-    await expect(page.getByText("The sign-in link is invalid or has expired. Please request a new one.")).toBeVisible();
+    await expect(
+      page.getByText(
+        "The sign-in link is invalid or has expired. Please request a new one.",
+      ),
+    ).toBeVisible();
   });
 
   for (const method of ["POST", "PUT", "DELETE"] as const) {
-    test(`${method} to the members API is refused without a session`, async ({ request }) => {
+    test(`${method} to the members API is refused without a session`, async ({
+      request,
+    }) => {
       test.skip(!hasDatabase, NEEDS_DATABASE);
-      const response = await request.fetch("/api/members", { method, data: { name: "Intruder", role: "None", year: "first" } });
+      const response = await request.fetch("/api/members", {
+        method,
+        data: { name: "Intruder", role: "None", year: "first" },
+      });
       expect(response.status()).toBeGreaterThanOrEqual(400);
       expect(response.status()).toBeLessThan(500);
     });

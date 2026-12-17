@@ -32,7 +32,7 @@ export default function PlacementsStats() {
           <div className="bg-fg-muted" style={{ width: `${onCampusShare}%` }} />
           <div className="flex-1 bg-pbgreen" />
         </div>
-        <p className="mt-3 flex justify-between text-[15px] tabular-nums text-fg-body">
+        <p className="mt-3 flex justify-between text-[15px] text-fg-body tabular-nums">
           <span>on-campus {PLACEMENT_BATCH.onCampusOffers}</span>
           <span>off-campus {PLACEMENT_BATCH.offCampusOffers}</span>
         </p>

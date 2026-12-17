@@ -14,7 +14,9 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function Events() {
-  const members = (await getMembersForPage()) as ComponentProps<typeof Members>["members"];
+  const members = (await getMembersForPage()) as ComponentProps<
+    typeof Members
+  >["members"];
 
   return (
     <section id="members">

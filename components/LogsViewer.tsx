@@ -78,25 +78,25 @@ export default function LogsViewer({
   };
 
   return (
-    <div className="min-h-screen bg-pbpages text-white px-5 py-8 md:px-10 md:py-12">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-pbgray rounded-4xl px-8 py-6">
+    <div className="min-h-screen bg-pbpages px-5 py-8 text-white md:px-10 md:py-12">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="flex flex-col justify-between gap-4 rounded-4xl bg-pbgray px-8 py-6 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-white">
               Activity Logs
             </h1>
-            <p className="text-sm text-white/40 mt-0.5">
+            <p className="mt-0.5 text-sm text-white/40">
               {`${initialLogs.length} entries \u00B7 retained for 60 days`}
             </p>
           </div>
           <button
             onClick={handleExport}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-3xl bg-pbgreen text-black font-medium text-sm hover:bg-pbgreen/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 rounded-3xl bg-pbgreen px-5 py-2.5 text-sm font-medium text-black transition-colors hover:bg-pbgreen/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="w-4 h-4"
+              className="h-4 w-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -113,20 +113,20 @@ export default function LogsViewer({
         </div>
 
         {/* Tab switcher */}
-        <div className="flex flex-wrap gap-1 p-1.5 bg-pbgray rounded-4xl w-fit">
+        <div className="flex w-fit flex-wrap gap-1 rounded-4xl bg-pbgray p-1.5">
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-3xl text-sm font-medium capitalize transition-all ${
+              className={`flex items-center gap-1.5 rounded-3xl px-4 py-2 text-sm font-medium capitalize transition-all ${
                 activeTab === tab
                   ? "bg-pbgreen text-black"
-                  : "text-white/50 hover:text-white hover:bg-white/5"
+                  : "text-white/50 hover:bg-white/5 hover:text-white"
               }`}
             >
               {tab === "all" ? "All Logs" : tab}
               <span
-                className={`text-xs px-1.5 py-0.5 rounded-full tabular-nums transition-colors ${
+                className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums transition-colors ${
                   activeTab === tab
                     ? "bg-black/20 text-black/70"
                     : "bg-white/5 text-white/40"
@@ -139,12 +139,12 @@ export default function LogsViewer({
         </div>
 
         {/* Log table */}
-        <div className="rounded-4xl border border-white/5 bg-pbgray overflow-hidden">
+        <div className="overflow-hidden rounded-4xl border border-white/5 bg-pbgray">
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-white/20 gap-3">
+            <div className="flex flex-col items-center justify-center gap-3 py-20 text-white/20">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-8 h-8"
+                className="h-8 w-8"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -162,7 +162,7 @@ export default function LogsViewer({
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-white/5 text-left text-white/30 uppercase tracking-wider text-[11px]">
+                  <tr className="border-b border-white/5 text-left text-[11px] tracking-wider text-white/30 uppercase">
                     <th className="px-6 py-4 font-medium">Timestamp</th>
                     <th className="px-6 py-4 font-medium">Module</th>
                     <th className="px-6 py-4 font-medium">Email</th>
@@ -170,18 +170,18 @@ export default function LogsViewer({
                     <th className="px-6 py-4 font-medium">Title / ID</th>
                   </tr>
                 </thead>
-                <tbody className="font-mono divide-y divide-white/4">
+                <tbody className="divide-y divide-white/4 font-mono">
                   {filtered.map((log) => (
                     <tr
                       key={log._id}
-                      className="hover:bg-white/3 transition-colors"
+                      className="transition-colors hover:bg-white/3"
                     >
-                      <td className="px-6 py-3 text-white/30 whitespace-nowrap">
+                      <td className="px-6 py-3 whitespace-nowrap text-white/30">
                         {formatTs(log.timestamp)}
                       </td>
                       <td className="px-6 py-3">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-semibold uppercase ${MODULE_BADGE[log.module]}`}
+                          className={`rounded px-2 py-0.5 text-[11px] font-semibold uppercase ${MODULE_BADGE[log.module]}`}
                         >
                           {log.module}
                         </span>

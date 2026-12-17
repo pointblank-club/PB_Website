@@ -10,7 +10,7 @@ export default function StatRow({ stats }: { stats: Stat[] }) {
           className="border-b border-rule py-5 last:border-b-0 sm:border-b-0 sm:px-8 sm:py-7 sm:first:pl-0"
         >
           <dt className="text-[15px] text-fg-muted">{stat.label}</dt>
-          <dd className="mt-1 text-5xl font-medium tabular-nums tracking-[-0.05em] md:text-7xl">
+          <dd className="mt-1 text-5xl font-medium tracking-[-0.05em] tabular-nums md:text-7xl">
             {stat.value}
           </dd>
           {stat.caption && (

@@ -20,7 +20,7 @@ export default function OssHero({ stats }: { stats: DashboardStats }) {
       <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-[15px]">
         {figures.map(({ value, label }) => (
           <div key={label} className="flex items-baseline gap-2">
-            <dd className="text-2xl font-medium tabular-nums tracking-[-0.03em] text-white">
+            <dd className="text-2xl font-medium tracking-[-0.03em] text-white tabular-nums">
               {formatter.format(value)}
             </dd>
             <dt>{label}</dt>

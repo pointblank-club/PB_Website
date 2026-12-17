@@ -18,7 +18,8 @@ const LINK_CONFIG: Record<
 > = {
   GSoC: {
     label: "GSoC project link",
-    placeholder: "https://summerofcode.withgoogle.com/archive/2024/projects/...",
+    placeholder:
+      "https://summerofcode.withgoogle.com/archive/2024/projects/...",
     officialHosts: ["summerofcode.withgoogle.com"],
   },
   LFX: {
