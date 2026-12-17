@@ -93,7 +93,7 @@ export async function PUT(request: Request) {
       { status: 400 },
     );
 
-  const existing = await getAchievementsById(_id as unknown as string);
+  const existing = await getAchievementsById(_id);
   if (!existing)
     return NextResponse.json(
       { success: false, error: "Achievement not found" },

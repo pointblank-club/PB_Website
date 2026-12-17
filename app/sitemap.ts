@@ -1,4 +1,4 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import connectDB from "@/lib/db/connection";
 import Lore from "@/lib/db/models/lores";
 import EventModel from "@/lib/db/models/events";

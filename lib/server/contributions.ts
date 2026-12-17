@@ -72,8 +72,8 @@ async function getRepoDetails(
   try {
     const [owner, repo] = repoFullName.split("/");
     const { data } = await octokit.rest.repos.get({ owner, repo });
-    repoCache.set(repoFullName, data as RepoDetails);
-    return data as RepoDetails;
+    repoCache.set(repoFullName, data);
+    return data;
   } catch (err: any) {
     if (err.status === 404) {
       repoCache.set(repoFullName, null);

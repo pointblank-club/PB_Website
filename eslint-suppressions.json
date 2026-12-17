@@ -6,9 +6,6 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 2
     },
@@ -25,9 +22,6 @@
     }
   },
   "app/api/auth/magic-link/route.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 3
     }
@@ -37,9 +31,6 @@
       "count": 1
     },
     "@eslint-community/eslint-comments/require-description": {
-      "count": 1
-    },
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
     "@typescript-eslint/no-unsafe-assignment": {
@@ -56,18 +47,10 @@
     "@eslint-community/eslint-comments/require-description": {
       "count": 1
     },
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/require-await": {
       "count": 1
     },
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    }
-  },
-  "app/api/contributionsV2/retag/route.ts": {
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     }
   },
@@ -76,9 +59,6 @@
       "count": 1
     },
     "@eslint-community/eslint-comments/require-description": {
-      "count": 1
-    },
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
     "@typescript-eslint/no-unsafe-call": {
@@ -92,9 +72,6 @@
     }
   },
   "app/api/contributionsV2/scrape/route.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/require-await": {
       "count": 1
     }
@@ -111,9 +88,6 @@
     }
   },
   "app/api/files/route.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -130,23 +104,11 @@
     }
   },
   "app/api/logs/route.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
   "app/api/lore/route.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 6
     },
@@ -173,9 +135,6 @@
       "count": 1
     },
     "@eslint-community/eslint-comments/require-description": {
-      "count": 1
-    },
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
     "@typescript-eslint/no-deprecated": {
@@ -246,9 +205,6 @@
     "@eslint-community/eslint-comments/require-description": {
       "count": 1
     },
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 2
     },
@@ -265,16 +221,6 @@
       "count": 2
     },
     "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
-  "app/lore/page.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "app/sitemap.ts": {
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     }
   },
@@ -321,9 +267,6 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
     },
@@ -347,12 +290,6 @@
     }
   },
   "components/forms/recruitmentForm.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -389,15 +326,7 @@
       "count": 1
     }
   },
-  "components/hustle/Hustle.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "components/lore/Lore.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -411,11 +340,6 @@
       "count": 7
     },
     "max-lines": {
-      "count": 1
-    }
-  },
-  "components/lore/LoreCard.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     }
   },
@@ -487,48 +411,8 @@
       "count": 1
     }
   },
-  "components/ui/AdminSidebar.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "components/ui/ImageGallery.tsx": {
     "@typescript-eslint/no-deprecated": {
-      "count": 1
-    }
-  },
-  "components/ui/button.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "components/ui/custom-select.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "components/ui/dialog.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "components/ui/input.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "components/ui/label.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "components/ui/progress.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "components/ui/select.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     }
   },
@@ -556,9 +440,6 @@
     }
   },
   "lib/db/models/contributions.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -567,9 +448,6 @@
     }
   },
   "lib/db/models/contributionsV2.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -583,9 +461,6 @@
     }
   },
   "lib/db/models/hustle.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -609,9 +484,6 @@
     }
   },
   "lib/db/models/orgList.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -620,9 +492,6 @@
     }
   },
   "lib/db/models/orgs.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -631,9 +500,6 @@
     }
   },
   "lib/db/models/orgsV2.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -647,9 +513,6 @@
     }
   },
   "lib/db/models/users.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -709,9 +572,6 @@
     }
   },
   "lib/server/auth.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 5
     },
@@ -733,9 +593,6 @@
       "count": 1
     },
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 2
     },
     "@typescript-eslint/no-unsafe-argument": {
@@ -814,19 +671,8 @@
       "count": 2
     }
   },
-  "lib/server/logs.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
   "lib/server/lore.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
     },
     "@typescript-eslint/no-unsafe-assignment": {
@@ -861,11 +707,6 @@
   },
   "lib/server/ossDashboard.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 2
-    }
-  },
-  "lib/server/pageData.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 2
     }
   },
@@ -946,9 +787,6 @@
     }
   },
   "models/Recruitment.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },

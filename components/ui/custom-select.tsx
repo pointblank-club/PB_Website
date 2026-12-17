@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, forwardRef, useId } from "react";
+import type React from "react";
+import { useState, useRef, useEffect, forwardRef, useId } from "react";
 import { ChevronDownIcon } from "lucide-react";
 
 interface Option {

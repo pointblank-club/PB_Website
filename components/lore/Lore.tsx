@@ -17,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { PlusIcon, Trash2Icon, UploadCloudIcon, XIcon } from "lucide-react";
 import LoreCard from "@/components/lore/LoreCard";
 import PageHeader from "@/components/ui/PageHeader";
-import LoreType from "@/types/lore/loreType";
+import type LoreType from "@/types/lore/loreType";
 import { serializeId } from "@/lib/utils";
 
 type LoreForm = {

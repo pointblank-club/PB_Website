@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import connectDB from "@/lib/db/connection";
 import OrgList from "@/lib/db/models/orgList";
 import { refreshOrgTagCache } from "@/lib/data/orgs";

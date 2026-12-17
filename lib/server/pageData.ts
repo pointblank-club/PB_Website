@@ -68,7 +68,7 @@ export const getHustleForPage = cachedRead(
     latest: await LatestModel.findOne({ name: "latest" }).lean(),
     leaderboard: await LeaderboardModel.findOne({ name: "leaderboard" }).lean(),
   }),
-  { latest: null as unknown, leaderboard: null as unknown },
+  { latest: null, leaderboard: null },
 );
 
 export function refreshPageData(tag: PageDataTag): void {

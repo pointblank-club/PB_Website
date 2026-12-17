@@ -72,7 +72,7 @@ export async function sendVerificationEmail(to: string): Promise<boolean> {
 
     const verificationLink = `${domain}/api/auth/magic-link?token=${token}`;
 
-    const port = parseInt((process.env.MAIL_SMTP_PORT || "465") as string, 10);
+    const port = parseInt(process.env.MAIL_SMTP_PORT || "465", 10);
     const transporter = createTransport({
       host: process.env.MAIL_SMTP,
       port,

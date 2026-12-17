@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { verifyLoginToken } from "@/lib/server/auth";
 import connectDB from "@/lib/db/connection";
 import { getPostHogClient } from "@/lib/posthog-server";

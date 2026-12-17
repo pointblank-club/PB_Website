@@ -307,7 +307,7 @@ export default function Events(props: { events: Event[] }) {
                 </Label>
                 <Input
                   type={type}
-                  value={(form[key] as string) ?? ""}
+                  value={form[key] ?? ""}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, [key]: e.target.value }))
                   }

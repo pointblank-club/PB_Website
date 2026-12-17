@@ -4,7 +4,7 @@ import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchField from "@/components/ui/SearchField";
 import TabBar from "@/components/ui/TabBar";
-import { Latest, Leaderboard } from "@/lib/db/models/hustle";
+import type { Latest, Leaderboard } from "@/lib/db/models/hustle";
 
 interface HustleProps {
   latest: Latest | null;

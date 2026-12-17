@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/session";
-import { uploadImage, deleteImage, UploadModule } from "@/lib/cloudinary";
+import type { UploadModule } from "@/lib/cloudinary";
+import { uploadImage, deleteImage } from "@/lib/cloudinary";
 import connectDB from "@/lib/db/connection";
 
 const VALID_MODULES: UploadModule[] = ["events", "members", "lore", "talks"];

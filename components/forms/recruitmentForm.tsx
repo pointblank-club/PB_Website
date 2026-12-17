@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import type { SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { years, branches } from "@/lib/constants/dropdownOptions";
 import Success from "./success";
 import toast from "react-hot-toast";
@@ -297,7 +298,7 @@ const RecruitmentForm: React.FC = () => {
 
               {display && (
                 <div className="space-y-2">
-                  {mode === true ? (
+                  {mode ? (
                     <>
                       <label className="block text-sm font-medium text-fg-body">
                         Admission Number (For 1st Years)

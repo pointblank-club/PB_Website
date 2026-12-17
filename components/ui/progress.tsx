@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import type React from "react";
 import { Progress as ProgressPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";

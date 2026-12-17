@@ -1,4 +1,5 @@
-import { after, NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { after, NextResponse } from "next/server";
 import { runScrapeJob } from "@/lib/server/contributionsV2";
 
 export async function POST(req: NextRequest) {

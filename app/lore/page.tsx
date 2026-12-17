@@ -1,5 +1,5 @@
 import Lore from "@/components/lore/Lore";
-import LoreType from "@/types/lore/loreType";
+import type LoreType from "@/types/lore/loreType";
 import { getLoreForPage } from "@/lib/server/pageData";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo/metadata";

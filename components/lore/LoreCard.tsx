@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import LoreType from "@/types/lore/loreType";
+import type LoreType from "@/types/lore/loreType";
 import ImageGallery from "@/components/ui/ImageGallery";
 
 type LoreCardProps = LoreType & {

@@ -41,9 +41,9 @@ export async function getLogs(module?: LogModule): Promise<LogEntry[]> {
   const logs = await Log.find(filter).sort({ timestamp: -1 }).lean();
   return (logs as RawLog[]).map((log) => ({
     _id: log._id.toString(),
-    timestamp: (log.timestamp as Date).toISOString(),
+    timestamp: log.timestamp.toISOString(),
     module: log.module as LogModule,
-    email: log.email as string,
+    email: log.email,
     action: log.action as LogAction,
     title: (log.title as string) || "",
   }));
