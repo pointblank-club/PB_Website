@@ -1,5 +1,3 @@
-"use server";
-
 import Log from "@/lib/db/models/logs";
 
 export type LogModule =
@@ -46,16 +44,4 @@ export async function getLogs(module?: LogModule): Promise<LogEntry[]> {
     action: log.action as LogAction,
     title: (log.title as string) || "",
   }));
-}
-
-export async function exportLogs(module?: LogModule): Promise<string> {
-  const logs = await getLogs(module);
-  const rows = [
-    "Timestamp,Module,Email,Action,Title",
-    ...logs.map(
-      (log) =>
-        `"${new Date(log.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}","${log.module}","${log.email}","${log.action}","${log.title.replace(/"/g, '""')}"`,
-    ),
-  ];
-  return rows.join("\n");
 }

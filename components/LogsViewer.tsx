@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { exportLogs } from "@/lib/server/logs";
 import type { LogEntry, LogModule, LogAction } from "@/lib/server/logs";
 
 const TABS = [
@@ -41,13 +40,22 @@ function formatTs(iso: string) {
   });
 }
 
+function toCsv(logs: LogEntry[]) {
+  return [
+    "Timestamp,Module,Email,Action,Title",
+    ...logs.map(
+      (log) =>
+        `"${new Date(log.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}","${log.module}","${log.email}","${log.action}","${log.title.replace(/"/g, '""')}"`,
+    ),
+  ].join("\n");
+}
+
 export default function LogsViewer({
   initialLogs,
 }: {
   initialLogs: LogEntry[];
 }) {
   const [activeTab, setActiveTab] = useState<Tab>("all");
-  const [exporting, setExporting] = useState(false);
 
   const filtered =
     activeTab === "all"
@@ -59,20 +67,14 @@ export default function LogsViewer({
       ? initialLogs.length
       : initialLogs.filter((l) => l.module === tab).length;
 
-  const handleExport = async () => {
-    setExporting(true);
-    try {
-      const csv = await exportLogs(activeTab === "all" ? undefined : activeTab);
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `logs-${activeTab}-${new Date().toISOString().split("T")[0]}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      setExporting(false);
-    }
+  const handleExport = () => {
+    const blob = new Blob([toCsv(filtered)], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `logs-${activeTab}-${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -89,7 +91,7 @@ export default function LogsViewer({
           </div>
           <button
             onClick={handleExport}
-            disabled={exporting || filtered.length === 0}
+            disabled={filtered.length === 0}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-3xl bg-pbgreen text-black font-medium text-sm hover:bg-pbgreen/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <svg
@@ -106,7 +108,7 @@ export default function LogsViewer({
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
               />
             </svg>
-            {exporting ? "Exporting…" : "Export CSV"}
+            Export CSV
           </button>
         </div>
 
