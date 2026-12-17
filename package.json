@@ -63,11 +63,19 @@
     "cspell": "^9.8.0",
     "eslint": "^10.3.0",
     "eslint-config-next": "16.5.2",
+    "lint-staged": "17.7.0",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "sharp": "0.35.6",
     "tailwindcss": "^4.2.4",
     "typescript": "^6.0.3"
   },
-  "packageManager": "pnpm@10.26.1"
+  "packageManager": "pnpm@10.26.1",
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,md,css,yml,yaml}": "prettier --write"
+  }
 }
