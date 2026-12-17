@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import RecruitmentForm from "@/components/forms/recruitmentForm";
+// import RecruitmentForm from "@/components/forms/recruitmentForm";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
 export default function RegisterPage() {
   return (
     <div>
-      <RecruitmentForm />
+      {/* <RecruitmentForm /> */}
     </div>
   );
 }
