@@ -1,3 +1,5 @@
+import "server-only";
+
 import { revalidateTag, unstable_cache } from "next/cache";
 import connectDB from "@/lib/db/connection";
 import EventModel from "@/lib/db/models/events";

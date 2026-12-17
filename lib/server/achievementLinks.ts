@@ -1,3 +1,5 @@
+import "server-only";
+
 export type EntryWithUrl = { title?: string; url?: string };
 export function isSafeHttpsUrl(value: string): boolean {
   try {

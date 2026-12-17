@@ -1,3 +1,5 @@
+import "server-only";
+
 import { NextResponse } from "next/server";
 import { verifyToken, type JwtPayload } from "@/lib/server/auth";
 import { SITE_URL } from "@/lib/seo/constants";

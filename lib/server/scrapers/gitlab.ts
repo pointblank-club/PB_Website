@@ -1,3 +1,5 @@
+import "server-only";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { getOrgTagSync } from "@/lib/data/orgs";
 import type { RawContribution } from "./types";

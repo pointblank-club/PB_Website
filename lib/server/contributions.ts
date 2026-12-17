@@ -1,3 +1,5 @@
+import "server-only";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Octokit } from "@octokit/rest";
 import { throttling } from "@octokit/plugin-throttling";

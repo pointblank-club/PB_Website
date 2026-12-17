@@ -1,3 +1,5 @@
+import "server-only";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import connectDB from "@/lib/db/connection";
 import Contribution from "@/lib/db/models/contributionsV2";

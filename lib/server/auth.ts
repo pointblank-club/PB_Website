@@ -1,3 +1,5 @@
+import "server-only";
+
 import jwt from "jsonwebtoken";
 import { createTransport } from "nodemailer";
 

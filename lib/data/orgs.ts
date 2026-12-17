@@ -1,3 +1,5 @@
+import "server-only";
+
 import OrgList from "@/lib/db/models/orgList";
 import connectDB from "@/lib/db/connection";
 

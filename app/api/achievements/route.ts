@@ -7,7 +7,7 @@ import {
   deleteAchievements,
 } from "@/lib/server/achievements";
 import { createLog } from "@/lib/server/logs";
-import { type Achievements } from "@/lib/db/models/achievements";
+import type { Achievements } from "@/lib/db/models/achievements";
 import { requireAdmin } from "@/lib/server/session";
 import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";

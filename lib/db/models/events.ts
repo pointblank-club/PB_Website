@@ -1,3 +1,5 @@
+import "server-only";
+
 import mongoose from "mongoose";
 
 export interface Events extends mongoose.Document {

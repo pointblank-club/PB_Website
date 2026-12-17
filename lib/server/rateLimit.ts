@@ -1,3 +1,5 @@
+import "server-only";
+
 import { NextResponse } from "next/server";
 
 // In memory, so each pod counts on its own: with N replicas a caller gets up to N times the limit.

@@ -1,3 +1,5 @@
+import "server-only";
+
 import MembersModel, { type Members } from "@/lib/db/models/members";
 
 export const getAllMembers = async (): Promise<Members[]> => {

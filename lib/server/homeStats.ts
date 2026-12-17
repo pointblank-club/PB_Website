@@ -1,3 +1,5 @@
+import "server-only";
+
 import { unstable_cache } from "next/cache";
 import connectDB from "@/lib/db/connection";
 import { getAllAchievements } from "@/lib/server/achievements";

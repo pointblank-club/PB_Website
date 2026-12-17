@@ -7,7 +7,7 @@ import {
   deleteEvent,
 } from "@/lib/server/events";
 import { createLog } from "@/lib/server/logs";
-import { type Events } from "@/lib/db/models/events";
+import type { Events } from "@/lib/db/models/events";
 import { requireAdmin } from "@/lib/server/session";
 import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";

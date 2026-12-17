@@ -1,3 +1,5 @@
+import "server-only";
+
 import type LoreType from "@/types/lore/loreType";
 import Lore from "../db/models/lores";
 

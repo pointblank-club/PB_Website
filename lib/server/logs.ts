@@ -1,3 +1,5 @@
+import "server-only";
+
 import Log from "@/lib/db/models/logs";
 
 export type LogModule =

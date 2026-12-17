@@ -7,7 +7,7 @@ import {
   deleteMember,
 } from "@/lib/server/members";
 import { createLog } from "@/lib/server/logs";
-import { type Members } from "@/lib/db/models/members";
+import type { Members } from "@/lib/db/models/members";
 import { requireAdmin } from "@/lib/server/session";
 import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";

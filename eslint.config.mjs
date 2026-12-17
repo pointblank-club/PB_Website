@@ -44,6 +44,7 @@ const eslintConfig = defineConfig([
       ],
       "@eslint-community/eslint-comments/no-unlimited-disable": "error",
       "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
       "@typescript-eslint/restrict-template-expressions": [
         "error",

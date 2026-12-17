@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { UploadCloudIcon, XIcon } from "lucide-react";
-import { type Talk } from "@/lib/db/models/talks";
+import type { Talk } from "@/lib/db/models/talks";
 import { serializeId } from "@/lib/utils";
 import ImageGallery from "@/components/ui/ImageGallery";
 import PageHeader from "@/components/ui/PageHeader";

@@ -7,7 +7,7 @@ import {
   deleteTalk,
 } from "@/lib/server/talks";
 import { createLog } from "@/lib/server/logs";
-import { type Talk } from "@/lib/db/models/talks";
+import type { Talk } from "@/lib/db/models/talks";
 import { requireAdmin } from "@/lib/server/session";
 import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";

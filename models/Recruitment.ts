@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { Document } from "mongoose";
 import mongoose, { Schema } from "mongoose";
 import { branches, years } from "@/lib/constants/dropdownOptions";
