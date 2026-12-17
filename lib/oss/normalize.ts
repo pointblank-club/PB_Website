@@ -1,4 +1,5 @@
 import type {
+  ContributionPlatform,
   ContributorView,
   DashboardStats,
   OrganizationView,
@@ -20,11 +21,24 @@ export interface RawDashboardData {
 }
 
 function getPreferredPlatform(
-  platforms: Array<"github" | "gitlab">,
-): "github" | "gitlab" | undefined {
+  platforms: ContributionPlatform[],
+): ContributionPlatform | undefined {
   if (platforms.includes("github")) return "github";
   if (platforms.includes("gitlab")) return "gitlab";
+  if (platforms.includes("linux")) return "linux";
   return undefined;
+}
+
+function buildContributorUrl(
+  username: string | undefined,
+  platform: ContributionPlatform | undefined,
+): string | undefined {
+  if (!username) return undefined;
+  if (platform === "gitlab") return `https://gitlab.com/${username}`;
+  if (platform === "linux") {
+    return `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/log/?qt=author&q=${encodeURIComponent(username)}`;
+  }
+  return `https://github.com/${username}`;
 }
 
 export function normalizeDashboardData(raw: RawDashboardData): DashboardData {
@@ -32,10 +46,13 @@ export function normalizeDashboardData(raw: RawDashboardData): DashboardData {
   const orgsJson = raw.orgs;
   const contributorsJson = raw.contributors;
 
-  // Build a username → memberName lookup from contributors
-  const loginToName = new Map<string, string>(
-    contributorsJson.data.map((c) => [c.username, c.memberName]),
-  );
+  // Build a username → memberName lookup across all platform handles/emails
+  const loginToName = new Map<string, string>();
+  for (const c of contributorsJson.data) {
+    for (const handle of c.usernames ?? [c.username]) {
+      if (handle) loginToName.set(handle, c.memberName);
+    }
+  }
 
   // Normalize organizations
   const organizations: OrganizationView[] = orgsJson.data.map((org) => ({
@@ -73,21 +90,22 @@ export function normalizeDashboardData(raw: RawDashboardData): DashboardData {
   );
 
   // Normalize contributors
-  const contributors: ContributorView[] = contributorsJson.data.map((c) => ({
-    id: c.memberName,
-    name: c.memberName,
-    login: c.username,
-    bio: undefined,
-    url: c.username
-      ? `https://${getPreferredPlatform(c.platforms) === "gitlab" ? "gitlab.com" : "github.com"}/${c.username}`
-      : undefined,
-    platform: getPreferredPlatform(c.platforms),
-    prCount: c.totalMergedPRs,
-    totalContributions: c.totalMergedPRs,
-    organizations: c.orgs.map((orgLogin) =>
-      orgRefMap.get(orgLogin) ?? { id: orgLogin, name: orgLogin },
-    ),
-  }));
+  const contributors: ContributorView[] = contributorsJson.data.map((c) => {
+    const platform = getPreferredPlatform(c.platforms);
+    return {
+      id: c.memberName,
+      name: c.memberName,
+      login: c.username,
+      bio: undefined,
+      url: buildContributorUrl(c.username, platform),
+      platform,
+      prCount: c.totalMergedPRs,
+      totalContributions: c.totalMergedPRs,
+      organizations: c.orgs.map((orgLogin) =>
+        orgRefMap.get(orgLogin) ?? { id: orgLogin, name: orgLogin },
+      ),
+    };
+  });
 
   const stats: DashboardStats = {
     totalMergedPRs: statsJson.totalMergedPRs,

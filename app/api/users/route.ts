@@ -17,6 +17,24 @@ export async function GET() {
   }
 }
 
+function applyOptionalUserFields(
+  updateQuery: any,
+  fields: { gitlabUsername?: any; kernelName?: any; kernelEmail?: any }
+) {
+  const applyField = (key: string, val: any, normalize?: (s: string) => string) => {
+    if (val && val !== "NA") {
+      const cleaned = String(val).trim();
+      updateQuery.$set[key] = normalize ? normalize(cleaned) : cleaned;
+    } else {
+      updateQuery.$unset = { ...(updateQuery.$unset ?? {}), [key]: "" };
+    }
+  };
+
+  applyField("gitlabUsername", fields.gitlabUsername);
+  applyField("kernelName", fields.kernelName);
+  applyField("kernelEmail", fields.kernelEmail, (s) => s.toLowerCase());
+}
+
 export async function POST(req: NextRequest) {
   const key = req.headers.get("x-api-key");
 
@@ -59,12 +77,11 @@ export async function POST(req: NextRequest) {
             },
           };
 
-          // HANDLE gitlabUsername PROPERLY
-          if (m.gitlabUsername && m.gitlabUsername !== "NA") {
-            updateQuery.$set.gitlabUsername = m.gitlabUsername;
-          } else {
-            updateQuery.$unset = { gitlabUsername: "" };
-          }
+          applyOptionalUserFields(updateQuery, {
+            gitlabUsername: m.gitlabUsername,
+            kernelName: m.kernelName,
+            kernelEmail: m.kernelEmail,
+          });
 
           const doc = await User.findOneAndUpdate(
             { name: cleanName },
@@ -91,7 +108,7 @@ export async function POST(req: NextRequest) {
 
     // ================= SINGLE USER UPSERT =================
 
-    const { name, githubUsername, gitlabUsername, customOrgLinks } = body;
+    const { name, githubUsername, gitlabUsername, kernelName, kernelEmail, customOrgLinks } = body;
 
     if (!name || typeof name !== "string" || name.trim() === "") {
       return NextResponse.json(
@@ -115,11 +132,11 @@ export async function POST(req: NextRequest) {
       },
     };
 
-    if (gitlabUsername && gitlabUsername !== "NA") {
-      updateQuery.$set.gitlabUsername = gitlabUsername;
-    } else {
-      updateQuery.$unset = { gitlabUsername: "" };
-    }
+    applyOptionalUserFields(updateQuery, {
+      gitlabUsername,
+      kernelName,
+      kernelEmail,
+    });
 
     const doc = await User.findOneAndUpdate(
       { name: cleanName },
