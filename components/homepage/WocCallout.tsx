@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import mark from "@/public/images/pbwoc-mark.svg";
+import { mark } from "./images";
 import styles from "./WocCallout.module.css";
 
 // Where each flake starts, how big it is, how long it takes to fall and when it sets off.
@@ -44,7 +44,7 @@ export default function WocCallout() {
         </div>
 
         <a href="/woc" className={styles.head}>
-          <Image src={mark} alt="" className={styles.mark} />
+          <Image src={mark} unoptimized alt="" className={styles.mark} />
           <span>
             <span className={styles.label}>Now open to contributors</span>
             <span className={styles.title}>Point Blank Winter of Code</span>

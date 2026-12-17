@@ -1,7 +1,6 @@
 import Image from "next/image";
 import SectionRow from "@/components/ui/SectionRow";
-import missionImg from "@/public/images/mission.webp";
-import visionImg from "@/public/images/vision.webp";
+import { missionImg, visionImg } from "./images";
 
 export default function MissionVisionSection() {
   return (

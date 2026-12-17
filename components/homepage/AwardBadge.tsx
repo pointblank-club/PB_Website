@@ -3,8 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import indiaFoss from "@/public/images/indiafoss.svg";
-import fossUnited from "@/public/images/fossunited.svg";
+import { indiaFoss, fossUnited } from "./images";
 
 /**
  * A laurel branch: leaves sit on a circular arc (the wreath) and are swept
@@ -150,6 +149,7 @@ export default function AwardBadge() {
             >
               <Image
                 src={indiaFoss}
+                unoptimized
                 alt="IndiaFOSS 2026"
                 className="h-7 w-auto sm:h-8"
               />
@@ -168,6 +168,7 @@ export default function AwardBadge() {
             >
               <Image
                 src={fossUnited}
+                unoptimized
                 alt="FOSS United"
                 className="h-7 w-auto sm:h-8"
               />
