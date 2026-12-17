@@ -27,7 +27,6 @@ export const metadata = buildMetadata({
   },
 });
 
-
 export default function Home() {
   const jsonLd = {
     "@context": "https://schema.org",

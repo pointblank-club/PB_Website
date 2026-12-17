@@ -1,4 +1,7 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+import "server-only";
+
+import type { Document, Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IOrgList extends Document {
   login: string;
@@ -9,10 +12,16 @@ export interface IOrgList extends Document {
 
 const OrgListSchema = new Schema<IOrgList>(
   {
-    login:    { type: String, required: true, unique: true, lowercase: true, trim: true },
+    login: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
     programs: { type: [String], enum: ["gsoc", "lfx"], required: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 OrgListSchema.index({ programs: 1 });
 

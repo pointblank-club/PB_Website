@@ -13,7 +13,7 @@ import type {
   OrganizationSortOptionId,
   OrganizationTagFilter,
   OrganizationView,
-} from "@/components/oss/types";
+} from "@/lib/oss/types";
 import {
   SHOW_ORGANIZATION_TAGS,
   TABS,
@@ -28,8 +28,7 @@ export default function OssDashboard({ data }: { data: DashboardData }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [organizationTag, setOrganizationTag] =
     useState<OrganizationTagFilter>("all");
-  const [orgSort, setOrgSort] =
-    useState<OrganizationSortOptionId>("prCount");
+  const [orgSort, setOrgSort] = useState<OrganizationSortOptionId>("prCount");
   const [contributorSort, setContributorSort] =
     useState<ContributorSortOptionId>("prCount");
 
@@ -41,9 +40,9 @@ export default function OssDashboard({ data }: { data: DashboardData }) {
   const filteredAndSortedOrganizations = useMemo(() => {
     const results = organizations.filter((organization) => {
       const matchesTag =
-        !SHOW_ORGANIZATION_TAGS
-        || organizationTag === "all"
-        || organization.tag === organizationTag;
+        !SHOW_ORGANIZATION_TAGS ||
+        organizationTag === "all" ||
+        organization.tag === organizationTag;
       const matchesQuery = matchSearch(
         [
           organization.name,
@@ -106,7 +105,7 @@ export default function OssDashboard({ data }: { data: DashboardData }) {
     <>
       <OssHero stats={data.stats} />
 
-      <main className="wrap pb-24 pt-12 md:pt-16">
+      <main className="wrap pt-12 pb-24 md:pt-16">
         <OssLatestMerges />
 
         <TabBar

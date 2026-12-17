@@ -1,3 +1,5 @@
+import "server-only";
+
 import AchievementsModel, {
   type Achievements,
 } from "@/lib/db/models/achievements";

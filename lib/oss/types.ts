@@ -119,15 +119,9 @@ export interface DashboardStats {
 export type DashboardTab = "organizations" | "contributors";
 
 export type OrganizationSortOptionId =
-  | "totalContributions"
-  | "prCount"
-  | "name"
-  | "contributors";
+  "totalContributions" | "prCount" | "name" | "contributors";
 
-export type ContributorSortOptionId =
-  | "totalContributions"
-  | "prCount"
-  | "name";
+export type ContributorSortOptionId = "totalContributions" | "prCount" | "name";
 
 export type OrganizationTagFilter = "all" | ContributionTag;
 

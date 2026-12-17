@@ -14,7 +14,9 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function TalksPage() {
-  const talks = (await getTalksForPage()) as ComponentProps<typeof Talks>["talks"];
+  const talks = (await getTalksForPage()) as ComponentProps<
+    typeof Talks
+  >["talks"];
 
   return (
     <section id="talks">

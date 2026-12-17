@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import jwt from "jsonwebtoken";
 import { createTransport } from "nodemailer";
@@ -43,7 +43,10 @@ export async function sendVerificationEmail(to: string): Promise<boolean> {
     const userNode = json?.data?.users?.nodes?.[0];
 
     if (!userNode?.email) {
-      console.warn("[Auth] No active Linear user found for email:", normalizedEmail);
+      console.warn(
+        "[Auth] No active Linear user found for email:",
+        normalizedEmail,
+      );
       return false;
     }
 
@@ -56,7 +59,11 @@ export async function sendVerificationEmail(to: string): Promise<boolean> {
       { expiresIn: "15m" },
     );
 
-    let domain = process.env.NEXT_PUBLIC_DOMAIN || (process.env.NODE_ENV === "production" ? "https://www.pointblank.club" : "http://localhost:3000");
+    let domain =
+      process.env.NEXT_PUBLIC_DOMAIN ||
+      (process.env.NODE_ENV === "production"
+        ? "https://www.pointblank.club"
+        : "http://localhost:3000");
     if (process.env.NODE_ENV === "production" && domain.includes("localhost")) {
       domain = "https://www.pointblank.club";
     }
@@ -67,7 +74,7 @@ export async function sendVerificationEmail(to: string): Promise<boolean> {
 
     const verificationLink = `${domain}/api/auth/magic-link?token=${token}`;
 
-    const port = parseInt((process.env.MAIL_SMTP_PORT || "465") as string, 10);
+    const port = parseInt(process.env.MAIL_SMTP_PORT || "465", 10);
     const transporter = createTransport({
       host: process.env.MAIL_SMTP,
       port,

@@ -13,7 +13,12 @@ import ScrollToTop from "@/components/ui/ScrollToTop";
 import { Toaster } from "react-hot-toast";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { SAME_AS } from "@/lib/constants/links";
-import { SITE_NAME, DEFAULT_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/constants";
+import {
+  SITE_NAME,
+  DEFAULT_DESCRIPTION,
+  SITE_URL,
+  DEFAULT_OG_IMAGE,
+} from "@/lib/seo/constants";
 
 const lexend = Lexend({
   subsets: ["latin"],
@@ -27,8 +32,23 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
-  keywords: ["Point Blank", "student tech community India", "open source community India", "Point Blank Club", "Point Blank India", "Point Blank tech community", "Point Blank coding club", "Point Blank open source", "student developers India", "developer community India", "college tech community", "student coding community", "open source contributors", "open source development"],
-  authors:[{name: SITE_NAME}],
+  keywords: [
+    "Point Blank",
+    "student tech community India",
+    "open source community India",
+    "Point Blank Club",
+    "Point Blank India",
+    "Point Blank tech community",
+    "Point Blank coding club",
+    "Point Blank open source",
+    "student developers India",
+    "developer community India",
+    "college tech community",
+    "student coding community",
+    "open source contributors",
+    "open source development",
+  ],
+  authors: [{ name: SITE_NAME }],
   icons: {
     icon: ico.src,
   },
@@ -37,7 +57,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     title: SITE_NAME,
-    description: DEFAULT_DESCRIPTION, 
+    description: DEFAULT_DESCRIPTION,
     siteName: SITE_NAME,
     images: [DEFAULT_OG_IMAGE],
   },
@@ -94,7 +114,6 @@ export default function RootLayout({
         <AuthInitializer />
         <ReactLenis root>
           <ScrollToTop />
-          {/* <DotWaveAnimation /> */}
           <div className="relative">
             <Navbar />
             {children}

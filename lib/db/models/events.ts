@@ -1,3 +1,5 @@
+import "server-only";
+
 import mongoose from "mongoose";
 
 export interface Events extends mongoose.Document {
@@ -12,39 +14,40 @@ export interface Events extends mongoose.Document {
   updatedAt: Date;
 }
 
-const Eventschema: mongoose.Schema<Events> = new mongoose.Schema({
-  id: {
-    type: String,
-    required: true,
-  },
-  eventName: {
-    type: String,
-    required: true,
-  },
-  description: {
-    type: String,
-    required: true,
-  },
-  eventDate: {
-    type: String,
-    required: true,
-  },
-  lastDateOfRegistration: {
-    type: String,
-    required: true,
-  },
-  imageURL: {
-    type: String,
-    required: true,
-  },
-  registrationLink: {
-    type: String,
-    required: true,
-  },
-},
+const Eventschema: mongoose.Schema<Events> = new mongoose.Schema(
   {
-    timestamps: true
-  }
+    id: {
+      type: String,
+      required: true,
+    },
+    eventName: {
+      type: String,
+      required: true,
+    },
+    description: {
+      type: String,
+      required: true,
+    },
+    eventDate: {
+      type: String,
+      required: true,
+    },
+    lastDateOfRegistration: {
+      type: String,
+      required: true,
+    },
+    imageURL: {
+      type: String,
+      required: true,
+    },
+    registrationLink: {
+      type: String,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+  },
 );
 
 const EventModel =

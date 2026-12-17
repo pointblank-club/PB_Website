@@ -10,7 +10,14 @@
     "spell": "cspell --no-progress --gitignore",
     "test:e2e": "playwright test",
     "test:mobile": "playwright test --project=iphone --project=pixel",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "depcruise": "depcruise app components lib models types tests scripts middleware.ts next.config.ts",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm spell && pnpm test",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
@@ -19,8 +26,6 @@
     "@octokit/plugin-retry": "^8.1.0",
     "@octokit/plugin-throttling": "^11.0.3",
     "@octokit/rest": "^22.0.1",
-    "@types/canvas-confetti": "^1.9.0",
-    "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "cloudinary": "^2.10.0",
     "clsx": "^2.1.1",
@@ -33,16 +38,14 @@
     "mongoose": "^9.6.1",
     "next": "16.5.2",
     "nodemailer": "^8.0.7",
-    "octokit": "^5.0.5",
     "posthog-js": "^1.421.1",
     "posthog-node": "^5.51.3",
     "radix-ui": "^1.4.3",
     "react": "19.2.5",
-    "react-confetti": "^6.4.0",
     "react-dom": "19.2.5",
     "react-hook-form": "^7.86.0",
     "react-hot-toast": "^2.6.0",
-    "react-use": "^17.6.0",
+    "server-only": "0.0.1",
     "shadcn": "^4.6.0",
     "tailwind-merge": "^3.5.0",
     "tw-animate-css": "^1.4.0",
@@ -50,6 +53,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4.2.4",
     "@types/jsonwebtoken": "^9.0.10",
@@ -58,11 +62,27 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "cspell": "^9.8.0",
+    "dependency-cruiser": "18.9.1",
     "eslint": "^10.3.0",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.5.2",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "knip": "6.56.2",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
     "sharp": "0.35.6",
     "tailwindcss": "^4.2.4",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   },
-  "packageManager": "pnpm@10.26.1"
+  "packageManager": "pnpm@10.26.1",
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --fix --no-warn-ignored --pass-on-unpruned-suppressions",
+      "prettier --write"
+    ],
+    "*.{json,md,css,yml,yaml}": "prettier --write"
+  }
 }

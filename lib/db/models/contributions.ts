@@ -1,4 +1,7 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+import "server-only";
+
+import type { Document, Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IContribution extends Document {
   username: string;
@@ -7,8 +10,8 @@ export interface IContribution extends Document {
   orgLogin: string;
   type: "pr" | "commit";
 
-  title: string;  
-  url: string;    
+  title: string;
+  url: string;
   isMerged: boolean | null;
   mergedAt: Date | null;
   committedAt: Date | null;
@@ -18,26 +21,26 @@ export interface IContribution extends Document {
 
 const ContributionSchema = new Schema<IContribution>(
   {
-    username:     { type: String, required: true, index: true },
+    username: { type: String, required: true, index: true },
     repoFullName: { type: String, required: true },
-    repoStars:    { type: Number, required: true },
-    orgLogin:     { type: String, required: true, index: true, ref: "Org" },
+    repoStars: { type: Number, required: true },
+    orgLogin: { type: String, required: true, index: true, ref: "Org" },
 
     type: { type: String, enum: ["pr", "commit"], required: true },
 
     title: { type: String, required: true },
-    url:   { type: String, required: true },
+    url: { type: String, required: true },
 
     //PR
     isMerged: { type: Boolean, default: null },
-    mergedAt: { type: Date,    default: null },
+    mergedAt: { type: Date, default: null },
 
     //Commit
     committedAt: { type: Date, default: null },
 
     scrapedAt: { type: Date, default: Date.now },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 ContributionSchema.index({ username: 1, url: 1 }, { unique: true });
 

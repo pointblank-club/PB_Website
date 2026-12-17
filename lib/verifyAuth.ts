@@ -1,3 +1,5 @@
+import "server-only";
+
 import { verifyToken } from "@/lib/server/auth";
 
 export default async function verifyAuth(token: string) {

@@ -24,7 +24,7 @@ export default function TabBar<T extends string>({
           role="tab"
           aria-selected={tab.id === active}
           onClick={() => onChange(tab.id)}
-          className="-mb-px cursor-pointer whitespace-nowrap border-b-2 border-transparent py-3 text-[15px] text-fg-muted transition-colors hover:text-fg aria-selected:border-fg aria-selected:font-medium aria-selected:text-fg"
+          className="-mb-px cursor-pointer border-b-2 border-transparent py-3 text-[15px] whitespace-nowrap text-fg-muted transition-colors hover:text-fg aria-selected:border-fg aria-selected:font-medium aria-selected:text-fg"
         >
           {tab.label}
         </button>

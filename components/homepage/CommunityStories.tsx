@@ -43,7 +43,7 @@ export default function CommunityStories() {
             className={`aspect-3/2 w-full rounded-xs object-cover ${i % 2 ? "md:order-1" : ""}`}
           />
           <div>
-            <h3 className="text-[26px] font-medium leading-[1.1] tracking-[-0.04em] md:text-[32px]">
+            <h3 className="text-[26px] leading-[1.1] font-medium tracking-[-0.04em] md:text-[32px]">
               {story.title}
             </h3>
             <p className="mt-4 text-fg-body">{story.description}</p>

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { NextResponse } from "next/server";
 
 // In memory, so each pod counts on its own: with N replicas a caller gets up to N times the limit.
@@ -12,7 +14,12 @@ export function clientIp(request: Request): string {
   );
 }
 
-export function rateLimit(request: Request, bucket: string, limit: number, windowMs: number): NextResponse | null {
+export function rateLimit(
+  request: Request,
+  bucket: string,
+  limit: number,
+  windowMs: number,
+): NextResponse | null {
   const now = Date.now();
   const key = `${bucket}:${clientIp(request)}`;
   const entry = windows.get(key);

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import connectDB from "@/lib/db/connection";
 import User from "@/lib/db/models/users";
 import "dotenv/config";
@@ -12,7 +13,7 @@ export async function GET() {
   } catch {
     return NextResponse.json(
       { error: "Failed to fetch users" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -72,7 +73,7 @@ export async function POST(req: NextRequest) {
             {
               upsert: true,
               returnDocument: "after",
-            }
+            },
           );
 
           results.push(doc);
@@ -94,10 +95,7 @@ export async function POST(req: NextRequest) {
     const { name, githubUsername, gitlabUsername, customOrgLinks } = body;
 
     if (!name || typeof name !== "string" || name.trim() === "") {
-      return NextResponse.json(
-        { error: "name is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "name is required" }, { status: 400 });
     }
 
     const cleanName = name.trim();
@@ -109,9 +107,7 @@ export async function POST(req: NextRequest) {
           githubUsername !== "NA" && {
             githubUsername,
           }),
-        customOrgLinks: Array.isArray(customOrgLinks)
-          ? customOrgLinks
-          : [],
+        customOrgLinks: Array.isArray(customOrgLinks) ? customOrgLinks : [],
       },
     };
 
@@ -121,14 +117,10 @@ export async function POST(req: NextRequest) {
       updateQuery.$unset = { gitlabUsername: "" };
     }
 
-    const doc = await User.findOneAndUpdate(
-      { name: cleanName },
-      updateQuery,
-      {
-        upsert: true,
-        returnDocument: "after",
-      }
-    );
+    const doc = await User.findOneAndUpdate({ name: cleanName }, updateQuery, {
+      upsert: true,
+      returnDocument: "after",
+    });
 
     return NextResponse.json({
       message: "User upserted",
@@ -136,9 +128,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("❌ API ERROR:", err);
-    return NextResponse.json(
-      { error: "Failed to save user" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to save user" }, { status: 500 });
   }
 }

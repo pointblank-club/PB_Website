@@ -1,3 +1,5 @@
+import "server-only";
+
 import { NextResponse } from "next/server";
 import { verifyToken, type JwtPayload } from "@/lib/server/auth";
 import { SITE_URL } from "@/lib/seo/constants";
@@ -14,7 +16,9 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-export async function getSessionUser(request: Request): Promise<JwtPayload | null> {
+export async function getSessionUser(
+  request: Request,
+): Promise<JwtPayload | null> {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token) return null;
   const user = await verifyToken(token);
@@ -34,20 +38,31 @@ function fromThisSite(request: Request): boolean {
   }
   const allowed = [
     new URL(SITE_URL).host,
-    process.env.NEXT_PUBLIC_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/+$/, ""),
+    process.env.NEXT_PUBLIC_DOMAIN?.replace(/^https?:\/\//, "").replace(
+      /\/+$/,
+      "",
+    ),
     request.headers.get("x-forwarded-host"),
     request.headers.get("host"),
   ];
   return allowed.includes(host);
 }
 
-export async function requireAdmin(request: Request): Promise<JwtPayload | NextResponse> {
+export async function requireAdmin(
+  request: Request,
+): Promise<JwtPayload | NextResponse> {
   if (!fromThisSite(request)) {
-    return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+    return NextResponse.json(
+      { success: false, error: "Forbidden" },
+      { status: 403 },
+    );
   }
   const user = await getSessionUser(request);
   if (!user) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
   }
   return user;
 }

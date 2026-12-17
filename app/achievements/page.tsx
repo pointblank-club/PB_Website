@@ -13,7 +13,9 @@ export const metadata: Metadata = buildMetadata({
     "See the milestones and achievements of Point Blank - recognitions, wins, and accomplishments from our community.",
 });
 export default async function AchievementsPage() {
-  const docs = (await getAchievementsForPage()) as ComponentProps<typeof Achievements>["initialDocs"];
+  const docs = (await getAchievementsForPage()) as ComponentProps<
+    typeof Achievements
+  >["initialDocs"];
 
   return <Achievements initialDocs={docs} />;
 }

@@ -291,9 +291,9 @@ export default function Events(props: { events: Event[] }) {
       </>
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="dark max-h-[90vh] max-w-md overflow-y-auto border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               {editEvent ? "Edit Event" : "Add Event"}
             </DialogTitle>
           </DialogHeader>
@@ -301,24 +301,24 @@ export default function Events(props: { events: Event[] }) {
           <div className="flex flex-col gap-4 py-2">
             {TEXT_FIELDS.map(({ label, key, type, required }) => (
               <div key={key} className="flex flex-col gap-1.5">
-                <Label className="text-pbtext text-xs">
+                <Label className="text-xs text-pbtext">
                   {label}
-                  {required && <span className="text-pbgreen ml-0.5">*</span>}
+                  {required && <span className="ml-0.5 text-pbgreen">*</span>}
                 </Label>
                 <Input
                   type={type}
-                  value={(form[key] as string) ?? ""}
+                  value={form[key] ?? ""}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, [key]: e.target.value }))
                   }
-                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                  className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                 />
               </div>
             ))}
 
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Event Image<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Event Image<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
 
               <input
@@ -330,7 +330,7 @@ export default function Events(props: { events: Event[] }) {
               />
 
               {form.imageURL ? (
-                <div className="relative w-full aspect-video max-w-full mx-auto rounded-xl overflow-hidden border border-pbborder group">
+                <div className="group relative mx-auto aspect-video w-full max-w-full overflow-hidden rounded-xl border border-pbborder">
                   <Image
                     src={form.imageURL}
                     alt="Preview"
@@ -341,16 +341,16 @@ export default function Events(props: { events: Event[] }) {
                   <button
                     type="button"
                     onClick={clearImage}
-                    className="absolute top-1 right-1 p-1 rounded-full bg-black/70 hover:bg-black transition-colors opacity-0 group-hover:opacity-100"
+                    className="absolute top-1 right-1 rounded-full bg-black/70 p-1 opacity-0 transition-colors group-hover:opacity-100 hover:bg-black"
                   >
                     <XIcon className="h-3.5 w-3.5 text-white" />
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="absolute inset-0 flex items-end justify-center pb-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute inset-0 flex items-end justify-center pb-2 opacity-0 transition-opacity group-hover:opacity-100"
                   >
-                    <span className="text-[10px] text-white bg-black/70 px-2 py-0.5 rounded-full">
+                    <span className="rounded-full bg-black/70 px-2 py-0.5 text-[10px] text-white">
                       Change
                     </span>
                   </button>
@@ -360,13 +360,13 @@ export default function Events(props: { events: Event[] }) {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  className="flex flex-col items-center justify-center gap-2 w-full py-6 rounded-xl border border-dashed border-pbborder hover:border-pbgreen transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-pbborder py-6 transition-colors hover:border-pbgreen disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <UploadCloudIcon className="h-6 w-6 text-pbtext" />
-                  <span className="text-pbtext text-xs">
+                  <span className="text-xs text-pbtext">
                     {uploading ? "Uploading…" : "Click to upload image"}
                   </span>
-                  <span className="text-pbtext/50 text-[10px]">
+                  <span className="text-[10px] text-pbtext/50">
                     PNG, JPG, WEBP — max 10 MB
                   </span>
                 </button>
@@ -376,16 +376,16 @@ export default function Events(props: { events: Event[] }) {
                 <div className="flex flex-col gap-1">
                   <Progress
                     value={null}
-                    className="h-1.5 bg-pbborder *:data-[slot=progress-indicator]:bg-pbgreen animate-pulse"
+                    className="h-1.5 animate-pulse bg-pbborder *:data-[slot=progress-indicator]:bg-pbgreen"
                   />
-                  <span className="text-pbtext/60 text-[10px] text-right">
+                  <span className="text-right text-[10px] text-pbtext/60">
                     Uploading…
                   </span>
                 </div>
               )}
 
               {uploadError && (
-                <p className="text-red-400 text-xs">{uploadError}</p>
+                <p className="text-xs text-red-400">{uploadError}</p>
               )}
             </div>
           </div>
@@ -394,14 +394,14 @@ export default function Events(props: { events: Event[] }) {
             <Button
               variant="outline"
               onClick={() => setModalOpen(false)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSave}
               disabled={isSaveDisabled}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              className="flex-1 bg-pbgreen font-medium text-black hover:bg-pbgreen/90"
             >
               {saving ? "Saving…" : "Save"}
             </Button>
@@ -413,16 +413,16 @@ export default function Events(props: { events: Event[] }) {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-sm">
+        <DialogContent className="dark max-w-sm border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               Delete Event
             </DialogTitle>
           </DialogHeader>
 
-          <p className="text-pbtext text-sm py-2">
+          <p className="py-2 text-sm text-pbtext">
             Are you sure you want to delete{" "}
-            <span className="text-white font-medium">
+            <span className="font-medium text-white">
               {deleteTarget?.eventName}
             </span>
             ? This action cannot be undone.
@@ -432,14 +432,14 @@ export default function Events(props: { events: Event[] }) {
             <Button
               variant="outline"
               onClick={() => setDeleteTarget(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-red-500 hover:bg-red-600 text-white font-medium flex-1"
+              className="flex-1 bg-red-500 font-medium text-white hover:bg-red-600"
             >
               {deleting ? "Deleting…" : "Delete"}
             </Button>

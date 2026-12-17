@@ -82,7 +82,7 @@ export async function GET(request: Request) {
     if (!identifier) {
       return NextResponse.json(
         { error: "identifier query parameter is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -93,18 +93,18 @@ export async function GET(request: Request) {
           email: identifier,
         }),
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Email check timeout")), 5000)
+          setTimeout(() => reject(new Error("Email check timeout")), 5000),
         ),
       ]);
       if (existing) {
         return NextResponse.json(
           { message: "email already exists", isUnique: false },
-          { status: 200 }
+          { status: 200 },
         );
       }
       return NextResponse.json(
         { message: "email not registered", isUnique: true },
-        { status: 403 }
+        { status: 403 },
       );
     } else {
       const existing = await Promise.race([
@@ -112,30 +112,30 @@ export async function GET(request: Request) {
           whatsapp_number: identifier,
         }),
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Phone check timeout")), 5000)
+          setTimeout(() => reject(new Error("Phone check timeout")), 5000),
         ),
       ]);
       if (existing) {
         return NextResponse.json(
           { message: "phone already exists", isUnique: false },
-          { status: 200 }
+          { status: 200 },
         );
       }
       return NextResponse.json(
         { message: "phone not registered", isUnique: true },
-        { status: 403 }
+        { status: 403 },
       );
     }
   } catch (error) {
     if (error instanceof Error) {
       return NextResponse.json(
         { error: "An error occurred", details: error.message },
-        { status: 500 }
+        { status: 500 },
       );
     } else {
       return NextResponse.json(
         { error: "An unknown error occurred" },
-        { status: 500 }
+        { status: 500 },
       );
     }
   }
@@ -211,7 +211,7 @@ export async function POST(request: Request) {
     if (!action) {
       return NextResponse.json(
         { error: "Action parameter is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -222,7 +222,7 @@ export async function POST(request: Request) {
     } else {
       return NextResponse.json(
         { error: "Invalid action specified" },
-        { status: 400 }
+        { status: 400 },
       );
     }
   } catch (error) {
@@ -231,7 +231,7 @@ export async function POST(request: Request) {
         error: "An error occurred",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -252,22 +252,31 @@ async function checkDuplicates(request: Request) {
 
     const body = await request.json();
     // Only plain strings reach the query, so a body like { "$ne": null } cannot act as an operator.
-    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    const text = (value: unknown) =>
+      typeof value === "string" ? value : undefined;
     const normalizedEmail = text(body.email)?.toLowerCase().trim();
     const whatsapp_number = text(body.whatsapp_number);
     const normalizedCollegeId = text(body.college_id)?.toUpperCase().trim();
 
-    const [existingEmail, existingPhone, existingCollegeId] = await Promise.all([
-      normalizedEmail
-        ? RecruitmentModel.findOne({ email: normalizedEmail }).select("email").lean()
-        : null,
-      whatsapp_number
-        ? RecruitmentModel.findOne({ whatsapp_number }).select("whatsapp_number").lean()
-        : null,
-      normalizedCollegeId
-        ? RecruitmentModel.findOne({ college_id: normalizedCollegeId }).select("college_id").lean()
-        : null,
-    ]);
+    const [existingEmail, existingPhone, existingCollegeId] = await Promise.all(
+      [
+        normalizedEmail
+          ? RecruitmentModel.findOne({ email: normalizedEmail })
+              .select("email")
+              .lean()
+          : null,
+        whatsapp_number
+          ? RecruitmentModel.findOne({ whatsapp_number })
+              .select("whatsapp_number")
+              .lean()
+          : null,
+        normalizedCollegeId
+          ? RecruitmentModel.findOne({ college_id: normalizedCollegeId })
+              .select("college_id")
+              .lean()
+          : null,
+      ],
+    );
 
     const duplicates: string[] = [];
     if (existingEmail) duplicates.push("email");
@@ -286,11 +295,14 @@ async function checkDuplicates(request: Request) {
           await posthog.flush();
         }
       } catch (posthogError) {
-        console.error("[PostHog] Failed to track duplicate check:", posthogError);
+        console.error(
+          "[PostHog] Failed to track duplicate check:",
+          posthogError,
+        );
       }
       return NextResponse.json(
         { error: "Already registered", duplicates },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -298,7 +310,7 @@ async function checkDuplicates(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Failed to check duplicates" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -337,7 +349,7 @@ async function addRegistration(request: Request) {
     if (missingFields.length > 0) {
       return NextResponse.json(
         { error: "Missing required fields" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -345,7 +357,7 @@ async function addRegistration(request: Request) {
     if (!data2.name || data2.name.trim().length < 2) {
       return NextResponse.json(
         { error: "Name must be at least 2 characters" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -354,7 +366,7 @@ async function addRegistration(request: Request) {
     if (!emailRegex.test(data2.email)) {
       return NextResponse.json(
         { error: "Invalid email format" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -366,16 +378,21 @@ async function addRegistration(request: Request) {
           error:
             "Invalid phone number format. Must be 10 digits starting with 6-9",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // Validate about word count (max 150 words)
-    const aboutWordCount = data2.about.trim().split(/\s+/).filter(Boolean).length;
+    const aboutWordCount = data2.about
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
     if (aboutWordCount > 150) {
       return NextResponse.json(
-        { error: `About section must be 150 words or less (you have ${aboutWordCount})` },
-        { status: 400 }
+        {
+          error: `About section must be 150 words or less (you have ${aboutWordCount})`,
+        },
+        { status: 400 },
       );
     }
 
@@ -388,7 +405,7 @@ async function addRegistration(request: Request) {
             error:
               "Invalid Admission Number format for 1st year. Expected format: 19ABCD1234",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
     } else {
@@ -399,7 +416,7 @@ async function addRegistration(request: Request) {
             error:
               "Invalid USN format for 2nd/3rd/4th year. Expected format: 1DS21CS123",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -410,13 +427,13 @@ async function addRegistration(request: Request) {
         Promise.race([
           RecruitmentModel.findOne({ email: data2.email }),
           new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Email check timeout")), 5000)
+            setTimeout(() => reject(new Error("Email check timeout")), 5000),
           ),
         ]),
         Promise.race([
           RecruitmentModel.findOne({ whatsapp_number: data2.whatsapp_number }),
           new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Phone check timeout")), 5000)
+            setTimeout(() => reject(new Error("Phone check timeout")), 5000),
           ),
         ]),
         Promise.race([
@@ -424,31 +441,31 @@ async function addRegistration(request: Request) {
           new Promise((_, reject) =>
             setTimeout(
               () => reject(new Error("College ID check timeout")),
-              5000
-            )
+              5000,
+            ),
           ),
         ]),
-      ]
+      ],
     );
 
     if (existingEmail) {
       return NextResponse.json(
         { error: "Email already registered" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (existingPhone) {
       return NextResponse.json(
         { error: "Phone number already registered" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (existingCollegeId) {
       return NextResponse.json(
         { error: "College ID already registered" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -479,7 +496,8 @@ async function addRegistration(request: Request) {
       // Handle Mongoose validation errors
       if (error.name === "ValidationError") {
         const validationErrors = Object.values(
-          (error as unknown as { errors: Record<string, { message: string }> }).errors
+          (error as unknown as { errors: Record<string, { message: string }> })
+            .errors,
         ).map((err) => err.message);
         return NextResponse.json(
           {
@@ -487,7 +505,7 @@ async function addRegistration(request: Request) {
             details: validationErrors,
             type: "validation_error",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -502,7 +520,7 @@ async function addRegistration(request: Request) {
             details: error.message,
             type: "duplicate_error",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -513,7 +531,7 @@ async function addRegistration(request: Request) {
         details: error instanceof Error ? error.message : String(error),
         type: "server_error",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

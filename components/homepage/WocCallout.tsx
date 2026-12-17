@@ -9,10 +9,26 @@ import styles from "./WocCallout.module.css";
 // Where each flake starts, how big it is, how long it takes to fall and when it sets off.
 // Written out rather than randomised, so the server and the browser draw the same snow.
 const FLAKES = [
-  [3, 3, 9, 0], [8, 2, 13, -6], [13, 4, 8, -3], [18, 2, 11, -9], [23, 3, 14, -1], [28, 2, 9, -5],
-  [33, 3, 12, -11], [38, 4, 10, -2], [43, 2, 13, -7], [48, 3, 8, -4], [53, 2, 12, -10],
-  [58, 4, 10, -1], [63, 3, 14, -8], [68, 2, 9, -5], [73, 3, 11, -2], [78, 2, 13, -12],
-  [83, 4, 9, -6], [88, 3, 12, -3], [93, 2, 10, -9], [97, 3, 14, -4],
+  [3, 3, 9, 0],
+  [8, 2, 13, -6],
+  [13, 4, 8, -3],
+  [18, 2, 11, -9],
+  [23, 3, 14, -1],
+  [28, 2, 9, -5],
+  [33, 3, 12, -11],
+  [38, 4, 10, -2],
+  [43, 2, 13, -7],
+  [48, 3, 8, -4],
+  [53, 2, 12, -10],
+  [58, 4, 10, -1],
+  [63, 3, 14, -8],
+  [68, 2, 9, -5],
+  [73, 3, 11, -2],
+  [78, 2, 13, -12],
+  [83, 4, 9, -6],
+  [88, 3, 12, -3],
+  [93, 2, 10, -9],
+  [97, 3, 14, -4],
 ].map(([x, size, seconds, delay], i) => ({
   "--x": `${x}%`,
   "--s": `${size}px`,
@@ -48,7 +64,9 @@ export default function WocCallout() {
           <span>
             <span className={styles.label}>Now open to contributors</span>
             <span className={styles.title}>Point Blank Winter of Code</span>
-            <span className={styles.note}>Coding Period Runs from 14-31 December.</span>
+            <span className={styles.note}>
+              Coding Period Runs from 14-31 December.
+            </span>
           </span>
         </a>
 

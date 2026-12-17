@@ -56,7 +56,8 @@
  * - URLs must be encoded (e.g. Neel%20Dutta)
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import {
   getOrgBreakdown,
   getGlobalStats,
@@ -68,8 +69,8 @@ import Contribution from "@/lib/db/models/contributionsV2";
 import type { OrgTag } from "@/lib/data/orgs";
 import { ensureOrgTagCache } from "@/lib/data/orgs";
 
-const VALID_TAGS      = new Set<OrgTag>(["gsoc", "lfx", "both", "none"]);
-const VALID_VIEWS     = new Set(["orgs", "stats", "contributors", "prs", "user"]);
+const VALID_TAGS = new Set<OrgTag>(["gsoc", "lfx", "both", "none"]);
+const VALID_VIEWS = new Set(["orgs", "stats", "contributors", "prs", "user"]);
 const VALID_PLATFORMS = new Set(["github", "gitlab"]);
 
 export async function GET(req: NextRequest) {
@@ -82,8 +83,10 @@ export async function GET(req: NextRequest) {
 
     if (!view || !VALID_VIEWS.has(view)) {
       return NextResponse.json(
-        { error: `Missing or invalid ?view=. Use: ${[...VALID_VIEWS].join(" | ")}` },
-        { status: 400 }
+        {
+          error: `Missing or invalid ?view=. Use: ${[...VALID_VIEWS].join(" | ")}`,
+        },
+        { status: 400 },
       );
     }
 
@@ -94,7 +97,7 @@ export async function GET(req: NextRequest) {
       if (tagFilter && !VALID_TAGS.has(tagFilter as OrgTag)) {
         return NextResponse.json(
           { error: `Invalid tag "${tagFilter}"` },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -122,7 +125,7 @@ export async function GET(req: NextRequest) {
       if (platform && !VALID_PLATFORMS.has(platform)) {
         return NextResponse.json(
           { error: `Invalid platform "${platform}"` },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -130,19 +133,22 @@ export async function GET(req: NextRequest) {
       if (tagFilter && !VALID_TAGS.has(tagFilter as OrgTag)) {
         return NextResponse.json(
           { error: `Invalid tag "${tagFilter}"` },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
-      const page  = parseInt(searchParams.get("page")  ?? "1",  10);
-      const limit = Math.min(parseInt(searchParams.get("limit") ?? "50", 10), 200);
+      const page = parseInt(searchParams.get("page") ?? "1", 10);
+      const limit = Math.min(
+        parseInt(searchParams.get("limit") ?? "50", 10),
+        200,
+      );
 
       const result = await getMemberPRs({
         memberName: searchParams.get("memberName") ?? undefined,
-        username:   searchParams.get("username")   ?? undefined,
-        orgLogin:   searchParams.get("orgLogin")   ?? undefined,
-        tag:        tagFilter ?? undefined,
-        platform:   platform  ?? undefined,
+        username: searchParams.get("username") ?? undefined,
+        orgLogin: searchParams.get("orgLogin") ?? undefined,
+        tag: tagFilter ?? undefined,
+        platform: platform ?? undefined,
         page,
         limit,
       });
@@ -157,7 +163,7 @@ export async function GET(req: NextRequest) {
       if (!name) {
         return NextResponse.json(
           { error: "name is required" },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -165,13 +171,13 @@ export async function GET(req: NextRequest) {
 
       const contributions = await Contribution.find(
         { memberName: name },
-        { __v: 0 }
+        { __v: 0 },
       ).lean();
 
       const stats = {
         total: contributions.length,
-        github: contributions.filter(c => c.platform === "github").length,
-        gitlab: contributions.filter(c => c.platform === "gitlab").length,
+        github: contributions.filter((c) => c.platform === "github").length,
+        gitlab: contributions.filter((c) => c.platform === "gitlab").length,
       };
 
       const orgMap = new Map();
@@ -203,12 +209,11 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({ error: "Invalid view" }, { status: 400 });
-
   } catch (err: any) {
     console.error("[API] GET /contributions error:", err);
     return NextResponse.json(
       { error: "Failed to fetch contributions" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

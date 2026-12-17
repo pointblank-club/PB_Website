@@ -1,4 +1,4 @@
-import type { ContributorView } from "@/components/oss/types";
+import type { ContributorView } from "@/lib/oss/types";
 import OssAvatar from "@/components/oss/widgets/OssAvatar";
 import OssRow from "@/components/oss/widgets/OssRow";
 import { getContributorGithubUrl } from "@/components/oss/utils";
@@ -28,7 +28,9 @@ export default function OssContributorRow({
       handle={contributor.login ? `@${contributor.login}` : undefined}
       prCount={contributor.prCount}
       maxPrCount={maxPrCount}
-      related={contributor.organizations.map((organization) => organization.name)}
+      related={contributor.organizations.map(
+        (organization) => organization.name,
+      )}
     />
   );
 }

@@ -73,7 +73,7 @@ export default function ActivitiesSection() {
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                 className="aspect-4/3 w-full rounded-xs object-cover"
               />
-              <h3 className="title-item mt-4.5">{title}</h3>
+              <h3 className="mt-4.5 title-item">{title}</h3>
               <p className="text-sm text-pbgreen">{tag}</p>
               <p className="mt-2.5 text-mist">{description}</p>
             </li>

@@ -7,7 +7,7 @@ import {
   deleteEvent,
 } from "@/lib/server/events";
 import { createLog } from "@/lib/server/logs";
-import { type Events } from "@/lib/db/models/events";
+import type { Events } from "@/lib/db/models/events";
 import { requireAdmin } from "@/lib/server/session";
 import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";
@@ -17,7 +17,7 @@ import connectDB from "@/lib/db/connection";
  *   searchParams: { id?: string }
  */
 export async function GET(request: Request) {
-  await connectDB()
+  await connectDB();
   const { searchParams } = new URL(request.url);
 
   if (searchParams.has("id")) {
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const body = await request.json();
 
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const body = await request.json();
   const {
@@ -150,7 +150,7 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

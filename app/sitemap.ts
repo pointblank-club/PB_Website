@@ -1,4 +1,4 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import connectDB from "@/lib/db/connection";
 import Lore from "@/lib/db/models/lores";
 import EventModel from "@/lib/db/models/events";
@@ -31,7 +31,7 @@ const ROUTES: { path: string; priority: number }[] = [
  */
 async function latestUpdatedAt<T extends { updatedAt?: Date }>(
   model: Model<T>,
-  fallback: Date
+  fallback: Date,
 ): Promise<Date> {
   try {
     const doc = await model
@@ -46,7 +46,9 @@ async function latestUpdatedAt<T extends { updatedAt?: Date }>(
   }
 }
 
-async function safeFindOne<T>(queryFn: () => Promise<T | null>): Promise<T | null> {
+async function safeFindOne<T>(
+  queryFn: () => Promise<T | null>,
+): Promise<T | null> {
   try {
     return await queryFn();
   } catch (error) {
@@ -79,12 +81,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       safeFindOne(() =>
         LatestModel.findOne({ name: "latest" })
           .select("updateTime")
-          .lean<{ updateTime?: Date } | null>()
+          .lean<{ updateTime?: Date } | null>(),
       ),
       safeFindOne(() =>
         LeaderboardModel.findOne({ name: "leaderboard" })
           .select("updatedAt")
-          .lean<{ updatedAt?: Date } | null>()
+          .lean<{ updatedAt?: Date } | null>(),
       ),
       latestUpdatedAt(ContributionV2, now),
     ]);
@@ -92,8 +94,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const hustleDate = new Date(
       Math.max(
         latestDoc?.updateTime?.getTime() ?? 0,
-        leaderboardDoc?.updatedAt?.getTime() ?? 0
-      ) || now.getTime()
+        leaderboardDoc?.updatedAt?.getTime() ?? 0,
+      ) || now.getTime(),
     );
 
     const lastModifiedByPath: Record<string, Date> = {

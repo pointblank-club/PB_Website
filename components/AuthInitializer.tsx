@@ -15,15 +15,24 @@ export default function AuthInitializer() {
     let cancelled = false;
     fetch("/api/auth/session")
       .then((res) => res.json())
-      .then((session: { authenticated: boolean; email?: string; name?: string }) => {
-        if (cancelled) return;
-        if (session.authenticated && session.email) {
-          setAuth(true, session.email, session.name ?? null);
-          posthog.identify(session.email, { email: session.email, name: session.name });
-        } else if (flagged) {
-          document.cookie = "pb_admin=; Max-Age=0; path=/";
-        }
-      })
+      .then(
+        (session: {
+          authenticated: boolean;
+          email?: string;
+          name?: string;
+        }) => {
+          if (cancelled) return;
+          if (session.authenticated && session.email) {
+            setAuth(true, session.email, session.name ?? null);
+            posthog.identify(session.email, {
+              email: session.email,
+              name: session.name,
+            });
+          } else if (flagged) {
+            document.cookie = "pb_admin=; Max-Age=0; path=/";
+          }
+        },
+      )
       .catch(() => {});
     return () => {
       cancelled = true;

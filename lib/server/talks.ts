@@ -1,3 +1,5 @@
+import "server-only";
+
 import TalkModel, { type Talk } from "@/lib/db/models/talks";
 
 type TalkInput = {

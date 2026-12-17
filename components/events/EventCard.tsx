@@ -43,14 +43,14 @@ export default function EventCard({
             alt={title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="select-none object-cover"
+            className="object-cover select-none"
             draggable={false}
             loading="lazy"
           />
         )}
       </div>
 
-      <h3 className="title-item mt-4">{title}</h3>
+      <h3 className="mt-4 title-item">{title}</h3>
       <p className="mt-1 text-sm text-fg-muted">
         {dateLabel}
         {location ? `, ${location}` : ""}
@@ -81,7 +81,10 @@ export default function EventCard({
         )}
         {isAdmin && (
           <>
-            <button onClick={onEdit} className="cursor-pointer underline underline-offset-4">
+            <button
+              onClick={onEdit}
+              className="cursor-pointer underline underline-offset-4"
+            >
               Edit
             </button>
             <button

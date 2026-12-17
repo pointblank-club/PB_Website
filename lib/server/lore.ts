@@ -1,10 +1,12 @@
-import LoreType from "@/types/lore/loreType";
+import "server-only";
+
+import type LoreType from "@/types/lore/loreType";
 import Lore from "../db/models/lores";
 
 export async function getAllLores(): Promise<LoreType[]> {
   try {
     const lores = await Lore.find().lean();
-    return lores as unknown as LoreType[];
+    return lores as LoreType[];
   } catch (error) {
     console.error("Error fetching lores:", error);
     return [];

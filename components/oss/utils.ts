@@ -5,7 +5,7 @@ import type {
   ContributorView,
   DashboardTab,
   OrganizationSortOptionId,
-} from "@/components/oss/types";
+} from "@/lib/oss/types";
 
 export const TABS: Array<{ id: DashboardTab; label: string }> = [
   { id: "organizations", label: "Organisations" },
@@ -51,18 +51,13 @@ export function matchSearch(values: Array<unknown>, query: string) {
   });
 }
 
-export function contributorLabel(contributor: Pick<ContributorView, "login" | "name">) {
-  return contributor.login ? `@${contributor.login}` : contributor.name;
-}
-
 function buildProfileUrl(
   loginOrName: string,
   platform: ContributionPlatform | undefined,
 ) {
   if (!loginOrName) return undefined;
-  const baseUrl = platform === "gitlab"
-    ? "https://gitlab.com"
-    : "https://github.com";
+  const baseUrl =
+    platform === "gitlab" ? "https://gitlab.com" : "https://github.com";
   return `${baseUrl}/${loginOrName}`;
 }
 
@@ -83,23 +78,4 @@ export function getOrganizationGithubUrl(
   const trimmedName = name.trim();
   if (!trimmedName) return undefined;
   return buildProfileUrl(trimmedName, platform);
-}
-
-export function buildViewUrl(
-  basePath: string,
-  view: "stats" | "orgs" | "contributors",
-) {
-  const separator = basePath.includes("?") ? "&" : "?";
-  return `${basePath}${separator}view=${view}`;
-}
-
-export function formatTagLabel(tag: ContributionTag) {
-  if (tag === "gsoc") return "GSoC";
-  if (tag === "lfx") return "LFX";
-  if (tag === "both") return "Both";
-  return "None";
-}
-
-export function formatContributionMeta(prs: number) {
-  return `${prs} PRs`;
 }

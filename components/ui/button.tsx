@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,8 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         success: "bg-[#39FF14] text-black hover:bg-[#32e600]",
-        surface: "bg-[#222222] text-zinc-300 hover:bg-[#2a2a2a] hover:text-white",
+        surface:
+          "bg-[#222222] text-zinc-300 hover:bg-[#2a2a2a] hover:text-white",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:

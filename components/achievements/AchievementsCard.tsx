@@ -49,7 +49,7 @@ export function AchievementCard({
           )}
         </div>
         <div className="min-w-0 pt-0.5">
-          <h2 className="font-medium leading-snug wrap-break-word">
+          <h2 className="leading-snug font-medium wrap-break-word">
             {member.name}
           </h2>
           {actions}
@@ -86,7 +86,9 @@ export function AchievementCard({
                 item.event
               )}
               {item.result && (
-                <span className="ml-2 font-normal text-fg-muted">{item.result}</span>
+                <span className="ml-2 font-normal text-fg-muted">
+                  {item.result}
+                </span>
               )}
             </li>
           );

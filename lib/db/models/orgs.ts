@@ -1,4 +1,7 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+import "server-only";
+
+import type { Document, Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IOrg extends Document {
   login: string;
@@ -14,7 +17,7 @@ const OrgSchema = new Schema<IOrg>(
     htmlUrl: { type: String, required: true },
     lastFetched: { type: Date, default: Date.now },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Org: Model<IOrg> =

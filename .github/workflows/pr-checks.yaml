@@ -1,9 +1,14 @@
 name: PR Quality Checks
 
+# pull_request_target runs with a write token even for fork PRs. Never check out, build or
+# install the PR's code here, and never put PR fields (title, branch name) into a `run:` script.
 on:
-  pull_request_target:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] needed to label fork PRs; see above
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [staging, prod]
+
+permissions:
+  contents: read
 
 jobs:
   size-label:
@@ -13,29 +18,20 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Fetch head commit
-        run: |
-          git fetch ${{ github.event.pull_request.head.repo.clone_url }} ${{ github.event.pull_request.head.ref }}
-
       - name: Calculate changed lines
         id: changed-lines
-        run: |
-          DIFF_DATA=$(git diff --shortstat origin/${{ github.event.pull_request.base.ref }}..FETCH_HEAD)
-
-          ADDED=$(echo "$DIFF_DATA" | grep -o '[0-9]\+ insertions' | grep -o '[0-9]\+' || true)
-          DELETED=$(echo "$DIFF_DATA" | grep -o '[0-9]\+ deletions' | grep -o '[0-9]\+' || true)
-
-          ADDED=${ADDED:-0}
-          DELETED=${DELETED:-0}
-          TOTAL_LINES=$((ADDED + DELETED))
-
-          echo "changed_lines=${TOTAL_LINES}" >> $GITHUB_OUTPUT
-          echo "Lines changed: $TOTAL_LINES"
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const total = files.reduce((sum, f) => sum + f.additions + f.deletions, 0);
+            console.log(`Lines changed: ${total}`);
+            core.setOutput("changed_lines", total);
 
       - name: Apply size label
         uses: actions/github-script@v9
@@ -97,17 +93,23 @@ jobs:
   check-merge-commits:
     name: Merge Commit Check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
       - name: Detect Merge Commits
-        run: |
-          if git log --merges ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} --pretty=format:"%h" | grep -q .; then
-            echo "::error::PR contains merge commits. Use rebase instead."
-            exit 1
-          else
-            echo "No merge commits detected."
-          fi
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const merges = commits.filter((c) => c.parents.length > 1);
+            if (merges.length > 0) {
+              core.setFailed(`PR contains merge commits (${merges.map((c) => c.sha.slice(0, 7)).join(", ")}). Use rebase instead.`);
+            } else {
+              console.log("No merge commits detected.");
+            }

@@ -1,4 +1,14 @@
-import { brokenImages, expect, expectNoSidewaysScroll, hasDatabase, NEEDS_DATABASE, PAGES, scrollThrough, test, watchForFailures } from "./support";
+import {
+  brokenImages,
+  expect,
+  expectNoSidewaysScroll,
+  hasDatabase,
+  NEEDS_DATABASE,
+  PAGES,
+  scrollThrough,
+  test,
+  watchForFailures,
+} from "./support";
 
 for (const { path, heading, db } of PAGES) {
   test.describe(`${path} baseline`, () => {
@@ -21,7 +31,9 @@ for (const { path, heading, db } of PAGES) {
 
     test("is pitch black and does not scroll sideways", async ({ page }) => {
       await page.goto(path);
-      const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      const background = await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      );
       expect(background).toBe("rgb(0, 0, 0)");
       await expectNoSidewaysScroll(page);
     });
@@ -30,7 +42,9 @@ for (const { path, heading, db } of PAGES) {
       await page.goto(path);
       await scrollThrough(page);
       const main = page.locator("body");
-      await expect.poll(() => brokenImages(main), { timeout: 15_000 }).toEqual([]);
+      await expect
+        .poll(() => brokenImages(main), { timeout: 15_000 })
+        .toEqual([]);
 
       const missingAlt = await page.locator("img:not([alt])").count();
       expect(missingAlt).toBe(0);
@@ -41,7 +55,14 @@ for (const { path, heading, db } of PAGES) {
       const unnamed = await page.locator("a[href], button").evaluateAll((els) =>
         els
           .filter((el) => (el as HTMLElement).offsetParent !== null)
-          .filter((el) => !(el.textContent?.trim() || el.getAttribute("aria-label") || el.querySelector("img[alt]:not([alt=''])")))
+          .filter(
+            (el) =>
+              !(
+                el.textContent?.trim() ||
+                el.getAttribute("aria-label") ||
+                el.querySelector("img[alt]:not([alt=''])")
+              ),
+          )
           .map((el) => el.outerHTML.slice(0, 120)),
       );
       expect(unnamed).toEqual([]);
@@ -49,21 +70,31 @@ for (const { path, heading, db } of PAGES) {
 
     test("navbar and footer are present", async ({ page }) => {
       await page.goto(path);
-      await expect(page.getByRole("banner").getByRole("link", { name: "Logo - Point Blank" })).toHaveAttribute("href", "/");
+      await expect(
+        page
+          .getByRole("banner")
+          .getByRole("link", { name: "Logo - Point Blank" }),
+      ).toHaveAttribute("href", "/");
       const footer = page.getByRole("contentinfo");
-      await expect(footer).toContainText("© 2026 Point Blank. All Rights Reserved");
+      await expect(footer).toContainText(
+        "© 2026 Point Blank. All Rights Reserved",
+      );
     });
   });
 }
 
-test("uploaded photos come straight from Cloudinary, resized", async ({ page }) => {
+test("uploaded photos come straight from Cloudinary, resized", async ({
+  page,
+}) => {
   test.skip(!hasDatabase, NEEDS_DATABASE);
   await page.goto("/members");
   const photo = page.locator("#members article img").first();
   await expect(photo).toBeVisible();
   await expect
     .poll(() => photo.evaluate((img: HTMLImageElement) => img.currentSrc))
-    .toMatch(/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\/f_auto,q_auto,c_limit,w_\d+\//);
+    .toMatch(
+      /^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\/f_auto,q_auto,c_limit,w_\d+\//,
+    );
 });
 
 test("an unknown path returns 404", async ({ page }) => {
@@ -71,20 +102,34 @@ test("an unknown path returns 404", async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
-test("the keyboard reaches the logo first and shows a focus ring", async ({ page, browserName }) => {
-  test.skip(browserName === "webkit", "Safari skips links on Tab unless the user turns that on");
+test("the keyboard reaches the logo first and shows a focus ring", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === "webkit",
+    "Safari skips links on Tab unless the user turns that on",
+  );
   await page.goto("/placements");
   await page.keyboard.press("Tab");
-  const logo = page.getByRole("banner").getByRole("link", { name: "Logo - Point Blank" });
+  const logo = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Logo - Point Blank" });
   await expect(logo).toBeFocused();
-  expect(await logo.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+  expect(
+    await logo.evaluate((el) => getComputedStyle(el).outlineStyle),
+  ).not.toBe("none");
 });
 
 test("reduced motion stops the hero animations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const running = await page.locator("#home [data-parallax]").evaluateAll((els) =>
-    els.map((el) => getComputedStyle(el).animationName).filter((name) => name !== "none"),
-  );
+  const running = await page
+    .locator("#home [data-parallax]")
+    .evaluateAll((els) =>
+      els
+        .map((el) => getComputedStyle(el).animationName)
+        .filter((name) => name !== "none"),
+    );
   expect(running).toEqual([]);
 });

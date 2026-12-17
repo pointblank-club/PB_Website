@@ -17,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { PlusIcon, Trash2Icon, UploadCloudIcon, XIcon } from "lucide-react";
 import LoreCard from "@/components/lore/LoreCard";
 import PageHeader from "@/components/ui/PageHeader";
-import LoreType from "@/types/lore/loreType";
+import type LoreType from "@/types/lore/loreType";
 import { serializeId } from "@/lib/utils";
 
 type LoreForm = {
@@ -223,14 +223,14 @@ export default function Lore(props: { lores: LoreType[] }) {
   return (
     <>
       <PageHeader title="Our Lore">
-        Every line of code tells a story, but our greatest tales are written
-        in the adventures we share. Here are the chronicles of our coding
+        Every line of code tells a story, but our greatest tales are written in
+        the adventures we share. Here are the chronicles of our coding
         club&apos;s journeys, where friendship and innovation intertwine.
       </PageHeader>
 
-      <div className="wrap pb-24 pt-10 md:pt-16">
+      <div className="wrap pt-10 pb-24 md:pt-16">
         {authenticated && (
-          <button onClick={openAdd} className="btn btn-solid mb-12">
+          <button onClick={openAdd} className="mb-12 btn btn-solid">
             + Add Lore
           </button>
         )}
@@ -253,9 +253,9 @@ export default function Lore(props: { lores: LoreType[] }) {
 
       {/* Add / Edit Dialog */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="dark max-h-[90vh] max-w-lg overflow-y-auto border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               {editLore ? "Edit Lore" : "Add Lore"}
             </DialogTitle>
           </DialogHeader>
@@ -264,9 +264,9 @@ export default function Lore(props: { lores: LoreType[] }) {
             {/* Simple text fields */}
             {TEXT_FIELDS.map(({ label, key, type, required }) => (
               <div key={key} className="flex flex-col gap-1.5">
-                <Label className="text-pbtext text-xs">
+                <Label className="text-xs text-pbtext">
                   {label}
-                  {required && <span className="text-pbgreen ml-0.5">*</span>}
+                  {required && <span className="ml-0.5 text-pbgreen">*</span>}
                 </Label>
                 <Input
                   type={type}
@@ -274,15 +274,15 @@ export default function Lore(props: { lores: LoreType[] }) {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, [key]: e.target.value }))
                   }
-                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                  className="h-8 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                 />
               </div>
             ))}
 
             {/* Story paragraphs */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Story<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Story<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
 
               {form.story.map((paragraph, idx) => (
@@ -292,13 +292,13 @@ export default function Lore(props: { lores: LoreType[] }) {
                     value={paragraph}
                     placeholder={`Paragraph ${idx + 1}`}
                     onChange={(e) => updateStory(idx, e.target.value)}
-                    className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8 flex-1"
+                    className="h-8 flex-1 border-pbborder bg-pbgray text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20"
                   />
                   {form.story.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeStoryParagraph(idx)}
-                      className="p-1 rounded-full hover:bg-red-500/20 text-red-400 transition-colors"
+                      className="rounded-full p-1 text-red-400 transition-colors hover:bg-red-500/20"
                     >
                       <Trash2Icon className="h-3.5 w-3.5" />
                     </button>
@@ -309,7 +309,7 @@ export default function Lore(props: { lores: LoreType[] }) {
               <button
                 type="button"
                 onClick={addStoryParagraph}
-                className="flex items-center gap-1.5 text-pbgreen text-xs hover:opacity-80 transition-opacity mt-1 self-start"
+                className="mt-1 flex items-center gap-1.5 self-start text-xs text-pbgreen transition-opacity hover:opacity-80"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 Add paragraph
@@ -318,8 +318,8 @@ export default function Lore(props: { lores: LoreType[] }) {
 
             {/* Images */}
             <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Images<span className="text-pbgreen ml-0.5">*</span>
+              <Label className="text-xs text-pbtext">
+                Images<span className="ml-0.5 text-pbgreen">*</span>
               </Label>
 
               <input
@@ -335,7 +335,7 @@ export default function Lore(props: { lores: LoreType[] }) {
                   {form.images.map((url, idx) => (
                     <div
                       key={idx}
-                      className="relative w-20 h-20 rounded-xl overflow-hidden border border-pbborder group"
+                      className="group relative h-20 w-20 overflow-hidden rounded-xl border border-pbborder"
                     >
                       <Image
                         src={url}
@@ -348,7 +348,7 @@ export default function Lore(props: { lores: LoreType[] }) {
                       <button
                         type="button"
                         onClick={() => removeImage(idx)}
-                        className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-black/70 hover:bg-black transition-colors opacity-0 group-hover:opacity-100"
+                        className="absolute top-0.5 right-0.5 rounded-full bg-black/70 p-0.5 opacity-0 transition-colors group-hover:opacity-100 hover:bg-black"
                       >
                         <XIcon className="h-3 w-3 text-white" />
                       </button>
@@ -361,13 +361,13 @@ export default function Lore(props: { lores: LoreType[] }) {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="flex flex-col items-center justify-center gap-2 w-full py-4 rounded-xl border border-dashed border-pbborder hover:border-pbgreen transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-pbborder py-4 transition-colors hover:border-pbgreen disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <UploadCloudIcon className="h-5 w-5 text-pbtext" />
-                <span className="text-pbtext text-xs">
+                <span className="text-xs text-pbtext">
                   {uploading ? "Uploading…" : "Click to upload image"}
                 </span>
-                <span className="text-pbtext/50 text-[10px]">
+                <span className="text-[10px] text-pbtext/50">
                   PNG, JPG, WEBP — max 10 MB
                 </span>
               </button>
@@ -376,16 +376,16 @@ export default function Lore(props: { lores: LoreType[] }) {
                 <div className="flex flex-col gap-1">
                   <Progress
                     value={null}
-                    className="h-1.5 bg-pbborder *:data-[slot=progress-indicator]:bg-pbgreen animate-pulse"
+                    className="h-1.5 animate-pulse bg-pbborder *:data-[slot=progress-indicator]:bg-pbgreen"
                   />
-                  <span className="text-pbtext/60 text-[10px] text-right">
+                  <span className="text-right text-[10px] text-pbtext/60">
                     Uploading…
                   </span>
                 </div>
               )}
 
               {uploadError && (
-                <p className="text-red-400 text-xs">{uploadError}</p>
+                <p className="text-xs text-red-400">{uploadError}</p>
               )}
             </div>
           </div>
@@ -394,14 +394,14 @@ export default function Lore(props: { lores: LoreType[] }) {
             <Button
               variant="outline"
               onClick={() => setModalOpen(false)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSave}
               disabled={isSaveDisabled}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              className="flex-1 bg-pbgreen font-medium text-black hover:bg-pbgreen/90"
             >
               {saving ? "Saving…" : "Save"}
             </Button>
@@ -414,16 +414,16 @@ export default function Lore(props: { lores: LoreType[] }) {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-sm">
+        <DialogContent className="dark max-w-sm border-pbborder bg-pbpages text-white">
           <DialogHeader>
-            <DialogTitle className="text-white text-base">
+            <DialogTitle className="text-base text-white">
               Delete Lore
             </DialogTitle>
           </DialogHeader>
 
-          <p className="text-pbtext text-sm py-2">
+          <p className="py-2 text-sm text-pbtext">
             Are you sure you want to delete{" "}
-            <span className="text-white font-medium">
+            <span className="font-medium text-white">
               {deleteTarget?.title}
             </span>
             ? This action cannot be undone.
@@ -433,14 +433,14 @@ export default function Lore(props: { lores: LoreType[] }) {
             <Button
               variant="outline"
               onClick={() => setDeleteTarget(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              className="flex-1 border-pbborder bg-transparent text-pbtext hover:border-white hover:text-white"
             >
               Cancel
             </Button>
             <Button
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-red-500 hover:bg-red-600 text-white font-medium flex-1"
+              className="flex-1 bg-red-500 font-medium text-white hover:bg-red-600"
             >
               {deleting ? "Deleting…" : "Delete"}
             </Button>

@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  await connectDB()
+  await connectDB();
   try {
     // Check for force refresh parameter
     const url = new URL(request.url);
@@ -231,7 +231,7 @@ export async function POST(request: Request) {
  *         description: Error while fetching data from the database.
  */
 export async function GET() {
-  await connectDB()
+  await connectDB();
   try {
     const latestDoc = await LatestModel.findOne({ name: "latest" });
     const leaderboardDoc = await LeaderboardModel.findOne({

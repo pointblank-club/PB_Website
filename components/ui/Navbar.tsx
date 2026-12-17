@@ -81,16 +81,16 @@ export default function Navbar() {
             {pages.map((page) => {
               const Item = page.zone ? "a" : Link;
               return (
-              <Item
-                key={page.name}
-                href={page.href}
-                target={page.ext ? "_blank" : undefined}
-                rel={page.ext ? "noopener noreferrer" : undefined}
-                aria-current={pathname === page.href ? "page" : undefined}
-                className="relative py-5 transition-colors hover:text-white aria-[current=page]:text-white aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-pbgreen"
-              >
-                {page.name}
-              </Item>
+                <Item
+                  key={page.name}
+                  href={page.href}
+                  target={page.ext ? "_blank" : undefined}
+                  rel={page.ext ? "noopener noreferrer" : undefined}
+                  aria-current={pathname === page.href ? "page" : undefined}
+                  className="relative py-5 transition-colors hover:text-white aria-[current=page]:text-white aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-pbgreen"
+                >
+                  {page.name}
+                </Item>
               );
             })}
           </nav>
@@ -112,28 +112,28 @@ export default function Navbar() {
           id="main-navigation-menu"
           aria-label="Main"
           hidden={!isOpen}
-          className="absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto bg-ink px-5 pb-8 pt-2 xl:hidden"
+          className="absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto bg-ink px-5 pt-2 pb-8 xl:hidden"
         >
           {pages.map((page) => {
             const Item = page.zone ? "a" : Link;
             return (
-            <Item
-              key={page.name}
-              href={page.href}
-              target={page.ext ? "_blank" : undefined}
-              rel={page.ext ? "noopener noreferrer" : undefined}
-              aria-current={pathname === page.href ? "page" : undefined}
-              onClick={() => setIsOpen(false)}
-              className="block border-b border-ink-rule py-3.5 text-2xl font-medium tracking-[-0.03em] aria-[current=page]:text-pbgreen"
-            >
-              {page.name}
-            </Item>
+              <Item
+                key={page.name}
+                href={page.href}
+                target={page.ext ? "_blank" : undefined}
+                rel={page.ext ? "noopener noreferrer" : undefined}
+                aria-current={pathname === page.href ? "page" : undefined}
+                onClick={() => setIsOpen(false)}
+                className="block border-b border-ink-rule py-3.5 text-2xl font-medium tracking-[-0.03em] aria-[current=page]:text-pbgreen"
+              >
+                {page.name}
+              </Item>
             );
           })}
           <Link
             href="/recruitment"
             onClick={() => setIsOpen(false)}
-            className="btn btn-green mt-7"
+            className="mt-7 btn btn-green"
           >
             Apply to join
           </Link>

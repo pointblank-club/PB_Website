@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MergedPr, PrsResponse } from "@/components/oss/types";
+import type { MergedPr, PrsResponse } from "@/lib/oss/types";
 
 const LATEST_MERGES = 8;
 const ENDPOINT = `/api/contributionsV2?view=prs&limit=${LATEST_MERGES}`;
@@ -28,7 +28,9 @@ export default function OssLatestMerges() {
   useEffect(() => {
     let cancelled = false;
     fetch(ENDPOINT)
-      .then((res) => (res.ok ? (res.json() as Promise<PrsResponse>) : Promise.reject()))
+      .then((res) =>
+        res.ok ? (res.json() as Promise<PrsResponse>) : Promise.reject(),
+      )
       .then((json) => !cancelled && setMerges(json.data))
       .catch(() => !cancelled && setFailed(true));
     return () => {
@@ -58,7 +60,7 @@ export default function OssLatestMerges() {
               <li key={pr.url} className={rowClass}>
                 <time
                   dateTime={pr.mergedAt}
-                  className="text-sm tabular-nums text-fg-muted md:pt-0.5"
+                  className="text-sm text-fg-muted tabular-nums md:pt-0.5"
                 >
                   {dateFormat.format(new Date(pr.mergedAt))}
                 </time>
@@ -67,7 +69,7 @@ export default function OssLatestMerges() {
                     href={pr.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium underline decoration-rule underline-offset-4 wrap-break-word hover:decoration-fg"
+                    className="font-medium wrap-break-word underline decoration-rule underline-offset-4 hover:decoration-fg"
                   >
                     {pr.title}
                   </a>

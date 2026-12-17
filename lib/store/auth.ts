@@ -4,7 +4,11 @@ type AuthStore = {
   authenticated: boolean;
   email: string | null;
   name: string | null;
-  setAuth: (authenticated: boolean, email: string | null, name: string | null) => void;
+  setAuth: (
+    authenticated: boolean,
+    email: string | null,
+    name: string | null,
+  ) => void;
   clearAuth: () => void;
 };
 

@@ -10,8 +10,8 @@ export default function PageHeader({
 }) {
   return (
     <header className="bg-ink text-white">
-      <div className="wrap pb-12 pt-14 md:pb-16 md:pt-20">
-        <h1 className="title-page max-w-[24ch]">{title}</h1>
+      <div className="wrap pt-14 pb-12 md:pt-20 md:pb-16">
+        <h1 className="max-w-[24ch] title-page">{title}</h1>
         {children && (
           <div className="mt-5 max-w-[58ch] text-[17px] leading-relaxed text-mist">
             {children}

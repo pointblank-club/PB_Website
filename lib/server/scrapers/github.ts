@@ -1,3 +1,5 @@
+import "server-only";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Octokit } from "@octokit/rest";
 import { throttling } from "@octokit/plugin-throttling";
@@ -11,8 +13,15 @@ export function createOctokit(): InstanceType<typeof OctokitWithPlugins> {
   return new OctokitWithPlugins({
     auth: process.env.TOKEN_GITHUB,
     throttle: {
-      onRateLimit: (retryAfter: number, _options: any, _octokit: any, retryCount: number) => {
-        console.warn(`[GitHub] Rate limit — retrying after ${retryAfter}s (attempt ${retryCount + 1}/3)`);
+      onRateLimit: (
+        retryAfter: number,
+        _options: any,
+        _octokit: any,
+        retryCount: number,
+      ) => {
+        console.warn(
+          `[GitHub] Rate limit — retrying after ${retryAfter}s (attempt ${retryCount + 1}/3)`,
+        );
         return retryCount < 3;
       },
       onSecondaryRateLimit: (_retryAfter: number, options: any) => {
@@ -25,9 +34,9 @@ export function createOctokit(): InstanceType<typeof OctokitWithPlugins> {
 
 //Caches
 
-const repoCache     = new Map<string, RepoDetails | null>();
+const repoCache = new Map<string, RepoDetails | null>();
 const upstreamCache = new Map<string, RepoDetails | null>();
-const orgCache      = new Map<string, OrgDetails | null>();
+const orgCache = new Map<string, OrgDetails | null>();
 
 export function clearGitHubCaches(): void {
   repoCache.clear();
@@ -51,41 +60,49 @@ export function extractOrgLogin(link: string): string | null {
 
 async function getRepoDetails(
   octokit: InstanceType<typeof OctokitWithPlugins>,
-  repoFullName: string
+  repoFullName: string,
 ): Promise<RepoDetails | null> {
   if (repoCache.has(repoFullName)) return repoCache.get(repoFullName)!;
   try {
     const [owner, repo] = repoFullName.split("/");
     const { data } = await octokit.rest.repos.get({ owner, repo });
     const details: RepoDetails = {
-      full_name:        data.full_name,
+      full_name: data.full_name,
       stargazers_count: data.stargazers_count,
-      private:          data.private,
-      fork:             data.fork,
-      size:             data.size,
+      private: data.private,
+      fork: data.fork,
+      size: data.size,
       owner: {
-        login:      data.owner.login,
-        type:       data.owner.type,
+        login: data.owner.login,
+        type: data.owner.type,
         avatar_url: data.owner.avatar_url,
       },
-      parent_full_name: data.fork && data.parent ? data.parent.full_name : undefined,
+      parent_full_name:
+        data.fork && data.parent ? data.parent.full_name : undefined,
     };
     repoCache.set(repoFullName, details);
     return details;
   } catch (err: any) {
-    if (err.status === 404) { repoCache.set(repoFullName, null); return null; }
+    if (err.status === 404) {
+      repoCache.set(repoFullName, null);
+      return null;
+    }
     throw err;
   }
 }
 
 async function resolveUpstream(
   octokit: InstanceType<typeof OctokitWithPlugins>,
-  fork: RepoDetails
+  fork: RepoDetails,
 ): Promise<RepoDetails | null> {
   if (!fork.fork) return fork;
-  if (upstreamCache.has(fork.full_name)) return upstreamCache.get(fork.full_name)!;
+  if (upstreamCache.has(fork.full_name))
+    return upstreamCache.get(fork.full_name)!;
   const upstreamName = fork.parent_full_name;
-  if (!upstreamName) { upstreamCache.set(fork.full_name, null); return null; }
+  if (!upstreamName) {
+    upstreamCache.set(fork.full_name, null);
+    return null;
+  }
   const upstream = await getRepoDetails(octokit, upstreamName);
   upstreamCache.set(fork.full_name, upstream);
   return upstream;
@@ -93,27 +110,35 @@ async function resolveUpstream(
 
 async function getOrgDetails(
   octokit: InstanceType<typeof OctokitWithPlugins>,
-  orgLogin: string
+  orgLogin: string,
 ): Promise<OrgDetails | null> {
   if (orgCache.has(orgLogin)) return orgCache.get(orgLogin)!;
   try {
     const { data } = await octokit.rest.orgs.get({ org: orgLogin });
-    const details: OrgDetails = { login: data.login, public_repos: data.public_repos, followers: data.followers };
+    const details: OrgDetails = {
+      login: data.login,
+      public_repos: data.public_repos,
+      followers: data.followers,
+    };
     orgCache.set(orgLogin, details);
     return details;
   } catch (err: any) {
-    if (err.status === 404) { orgCache.set(orgLogin, null); return null; }
+    if (err.status === 404) {
+      orgCache.set(orgLogin, null);
+      return null;
+    }
     throw err;
   }
 }
 
 //OSS validation
 
-type RejectionReason = "private" | "own-repo" | "user-owned-low-stars" | "low-signal";
+type RejectionReason =
+  "private" | "own-repo" | "user-owned-low-stars" | "low-signal";
 
 interface OSSCheckResult {
-  valid:         boolean;
-  reason?:       RejectionReason;
+  valid: boolean;
+  reason?: RejectionReason;
   effectiveRepo: RepoDetails;
 }
 
@@ -123,7 +148,6 @@ async function isValidOSS(
   username: string,
   customOrgLogins: Set<string>,
 ): Promise<OSSCheckResult> {
-
   if (repo.owner.login.toLowerCase() === username.toLowerCase()) {
     return {
       valid: false,
@@ -174,7 +198,11 @@ async function isValidOSS(
   if (effective.owner.type === "Organization") {
     const orgDetails = await getOrgDetails(octokit, orgLogin);
 
-    if (orgDetails && orgDetails.public_repos >= 5 && orgDetails.followers >= 20) {
+    if (
+      orgDetails &&
+      orgDetails.public_repos >= 5 &&
+      orgDetails.followers >= 20
+    ) {
       return {
         valid: true,
         effectiveRepo: effective,
@@ -197,12 +225,14 @@ async function isValidOSS(
 }
 //Date helpers
 
-function buildDateRanges(since: Date | undefined): Array<{ from: string; to: string }> {
-  const startYear  = since ? since.getFullYear() : 2019;
+function buildDateRanges(
+  since: Date | undefined,
+): Array<{ from: string; to: string }> {
+  const startYear = since ? since.getFullYear() : 2019;
   const startMonth = since ? since.getMonth() + 1 : 1;
-  const now        = new Date();
-  const endYear    = now.getFullYear();
-  const endMonth   = now.getMonth() + 1;
+  const now = new Date();
+  const endYear = now.getFullYear();
+  const endMonth = now.getMonth() + 1;
 
   const quarters = [
     { start: 1, end: 3 },
@@ -214,18 +244,20 @@ function buildDateRanges(since: Date | undefined): Array<{ from: string; to: str
   const ranges: Array<{ from: string; to: string }> = [];
   for (let year = startYear; year <= endYear; year++) {
     for (const q of quarters) {
-      if (year === startYear && q.end   < startMonth) continue;
-      if (year === endYear   && q.start > endMonth)   continue;
+      if (year === startYear && q.end < startMonth) continue;
+      if (year === endYear && q.start > endMonth) continue;
 
-      const fromMonth = year === startYear && q.start < startMonth ? startMonth : q.start;
-      const toMonth   = year === endYear   && q.end   > endMonth   ? endMonth   : q.end;
+      const fromMonth =
+        year === startYear && q.start < startMonth ? startMonth : q.start;
+      const toMonth = year === endYear && q.end > endMonth ? endMonth : q.end;
 
-      const fromDate = since && year === startYear && q.start <= startMonth
-        ? since.toISOString().split("T")[0]
-        : `${year}-${String(fromMonth).padStart(2, "0")}-01`;
+      const fromDate =
+        since && year === startYear && q.start <= startMonth
+          ? since.toISOString().split("T")[0]
+          : `${year}-${String(fromMonth).padStart(2, "0")}-01`;
 
       const lastDay = new Date(year, toMonth, 0).getDate();
-      const toDate  = `${year}-${String(toMonth).padStart(2, "0")}-${lastDay}`;
+      const toDate = `${year}-${String(toMonth).padStart(2, "0")}-${lastDay}`;
 
       ranges.push({ from: fromDate, to: toDate });
     }
@@ -247,35 +279,39 @@ async function fetchPRsForOrg(
 
   // Fetch org metadata for avatar / html_url display fields
   let orgAvatarUrl = "";
-let orgHtmlUrl   = `https://github.com/${orgLogin}`;
+  let orgHtmlUrl = `https://github.com/${orgLogin}`;
 
-try {
-  const { data } = await octokit.rest.orgs.get({ org: orgLogin });
+  try {
+    const { data } = await octokit.rest.orgs.get({ org: orgLogin });
 
-  orgAvatarUrl = data.avatar_url || "";
+    orgAvatarUrl = data.avatar_url || "";
 
-  orgHtmlUrl = data.html_url || `https://github.com/${orgLogin}`;
+    orgHtmlUrl = data.html_url || `https://github.com/${orgLogin}`;
 
-  orgCache.set(orgLogin, {
-    login: data.login,
-    public_repos: data.public_repos,
-    followers: data.followers,
-  });
-
-} catch(err: any) {
-  //Eat 5 star do nothing!
-  console.warn(`[GitHub/org] Failed to fetch org ${orgLogin}: ${err?.message}`);
-}
+    orgCache.set(orgLogin, {
+      login: data.login,
+      public_repos: data.public_repos,
+      followers: data.followers,
+    });
+  } catch (err: any) {
+    //Eat 5 star do nothing!
+    console.warn(
+      `[GitHub/org] Failed to fetch org ${orgLogin}: ${err?.message}`,
+    );
+  }
 
   const sinceStr = since ? since.toISOString().split("T")[0] : "2019-01-01";
 
   try {
-    const iterator = octokit.paginate.iterator(octokit.rest.search.issuesAndPullRequests, {
-      q:        `author:${username} type:pr is:merged is:public org:${orgLogin} merged:>=${sinceStr}`,
-      sort:     "updated",
-      order:    "desc",
-      per_page: 100,
-    });
+    const iterator = octokit.paginate.iterator(
+      octokit.rest.search.issuesAndPullRequests,
+      {
+        q: `author:${username} type:pr is:merged is:public org:${orgLogin} merged:>=${sinceStr}`,
+        sort: "updated",
+        order: "desc",
+        per_page: 100,
+      },
+    );
 
     orgHtmlUrl = orgHtmlUrl || `https://github.com/${orgLogin}`;
     for await (const page of iterator) {
@@ -286,24 +322,29 @@ try {
         const mergedAt = pr.pull_request?.merged_at;
         if (!mergedAt) continue;
 
-        const repoFullName = pr.repository_url.replace("https://api.github.com/repos/", "");
+        const repoFullName = pr.repository_url.replace(
+          "https://api.github.com/repos/",
+          "",
+        );
         results.push({
           memberName,
           username,
-          platform:     "github",
+          platform: "github",
           repoFullName,
           orgLogin,
           orgAvatarUrl,
           orgHtmlUrl,
-          title:    pr.title,
-          url:      pr.html_url,
+          title: pr.title,
+          url: pr.html_url,
           mergedAt: new Date(mergedAt),
         });
       }
     }
   } catch (err: any) {
     if (err.status === 422 || err.status === 404) {
-      console.warn(`[GitHub/org] Skipping org=${orgLogin} for ${username}: HTTP ${err.status}`);
+      console.warn(
+        `[GitHub/org] Skipping org=${orgLogin} for ${username}: HTTP ${err.status}`,
+      );
     } else {
       throw err;
     }
@@ -316,13 +357,15 @@ try {
 //Main export
 
 export interface GitHubFetchOptions {
-  username:       string;
-  memberName:     string;
-  customOrgLinks: string[];  
-  since?:         Date;
+  username: string;
+  memberName: string;
+  customOrgLinks: string[];
+  since?: Date;
 }
 
-export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise<RawContribution[]> {
+export async function fetchGitHubMergedPRs(
+  options: GitHubFetchOptions,
+): Promise<RawContribution[]> {
   const { username, memberName, customOrgLinks, since } = options;
   const octokit = createOctokit();
 
@@ -330,10 +373,12 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
     customOrgLinks
       .map(extractOrgLogin)
       .filter((l): l is string => l !== null)
-      .map((l) => l.toLowerCase())
+      .map((l) => l.toLowerCase()),
   );
 
-  let searchFetched = 0, searchAccepted = 0, skippedSeen = 0;
+  let searchFetched = 0,
+    searchAccepted = 0,
+    skippedSeen = 0;
   const rejectionCounts: Record<string, number> = {};
   const logRejection = (reason: string) => {
     rejectionCounts[reason] = (rejectionCounts[reason] ?? 0) + 1;
@@ -341,7 +386,9 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
 
   console.log(
     `[GitHub] Fetching PRs for ${username}` +
-    (customOrgLogins.size ? ` | explicit orgs: ${[...customOrgLogins].join(", ")}` : "")
+      (customOrgLogins.size
+        ? ` | explicit orgs: ${[...customOrgLogins].join(", ")}`
+        : ""),
   );
 
   const results: RawContribution[] = [];
@@ -350,23 +397,33 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
   for (const orgLogin of customOrgLogins) {
     try {
       const orgPRs = await fetchPRsForOrg(
-        octokit, username, memberName, orgLogin, seenUrls, since
+        octokit,
+        username,
+        memberName,
+        orgLogin,
+        seenUrls,
+        since,
       );
       results.push(...orgPRs);
     } catch (err: any) {
-      console.error(`[GitHub/org] Failed for ${username} @ ${orgLogin}: ${err.message}`);
+      console.error(
+        `[GitHub/org] Failed for ${username} @ ${orgLogin}: ${err.message}`,
+      );
     }
   }
 
-  //Path B broad Search sweep for everything 
+  //Path B broad Search sweep for everything
   for (const { from, to } of buildDateRanges(since)) {
     try {
-      const iterator = octokit.paginate.iterator(octokit.rest.search.issuesAndPullRequests, {
-        q:        `author:${username} type:pr is:pr is:merged is:public merged:${from}..${to}`,
-        sort:     "updated",
-        order:    "desc",
-        per_page: 100,
-      });
+      const iterator = octokit.paginate.iterator(
+        octokit.rest.search.issuesAndPullRequests,
+        {
+          q: `author:${username} type:pr is:pr is:merged is:public merged:${from}..${to}`,
+          sort: "updated",
+          order: "desc",
+          per_page: 100,
+        },
+      );
 
       let pages = 0;
       for await (const page of iterator) {
@@ -374,45 +431,71 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
         searchFetched += page.data.length;
 
         for (const pr of page.data) {
-          if (seenUrls.has(pr.html_url)) { skippedSeen++; continue; }
+          if (seenUrls.has(pr.html_url)) {
+            skippedSeen++;
+            continue;
+          }
           seenUrls.add(pr.html_url);
 
           const mergedAt = pr.pull_request?.merged_at;
-          if (!mergedAt) { logRejection("no-merged-at"); continue;}
-          if (!pr.pull_request) continue; 
+          if (!mergedAt) {
+            logRejection("no-merged-at");
+            continue;
+          }
+          if (!pr.pull_request) continue;
           if (!pr.pull_request.merged_at) continue;
-          
 
-          const repoFullName = pr.repository_url.replace("https://api.github.com/repos/", "");
+          const repoFullName = pr.repository_url.replace(
+            "https://api.github.com/repos/",
+            "",
+          );
 
           let repo: RepoDetails | null = null;
           try {
             repo = await getRepoDetails(octokit, repoFullName);
           } catch (err: any) {
-            console.warn(`[GitHub] Could not fetch repo ${repoFullName}: ${err.message}`);
+            console.warn(
+              `[GitHub] Could not fetch repo ${repoFullName}: ${err.message}`,
+            );
           }
 
-          if (!repo) { logRejection("repo-fetch-failed"); continue; }
+          if (!repo) {
+            logRejection("repo-fetch-failed");
+            continue;
+          }
 
-          const check = await isValidOSS(octokit, repo, username, customOrgLogins);
-          if (!check.valid) { logRejection(check.reason ?? "unknown"); continue; }
+          const check = await isValidOSS(
+            octokit,
+            repo,
+            username,
+            customOrgLogins,
+          );
+          if (!check.valid) {
+            logRejection(check.reason ?? "unknown");
+            continue;
+          }
 
           const eff = check.effectiveRepo;
           results.push({
-            memberName, username, platform: "github",
+            memberName,
+            username,
+            platform: "github",
             repoFullName,
-            orgLogin:     eff.owner.login,
+            orgLogin: eff.owner.login,
             orgAvatarUrl: eff.owner.avatar_url,
-            orgHtmlUrl:   `https://github.com/${eff.owner.login}`,
-            title:        pr.title,
-            url:          pr.html_url,
-            mergedAt:     new Date(mergedAt),
+            orgHtmlUrl: `https://github.com/${eff.owner.login}`,
+            title: pr.title,
+            url: pr.html_url,
+            mergedAt: new Date(mergedAt),
           });
           searchAccepted++;
         }
       }
 
-      if (pages > 0) console.log(`[GitHub] ${username} range=${from}..${to} → ${pages} pages`);
+      if (pages > 0)
+        console.log(
+          `[GitHub] ${username} range=${from}..${to} → ${pages} pages`,
+        );
     } catch (err: any) {
       if (err.status === 422) {
         console.warn(`[GitHub] 422 for ${username} range=${from}..${to}`);
@@ -424,9 +507,9 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
 
   console.log(
     `[GitHub] ${username} done — total=${results.length} ` +
-    `(orgFetch=${results.length - searchAccepted}, searchAccepted=${searchAccepted}) ` +
-    `searchFetched=${searchFetched} seenDups=${skippedSeen} ` +
-    `rejections=${JSON.stringify(rejectionCounts)}`
+      `(orgFetch=${results.length - searchAccepted}, searchAccepted=${searchAccepted}) ` +
+      `searchFetched=${searchFetched} seenDups=${skippedSeen} ` +
+      `rejections=${JSON.stringify(rejectionCounts)}`,
   );
 
   return results;

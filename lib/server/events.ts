@@ -1,3 +1,5 @@
+import "server-only";
+
 import EventModel, { type Events } from "@/lib/db/models/events";
 
 export const getAllEvents = async (): Promise<Events[]> => {

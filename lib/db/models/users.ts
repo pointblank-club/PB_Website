@@ -1,6 +1,9 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+import "server-only";
 
-export interface User extends Document {
+import type { Document, Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+
+export interface IUser extends Document {
   name: string;
   githubUsername?: string;
   gitlabUsername?: string;
@@ -10,21 +13,33 @@ export interface User extends Document {
   updatedAt: Date;
 }
 
-const UserSchema = new Schema<User>(
+const UserSchema = new Schema<IUser>(
   {
-    name:            { type: String, required: true },
-    githubUsername:  { type: String, default: null, index: true, sparse: true, unique: true },
-    gitlabUsername:  { type: String, default: null, index: true, sparse: true, unique: true },
-    gitlabId:        { type: Number, default: null },
-    customOrgLinks:  { type: [String], default: [] },
+    name: { type: String, required: true },
+    githubUsername: {
+      type: String,
+      default: null,
+      index: true,
+      sparse: true,
+      unique: true,
+    },
+    gitlabUsername: {
+      type: String,
+      default: null,
+      index: true,
+      sparse: true,
+      unique: true,
+    },
+    gitlabId: { type: Number, default: null },
+    customOrgLinks: { type: [String], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 //UserSchema.index({ githubUsername: 1 }, { unique: true, sparse: true });
 //UserSchema.index({ gitlabUsername: 1 }, { unique: true, sparse: true });
 
-const User: Model<User> =
-  mongoose.models.User || mongoose.model<User>("User", UserSchema);
+const User: Model<IUser> =
+  mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
 
 export default User;

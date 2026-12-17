@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/session";
-import { uploadImage, deleteImage, UploadModule } from "@/lib/cloudinary";
+import type { UploadModule } from "@/lib/cloudinary";
+import { uploadImage, deleteImage } from "@/lib/cloudinary";
 import connectDB from "@/lib/db/connection";
 
 const VALID_MODULES: UploadModule[] = ["events", "members", "lore", "talks"];
@@ -14,7 +15,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 export async function POST(request: Request) {
   const user = await requireAdmin(request);
   if (user instanceof NextResponse) return user;
-  await connectDB()
+  await connectDB();
 
   const formData = await request.formData();
   const uploadModule = formData.get("module") as UploadModule;
@@ -63,11 +64,14 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const user = await requireAdmin(request);
   if (user instanceof NextResponse) return user;
-  await connectDB()
+  await connectDB();
 
   const { publicId } = await request.json();
   if (!publicId)
-    return NextResponse.json({ error: "publicId is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "publicId is required" },
+      { status: 400 },
+    );
 
   try {
     await deleteImage(publicId);

@@ -29,7 +29,7 @@ export default function OssError({
             reset();
           })
         }
-        className="btn btn-solid mt-8"
+        className="mt-8 btn btn-solid"
       >
         Retry Connection
       </button>

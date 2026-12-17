@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, forwardRef, useId } from "react";
+import type React from "react";
+import { useState, useRef, useEffect, forwardRef, useId } from "react";
 import { ChevronDownIcon } from "lucide-react";
 
 interface Option {
@@ -36,7 +37,7 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
       labelledBy,
       ...props
     },
-    ref
+    ref,
   ) => {
     const [isOpen, setIsOpen] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -86,7 +87,7 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
             setIsOpen(true);
           } else {
             setHighlightedIndex((prev) =>
-              prev < options.length - 1 ? prev + 1 : 0
+              prev < options.length - 1 ? prev + 1 : 0,
             );
           }
           break;
@@ -96,7 +97,7 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
             setIsOpen(true);
           } else {
             setHighlightedIndex((prev) =>
-              prev > 0 ? prev - 1 : options.length - 1
+              prev > 0 ? prev - 1 : options.length - 1,
             );
           }
           break;
@@ -127,7 +128,7 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
         />
 
         <div
-          className={`field flex cursor-pointer items-center justify-between ${
+          className={`flex field cursor-pointer items-center justify-between ${
             error ? "border-danger" : ""
           } ${isOpen ? "border-fg" : ""} ${
             disabled ? "cursor-not-allowed opacity-50" : ""
@@ -151,32 +152,32 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
         </div>
 
         {isOpen && !disabled && (
-            <div
-              id={dropdownId}
-              className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xs border border-fg bg-surface"
-              role="listbox"
-            >
-              {options.map((option, index) => (
-                <div
-                  key={option.value}
-                  className={`cursor-pointer px-3.5 py-2.5 ${
-                    index === highlightedIndex ? "bg-page-sunk" : ""
-                  } ${value === option.value ? "font-medium" : ""}`}
-                  onClick={() => handleOptionClick(option.value)}
-                  onMouseEnter={() => setHighlightedIndex(index)}
-                  role="option"
-                  aria-selected={value === option.value}
-                >
-                  {option.label}
-                </div>
-              ))}
-            </div>
+          <div
+            id={dropdownId}
+            className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xs border border-fg bg-surface"
+            role="listbox"
+          >
+            {options.map((option, index) => (
+              <div
+                key={option.value}
+                className={`cursor-pointer px-3.5 py-2.5 ${
+                  index === highlightedIndex ? "bg-page-sunk" : ""
+                } ${value === option.value ? "font-medium" : ""}`}
+                onClick={() => handleOptionClick(option.value)}
+                onMouseEnter={() => setHighlightedIndex(index)}
+                role="option"
+                aria-selected={value === option.value}
+              >
+                {option.label}
+              </div>
+            ))}
+          </div>
         )}
 
         {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       </div>
     );
-  }
+  },
 );
 
 CustomSelect.displayName = "CustomSelect";

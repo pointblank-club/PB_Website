@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import connectDB from "@/lib/db/connection";
 import OrgList from "@/lib/db/models/orgList";
 import { refreshOrgTagCache } from "@/lib/data/orgs";
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Failed to fetch org lists" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -51,10 +52,7 @@ export async function POST(req: NextRequest) {
       const { orgs } = body;
 
       if (!Array.isArray(orgs) || orgs.length === 0) {
-        return NextResponse.json(
-          { error: "orgs[] required" },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: "orgs[] required" }, { status: 400 });
       }
 
       let upserted = 0;
@@ -62,7 +60,7 @@ export async function POST(req: NextRequest) {
       for (const org of orgs) {
         const login = org.login?.toLowerCase();
         const programs = (org.programs || []).filter(
-          (p: string) => p === "gsoc" || p === "lfx"
+          (p: string) => p === "gsoc" || p === "lfx",
         );
 
         if (!login || programs.length === 0) continue;
@@ -70,7 +68,7 @@ export async function POST(req: NextRequest) {
         await OrgList.findOneAndUpdate(
           { login },
           { login, programs },
-          { upsert: true, new: true }
+          { upsert: true, new: true },
         );
 
         upserted++;
@@ -91,18 +89,16 @@ export async function POST(req: NextRequest) {
       if (!login || !Array.isArray(programs) || programs.length === 0) {
         return NextResponse.json(
           { error: "login and programs[] required" },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
-      const valid = programs.filter(
-        (p: string) => p === "gsoc" || p === "lfx"
-      );
+      const valid = programs.filter((p: string) => p === "gsoc" || p === "lfx");
 
       const doc = await OrgList.findOneAndUpdate(
         { login: login.toLowerCase() },
         { login: login.toLowerCase(), programs: valid },
-        { upsert: true, new: true }
+        { upsert: true, new: true },
       );
 
       await refreshTags();
@@ -118,10 +114,7 @@ export async function POST(req: NextRequest) {
       const { login } = body;
 
       if (!login) {
-        return NextResponse.json(
-          { error: "login required" },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: "login required" }, { status: 400 });
       }
 
       await OrgList.deleteOne({ login: login.toLowerCase() });
@@ -140,14 +133,14 @@ export async function POST(req: NextRequest) {
       if (!login || (program !== "gsoc" && program !== "lfx")) {
         return NextResponse.json(
           { error: "login and program (gsoc|lfx) required" },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
       const doc = await OrgList.findOneAndUpdate(
         { login: login.toLowerCase() },
         { $addToSet: { programs: program } },
-        { upsert: true, new: true }
+        { upsert: true, new: true },
       );
 
       await refreshTags();
@@ -165,7 +158,7 @@ export async function POST(req: NextRequest) {
       if (!login || !program) {
         return NextResponse.json(
           { error: "login and program required" },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -176,7 +169,7 @@ export async function POST(req: NextRequest) {
       if (!doc) {
         return NextResponse.json(
           { error: `Org "${login}" not found` },
-          { status: 404 }
+          { status: 404 },
         );
       }
 
@@ -201,14 +194,14 @@ export async function POST(req: NextRequest) {
         error:
           "Unknown action. Valid: bulkUpsert | upsert | remove | addProgram | removeProgram",
       },
-      { status: 400 }
+      { status: 400 },
     );
   } catch (err: any) {
     console.error("[API] POST /orglists error:", err);
 
     return NextResponse.json(
       { error: "Failed to update org lists" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

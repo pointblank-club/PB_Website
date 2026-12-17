@@ -1,5 +1,5 @@
 import type { ImageLoaderProps } from "next/image";
-import cloudinaryLoader from "../components/ui/cloudinaryLoader";
+import cloudinaryLoader from "./cloudinaryLoader";
 
 // Production pods are too CPU-starved to resize images on request, so sizes for our own images
 // are written at build time by scripts/image-variants.mjs and served as static files.

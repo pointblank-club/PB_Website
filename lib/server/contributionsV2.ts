@@ -1,3 +1,5 @@
+import "server-only";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import connectDB from "@/lib/db/connection";
 import Contribution from "@/lib/db/models/contributionsV2";
@@ -12,12 +14,8 @@ import {
   clearGitHubCaches,
   extractOrgLogin,
 } from "./scrapers/github";
-import {
-  fetchGitLabMergedMRs,
-  resolveGitLabUserId,
-} from "./scrapers/gitlab";
+import { fetchGitLabMergedMRs, resolveGitLabUserId } from "./scrapers/gitlab";
 import type { RawContribution } from "./scrapers/types";
-
 
 function splitOrgLinks(links: string[]): {
   github: string[];
@@ -38,7 +36,7 @@ function splitOrgLinks(links: string[]): {
 }
 
 async function saveContributions(
-  contributions: RawContribution[]
+  contributions: RawContribution[],
 ): Promise<void> {
   if (contributions.length === 0) return;
 
@@ -65,20 +63,20 @@ async function saveContributions(
   }
 
   // Save orgs
-for (const org of orgsMap.values()) {
-  const update: Record<string, any> = {
-    platform: org.platform,
-    lastFetched: new Date(),
-  };
-  if (org.avatarUrl) update.avatarUrl = org.avatarUrl;
-  if (org.htmlUrl)   update.htmlUrl   = org.htmlUrl;
+  for (const org of orgsMap.values()) {
+    const update: Record<string, any> = {
+      platform: org.platform,
+      lastFetched: new Date(),
+    };
+    if (org.avatarUrl) update.avatarUrl = org.avatarUrl;
+    if (org.htmlUrl) update.htmlUrl = org.htmlUrl;
 
-  await Org.findOneAndUpdate(
-    { login: org.login.toLowerCase(), platform: org.platform },
-    { $set: update },
-    { upsert: true }
-  );
-}
+    await Org.findOneAndUpdate(
+      { login: org.login.toLowerCase(), platform: org.platform },
+      { $set: update },
+      { upsert: true },
+    );
+  }
 
   for (const c of contributions) {
     await Contribution.findOneAndUpdate(
@@ -93,25 +91,26 @@ for (const org of orgsMap.values()) {
           title: c.title,
           url: c.url,
           mergedAt: c.mergedAt,
-          tag:getOrgTagSync(c.orgLogin),
+          tag: getOrgTagSync(c.orgLogin),
           scrapedAt: new Date(),
         },
       },
-      { upsert: true }
+      { upsert: true },
     );
   }
 
   console.log(
-    `[DB] Saved ${contributions.length} contributions across ${orgsMap.size} orgs`
+    `[DB] Saved ${contributions.length} contributions across ${orgsMap.size} orgs`,
   );
 }
 
-
-export async function runScrapeJob(options: {
-  incremental?: boolean;
-  memberFilter?: string[];
-} = {}) {
-    await refreshOrgTagCache(); 
+export async function runScrapeJob(
+  options: {
+    incremental?: boolean;
+    memberFilter?: string[];
+  } = {},
+) {
+  await refreshOrgTagCache();
   await connectDB();
   clearGitHubCaches();
 
@@ -142,10 +141,10 @@ export async function runScrapeJob(options: {
 
     let since: Date | undefined;
 
-if (incremental) {
-  const WINDOW_DAYS = 3;
-  since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000);
-}
+    if (incremental) {
+      const WINDOW_DAYS = 3;
+      since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000);
+    }
 
     const { github: githubLinks, gitlab: gitlabLinks } =
       splitOrgLinks(customOrgLinks);
@@ -158,10 +157,8 @@ if (incremental) {
         console.log(
           `[Job] GitHub → ${githubUsername}` +
             (githubLinks.length
-              ? ` | orgs: ${githubLinks
-                  .map(extractOrgLogin)
-                  .join(", ")}`
-              : "")
+              ? ` | orgs: ${githubLinks.map(extractOrgLogin).join(", ")}`
+              : ""),
         );
 
         const prs = await fetchGitHubMergedPRs({
@@ -214,9 +211,7 @@ if (incremental) {
     }
   }
 
-  console.log(
-    `[Job] Done — GitHub: ${totalGitHub}, GitLab: ${totalGitLab}`
-  );
+  console.log(`[Job] Done — GitHub: ${totalGitHub}, GitLab: ${totalGitLab}`);
 
   // Make /oss pick up the freshly scraped data on its next visit
   invalidateOssDashboard();
@@ -239,9 +234,7 @@ export async function getOrgBreakdown(tagFilter?: string) {
       $lookup: {
         from: "orgs_v2",
         let: { orgLogin: { $toLower: "$_id" } },
-        pipeline: [
-          { $match: { $expr: { $eq: ["$login", "$$orgLogin"] } } },
-        ],
+        pipeline: [{ $match: { $expr: { $eq: ["$login", "$$orgLogin"] } } }],
         as: "orgDetails",
       },
     },
@@ -274,156 +267,158 @@ export async function getOrgBreakdown(tagFilter?: string) {
 }
 
 export async function getContributorStats(username?: string) {
-    await connectDB();
-  
-    const matchStage: Record<string, any> = {};
-    if (username) matchStage.username = username;
-  
-    const result = await Contribution.aggregate([
-      { $match: matchStage },
-      {
-        $group: {
-          _id: "$memberName", // 🔥 FIXED
-          usernames: { $addToSet: "$username" }, // optional but useful
-          memberName: { $first: "$memberName" },
-          totalMergedPRs: { $sum: 1 },
-          githubPRs: {
-            $sum: {
-              $cond: [{ $eq: ["$platform", "github"] }, 1, 0],
-            },
+  await connectDB();
+
+  const matchStage: Record<string, any> = {};
+  if (username) matchStage.username = username;
+
+  const result = await Contribution.aggregate([
+    { $match: matchStage },
+    {
+      $group: {
+        _id: "$memberName", // 🔥 FIXED
+        usernames: { $addToSet: "$username" }, // optional but useful
+        memberName: { $first: "$memberName" },
+        totalMergedPRs: { $sum: 1 },
+        githubPRs: {
+          $sum: {
+            $cond: [{ $eq: ["$platform", "github"] }, 1, 0],
           },
-          gitlabPRs: {
-            $sum: {
-              $cond: [{ $eq: ["$platform", "gitlab"] }, 1, 0],
-            },
+        },
+        gitlabPRs: {
+          $sum: {
+            $cond: [{ $eq: ["$platform", "gitlab"] }, 1, 0],
           },
-          orgs: { $addToSet: "$orgLogin" },
-          platforms: { $addToSet: "$platform" },
         },
+        orgs: { $addToSet: "$orgLogin" },
+        platforms: { $addToSet: "$platform" },
       },
-      {
-        $project: {
-          _id: 0,
-          username: { $arrayElemAt: ["$usernames", 0] }, // pick one
-          memberName: 1,
-          totalMergedPRs: 1,
-          githubPRs: 1,
-          gitlabPRs: 1,
-          orgs: 1,
-          platforms: 1,
-          totalOrgs: { $size: "$orgs" },
-        },
-      },
-      { $sort: { totalMergedPRs: -1 } },
-    ]);
-  
-    return result.map((user: any) => ({
-      ...user,
-      tags: user.orgs.map((org: string) => getOrgTagSync(org)),
-    }));
-  }
-  export async function getMemberPRs(options: {
-    memberName?: string;
-    username?: string;
-    orgLogin?: string;
-    tag?: string;
-    platform?: string;
-    page?: number;
-    limit?: number;
-  }) {
-    await connectDB();
-  
-    const {
-      memberName,
-      username,
-      orgLogin,
-      tag,
-      platform,
-      page = 1,
-      limit = 50,
-    } = options;
-  
-    const match: Record<string, any> = {};
-    if (memberName) match.memberName = memberName;
-    if (username) match.username = username;
-    if (orgLogin) match.orgLogin = orgLogin;
-    if (platform) match.platform = platform;
-  
-    const skip = (page - 1) * limit;
-  
-    const [data, total] = await Promise.all([
-      Contribution.find(match, {
+    },
+    {
+      $project: {
         _id: 0,
+        username: { $arrayElemAt: ["$usernames", 0] }, // pick one
         memberName: 1,
-        username: 1,
-        platform: 1,
-        repoFullName: 1,
-        orgLogin: 1,
-        title: 1,
-        url: 1,
-        mergedAt: 1,
-      })
-        .sort({ mergedAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
-      Contribution.countDocuments(match),
-    ]);
-  
-    const tagged = data.map((d: any) => ({
-      ...d,
-      tag: getOrgTagSync(d.orgLogin),
-    }));
-  
-    return {
-      data: tag ? tagged.filter((d) => d.tag === tag) : tagged,
-      total,
-      page,
-      limit,
-      pages: Math.ceil(total / limit),
-    };
-  }
-  export async function getGlobalStats() {
-    await connectDB();
-    const stats = await Contribution.aggregate([
-      {
-        $group: {
-          _id: null,
-          totalMergedPRs: { $sum: 1 },
-          contributors: { $addToSet: "$memberName" },
-          orgs: { $addToSet: "$orgLogin" },
-        },
+        totalMergedPRs: 1,
+        githubPRs: 1,
+        gitlabPRs: 1,
+        orgs: 1,
+        platforms: 1,
+        totalOrgs: { $size: "$orgs" },
       },
-    ]);
-  
-    return {
-      totalMergedPRs: stats[0]?.totalMergedPRs || 0,
-      totalContributors: stats[0]?.contributors.length || 0,
-      totalOrganizations: stats[0]?.orgs.length || 0,
-    };
-  }
-  export async function retagAllContributions() {
-    const contributions = await Contribution.find({}, {
+    },
+    { $sort: { totalMergedPRs: -1 } },
+  ]);
+
+  return result.map((user: any) => ({
+    ...user,
+    tags: user.orgs.map((org: string) => getOrgTagSync(org)),
+  }));
+}
+export async function getMemberPRs(options: {
+  memberName?: string;
+  username?: string;
+  orgLogin?: string;
+  tag?: string;
+  platform?: string;
+  page?: number;
+  limit?: number;
+}) {
+  await connectDB();
+
+  const {
+    memberName,
+    username,
+    orgLogin,
+    tag,
+    platform,
+    page = 1,
+    limit = 50,
+  } = options;
+
+  const match: Record<string, any> = {};
+  if (memberName) match.memberName = memberName;
+  if (username) match.username = username;
+  if (orgLogin) match.orgLogin = orgLogin;
+  if (platform) match.platform = platform;
+
+  const skip = (page - 1) * limit;
+
+  const [data, total] = await Promise.all([
+    Contribution.find(match, {
+      _id: 0,
+      memberName: 1,
+      username: 1,
+      platform: 1,
+      repoFullName: 1,
+      orgLogin: 1,
+      title: 1,
+      url: 1,
+      mergedAt: 1,
+    })
+      .sort({ mergedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Contribution.countDocuments(match),
+  ]);
+
+  const tagged = data.map((d: any) => ({
+    ...d,
+    tag: getOrgTagSync(d.orgLogin),
+  }));
+
+  return {
+    data: tag ? tagged.filter((d) => d.tag === tag) : tagged,
+    total,
+    page,
+    limit,
+    pages: Math.ceil(total / limit),
+  };
+}
+export async function getGlobalStats() {
+  await connectDB();
+  const stats = await Contribution.aggregate([
+    {
+      $group: {
+        _id: null,
+        totalMergedPRs: { $sum: 1 },
+        contributors: { $addToSet: "$memberName" },
+        orgs: { $addToSet: "$orgLogin" },
+      },
+    },
+  ]);
+
+  return {
+    totalMergedPRs: stats[0]?.totalMergedPRs || 0,
+    totalContributors: stats[0]?.contributors.length || 0,
+    totalOrganizations: stats[0]?.orgs.length || 0,
+  };
+}
+export async function retagAllContributions() {
+  const contributions = await Contribution.find(
+    {},
+    {
       _id: 1,
       orgLogin: 1,
-    }).lean();
-  
-    let updatedCount = 0;
-  
-    for (const doc of contributions) {
-      const newTag = getOrgTagSync(doc.orgLogin); // 👈 your existing logic
-  
-      const res = await Contribution.updateOne(
-        { _id: doc._id },
-        { $set: { tag: newTag } }
-      );
-  
-      if (res.modifiedCount > 0) updatedCount++;
-    }
-  
-    return {
-      total: contributions.length,
-      updated: updatedCount,
-    };
+    },
+  ).lean();
+
+  let updatedCount = 0;
+
+  for (const doc of contributions) {
+    const newTag = getOrgTagSync(doc.orgLogin); // 👈 your existing logic
+
+    const res = await Contribution.updateOne(
+      { _id: doc._id },
+      { $set: { tag: newTag } },
+    );
+
+    if (res.modifiedCount > 0) updatedCount++;
   }
-  
+
+  return {
+    total: contributions.length,
+    updated: updatedCount,
+  };
+}

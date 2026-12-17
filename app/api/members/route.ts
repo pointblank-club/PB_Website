@@ -7,7 +7,7 @@ import {
   deleteMember,
 } from "@/lib/server/members";
 import { createLog } from "@/lib/server/logs";
-import { type Members } from "@/lib/db/models/members";
+import type { Members } from "@/lib/db/models/members";
 import { requireAdmin } from "@/lib/server/session";
 import { refreshPageData } from "@/lib/server/pageData";
 import connectDB from "@/lib/db/connection";
@@ -18,7 +18,7 @@ import { getPostHogClient } from "@/lib/posthog-server";
  *   searchParams: { id?: string }
  */
 export async function GET(request: Request) {
-  await connectDB()
+  await connectDB();
   const { searchParams } = new URL(request.url);
 
   if (searchParams.has("id")) {
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const body = await request.json();
 
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const body = await request.json();
   const { _id, name, role, year }: Members & { _id: string } = body;
@@ -145,7 +145,7 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
   const admin = await requireAdmin(request);
   if (admin instanceof NextResponse) return admin;
-  await connectDB()
+  await connectDB();
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");

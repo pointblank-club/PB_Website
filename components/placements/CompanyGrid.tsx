@@ -40,7 +40,7 @@ export default function CompanyGrid() {
   return (
     <div id="placements-companies" className="mt-14 md:mt-20">
       <SectionRow title="Where the batch landed.">
-        <p className="lede max-w-[46ch]">
+        <p className="max-w-[46ch] lede">
           A roster of the companies that hired us this year, sorted by impact
           rather than alphabetically.
         </p>
@@ -58,7 +58,7 @@ export default function CompanyGrid() {
                   <p className="text-sm text-fg-muted">{company.note}</p>
                 )}
               </div>
-              <p className="text-[15px] tabular-nums text-fg-body">
+              <p className="text-[15px] text-fg-body tabular-nums">
                 <span className="mr-1.5 text-2xl font-medium tracking-[-0.03em] text-fg">
                   {company.offers}
                 </span>{" "}
@@ -68,7 +68,9 @@ export default function CompanyGrid() {
           ))}
         </ul>
 
-        <h3 className="mt-12 text-[15px] font-medium">Additional offers from</h3>
+        <h3 className="mt-12 text-[15px] font-medium">
+          Additional offers from
+        </h3>
         <p className="mt-2 max-w-[70ch] text-fg-body">
           {OTHER_COMPANIES.map((company) => company.name).join(", ")}
         </p>

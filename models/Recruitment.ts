@@ -1,4 +1,7 @@
-import mongoose, { Schema, Document } from "mongoose";
+import "server-only";
+
+import type { Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import { branches, years } from "@/lib/constants/dropdownOptions";
 
 export interface RecruitmentData {
@@ -11,7 +14,7 @@ export interface RecruitmentData {
   about: string;
 }
 
-export interface RecruitmentDoc extends Document, RecruitmentData { }
+export interface RecruitmentDoc extends Document, RecruitmentData {}
 
 const recruitmentSchema = new Schema<RecruitmentDoc>(
   {
@@ -64,7 +67,7 @@ const recruitmentSchema = new Schema<RecruitmentDoc>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // validate college_id based on year of study
@@ -77,7 +80,7 @@ recruitmentSchema.pre("validate", function () {
     if (!admissionNumberRegex.test(collegeId)) {
       this.invalidate(
         "college_id",
-        "Invalid Admission Number format for 1st year. Expected format: 19ABCD1234"
+        "Invalid Admission Number format for 1st year. Expected format: 19ABCD1234",
       );
     }
   } else {
@@ -85,7 +88,7 @@ recruitmentSchema.pre("validate", function () {
     if (!usnRegex.test(collegeId)) {
       this.invalidate(
         "college_id",
-        "Invalid USN format for 2nd/3rd/4th year. Expected format: 1DS21CS123"
+        "Invalid USN format for 2nd/3rd/4th year. Expected format: 1DS21CS123",
       );
     }
   }
@@ -97,7 +100,7 @@ function getRecruitmentModel() {
     mongoose.model<RecruitmentDoc>(
       "recruitment2026",
       recruitmentSchema,
-      "recruitment2026"
+      "recruitment2026",
     )
   );
 }

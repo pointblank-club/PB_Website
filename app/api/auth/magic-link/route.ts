@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { verifyLoginToken } from "@/lib/server/auth";
 import connectDB from "@/lib/db/connection";
 import { getPostHogClient } from "@/lib/posthog-server";
@@ -21,7 +22,8 @@ function getRedirectUrl(path: string, request: NextRequest): URL {
   }
 
   // Fallback if host header was 0.0.0.0 or missing
-  const fallback = process.env.NEXT_PUBLIC_DOMAIN || "https://www.pointblank.club";
+  const fallback =
+    process.env.NEXT_PUBLIC_DOMAIN || "https://www.pointblank.club";
   const cleanFallback = fallback.startsWith("http")
     ? fallback.replace(/\/+$/, "")
     : `https://${fallback.replace(/\/+$/, "")}`;
@@ -70,7 +72,10 @@ export async function GET(request: NextRequest) {
       maxAge: 60 * 60 * 24, // 1 day
       path: "/",
     };
-    response.cookies.set(SESSION_COOKIE, sessionToken, { ...cookie, httpOnly: true });
+    response.cookies.set(SESSION_COOKIE, sessionToken, {
+      ...cookie,
+      httpOnly: true,
+    });
     response.cookies.set(ADMIN_HINT_COOKIE, "1", cookie);
 
     return response;

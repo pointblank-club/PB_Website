@@ -1,15 +1,8 @@
 {
   "version": "0.2",
   "language": "en,en-GB",
-  "files": [
-    "app/**/*.{ts,tsx}",
-    "components/**/*.{ts,tsx}",
-    "lib/**/*.ts"
-  ],
-  "ignorePaths": [
-    "node_modules",
-    ".next"
-  ],
+  "files": ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.ts"],
+  "ignorePaths": ["node_modules", ".next"],
   "words": [
     "achivements",
     "AOSP",
@@ -90,11 +83,6 @@
     "Sabi",
     "Soumya"
   ],
-  "dictionaries": [
-    "en-gb",
-    "softwareTerms",
-    "companies",
-    "people"
-  ],
+  "dictionaries": ["en-gb", "softwareTerms", "companies", "people"],
   "allowCompoundWords": false
 }
