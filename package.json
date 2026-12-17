@@ -65,6 +65,7 @@
     "eslint": "^10.3.0",
     "eslint-config-next": "16.5.2",
     "eslint-plugin-sonarjs": "4.2.3",
+    "knip": "6.56.2",
     "lint-staged": "17.7.0",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",

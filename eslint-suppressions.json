@@ -416,11 +416,6 @@
       "count": 1
     }
   },
-  "hooks/useOssDashboardData.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "lib/cloudinary.ts": {
     "@typescript-eslint/prefer-promise-reject-errors": {
       "count": 1

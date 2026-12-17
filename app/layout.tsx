@@ -114,7 +114,6 @@ export default function RootLayout({
         <AuthInitializer />
         <ReactLenis root>
           <ScrollToTop />
-          {/* <DotWaveAnimation /> */}
           <div className="relative">
             <Navbar />
             {children}
