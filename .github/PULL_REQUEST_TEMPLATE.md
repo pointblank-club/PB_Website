@@ -1,72 +1,29 @@
-## Summary: What does this PR do?
+## Why
 
-<!--
- Explain the changes made.
--->
+<!-- What problem does this solve? Link the issue: `Fixes #123`. feat, fix, perf and refactor PRs need one. -->
 
-## Which issue(s) this PR fixes:
+Fixes #
 
-<!--
-Usage: `Fixes #<issue number>`, or `Fixes (paste link of issue)`.
--->
+## What changed
 
-## Changes Made
+<!-- A short list a reviewer can check against the diff. One PR should do one thing. -->
 
-Describe the changes you've made in this PR:
+-
 
-- [ ] Feature implementation
-- [ ] Bug fix
-- [ ] Documentation update
-- [ ] Code refactoring
-- [ ] Configuration changes
-- [ ] Other (please specify)
+## How I tested it
 
-## Type of Change
+<!-- The commands you ran and what you clicked through. Add before/after screenshots for any visual change, on mobile too. -->
 
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] Documentation update
-- [ ] Performance improvement
-- [ ] Code cleanup or refactor
+- [ ] `pnpm check` passes locally
+- [ ] I ran the site with `pnpm dev` and tried the change myself
 
-## How Has This Been Tested?
+## Checklist
 
-Describe the tests you ran:
+- [ ] I have read and can explain every line of this diff, including any code an AI tool wrote
+- [ ] I deleted code instead of commenting it out
+- [ ] New or changed copy follows [docs/content-style.md](../docs/content-style.md)
+- [ ] I did not add a dependency, or I explained below why it is needed
 
-- [ ] Unit tests
-- [ ] Integration tests
-- [ ] Manual tests
-- [ ] Other (please specify)
+## Notes for reviewers
 
-Please describe the test cases and expected behavior:
-
-1.
-2.
-
-## Screenshots (if applicable)
-
-<!--Add screenshots to help explain your changes
--->
-
-## Dependencies
-
-<!--- Does this PR introduce new dependencies?
-- Are there changes to existing dependencies?
--->
-
-## Documentation
-
-- [ ] I have updated the documentation accordingly
-- [ ] Documentation update is not required
-- [ ] Any new or changed copy follows [docs/content-style.md](../docs/content-style.md)
-
-## Comments:
-
- <!--Mention any comments and additional notes arising from this PR
- -->
-
-## Reviewer Notes
-
-<!--Any specific areas you'd like reviewers to focus on?
--->
+<!-- Anything you are unsure about, trade-offs you made, or where you want a careful look. Say which AI tools you used, if any. -->
