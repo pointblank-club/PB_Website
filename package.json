@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "depcruise": "depcruise app components lib models types tests scripts middleware.ts next.config.ts"
+    "depcruise": "depcruise app components lib models types tests scripts middleware.ts next.config.ts",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm spell"
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
