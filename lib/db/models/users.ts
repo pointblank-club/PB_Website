@@ -1,7 +1,7 @@
 import type { Document, Model } from "mongoose";
 import mongoose, { Schema } from "mongoose";
 
-export interface User extends Document {
+export interface IUser extends Document {
   name: string;
   githubUsername?: string;
   gitlabUsername?: string;
@@ -11,7 +11,7 @@ export interface User extends Document {
   updatedAt: Date;
 }
 
-const UserSchema = new Schema<User>(
+const UserSchema = new Schema<IUser>(
   {
     name: { type: String, required: true },
     githubUsername: {
@@ -37,7 +37,7 @@ const UserSchema = new Schema<User>(
 //UserSchema.index({ githubUsername: 1 }, { unique: true, sparse: true });
 //UserSchema.index({ gitlabUsername: 1 }, { unique: true, sparse: true });
 
-const User: Model<User> =
-  mongoose.models.User || mongoose.model<User>("User", UserSchema);
+const User: Model<IUser> =
+  mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
 
 export default User;

@@ -31,17 +31,6 @@ export const innovationImg = {
   height: 810,
 };
 
-export const indiaFoss = {
-  src: `${cloudinary}/v1797440867/homepage/indiafoss-658e0f308271.svg`,
-  width: 102,
-  height: 28,
-};
-export const fossUnited = {
-  src: `${cloudinary}/v1797440872/homepage/fossunited-715eaa0c8510.svg`,
-  width: 104,
-  height: 81,
-};
-
 export const connect = {
   src: `${cloudinary}/v1797440874/homepage/connect-14839902d5fa.webp`,
   width: 2048,

@@ -1,4 +1,3 @@
-export const courses: string[] = ["B.E."];
 export const branches: string[] = [
   "Artificial Intelligence and Machine Learning",
   "Aeronautical Engineering",

@@ -117,5 +117,3 @@ export async function expectNoSidewaysScroll(page: Page) {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
-
-export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 1280;

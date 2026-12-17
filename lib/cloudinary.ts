@@ -32,5 +32,3 @@ export async function uploadImage(
 export async function deleteImage(publicId: string): Promise<void> {
   await cloudinary.uploader.destroy(publicId);
 }
-
-export default cloudinary;

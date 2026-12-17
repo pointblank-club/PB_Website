@@ -523,14 +523,6 @@
       "count": 4
     }
   },
-  "lib/oss.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 15
-    },
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "lib/oss/normalize.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
