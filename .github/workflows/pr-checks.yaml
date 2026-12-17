@@ -3,7 +3,7 @@ name: PR Quality Checks
 # pull_request_target runs with a write token even for fork PRs. Never check out, build or
 # install the PR's code here, and never put PR fields (title, branch name) into a `run:` script.
 on:
-  pull_request_target:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] needed to label fork PRs; see above
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [staging, prod]
 

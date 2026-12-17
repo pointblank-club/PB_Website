@@ -6,12 +6,17 @@ on:
       - staging
       - prod
 
+permissions:
+  contents: read
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -24,9 +29,11 @@ jobs:
 
       - name: Generate image metadata
         id: meta
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
           echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-          echo "env=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          echo "env=${REF_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -44,9 +51,10 @@ jobs:
       - name: Update manifest in infra repo
         env:
           PAT: ${{ secrets.INFRA_PAT }}
+          ENV: ${{ steps.meta.outputs.env }}
+          SHA_SHORT: ${{ steps.meta.outputs.sha_short }}
         run: |
-          ENV="${{ steps.meta.outputs.env }}"
-          IMAGE_TAG="${ENV}-${{ steps.meta.outputs.sha_short }}"
+          IMAGE_TAG="${ENV}-${SHA_SHORT}"
           git clone https://${PAT}@github.com/pointblank-club/infra.git infra
           cd infra
           sed -i "s|image: shreyashsri/pbwebsite:.*|image: shreyashsri/pbwebsite:${IMAGE_TAG}|" \
