@@ -5,7 +5,7 @@ import type {
   ContributorView,
   DashboardTab,
   OrganizationSortOptionId,
-} from "@/components/oss/types";
+} from "@/lib/oss/types";
 
 export const TABS: Array<{ id: DashboardTab; label: string }> = [
   { id: "organizations", label: "Organisations" },

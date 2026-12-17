@@ -1,5 +1,5 @@
 import PageHeader from "@/components/ui/PageHeader";
-import type { DashboardStats } from "@/components/oss/types";
+import type { DashboardStats } from "@/lib/oss/types";
 
 const formatter = new Intl.NumberFormat("en-IN");
 

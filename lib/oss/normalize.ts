@@ -5,7 +5,7 @@ import type {
   ContributorsResponse,
   OrgsResponse,
   StatsResponse,
-} from "@/components/oss/types";
+} from "@/lib/oss/types";
 
 export interface DashboardData {
   stats: DashboardStats;

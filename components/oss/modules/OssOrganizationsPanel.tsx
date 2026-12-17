@@ -4,7 +4,7 @@ import type {
   OrganizationSortOptionId,
   OrganizationTagFilter,
   OrganizationView,
-} from "@/components/oss/types";
+} from "@/lib/oss/types";
 import {
   ORGANIZATION_SORT_OPTIONS,
   ORGANIZATION_TAG_OPTIONS,

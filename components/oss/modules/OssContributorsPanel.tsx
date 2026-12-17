@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  ContributorSortOptionId,
-  ContributorView,
-} from "@/components/oss/types";
+import type { ContributorSortOptionId, ContributorView } from "@/lib/oss/types";
 import { CONTRIBUTOR_SORT_OPTIONS } from "@/components/oss/utils";
 import OssListPanel from "@/components/oss/modules/OssListPanel";
 import OssContributorRow from "@/components/oss/widgets/OssContributorRow";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ContributionPlatform } from "@/components/oss/types";
+import type { ContributionPlatform } from "@/lib/oss/types";
 
 function initialsFor(name: string) {
   return name

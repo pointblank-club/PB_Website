@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MergedPr, PrsResponse } from "@/components/oss/types";
+import type { MergedPr, PrsResponse } from "@/lib/oss/types";
 
 const LATEST_MERGES = 8;
 const ENDPOINT = `/api/contributionsV2?view=prs&limit=${LATEST_MERGES}`;

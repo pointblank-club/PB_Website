@@ -13,7 +13,7 @@ import type {
   OrganizationSortOptionId,
   OrganizationTagFilter,
   OrganizationView,
-} from "@/components/oss/types";
+} from "@/lib/oss/types";
 import {
   SHOW_ORGANIZATION_TAGS,
   TABS,

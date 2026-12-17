@@ -1,4 +1,4 @@
-import type { OrganizationView } from "@/components/oss/types";
+import type { OrganizationView } from "@/lib/oss/types";
 import OssAvatar from "@/components/oss/widgets/OssAvatar";
 import OssRow from "@/components/oss/widgets/OssRow";
 import {
