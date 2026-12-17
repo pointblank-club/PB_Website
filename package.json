@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "knip": "knip"
+    "knip": "knip",
+    "depcruise": "depcruise app components lib models types tests scripts middleware.ts next.config.ts"
   },
   "dependencies": {
     "@hellyeah/x-ray": "^1.0.0",
@@ -59,6 +60,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "cspell": "^9.8.0",
+    "dependency-cruiser": "18.9.1",
     "eslint": "^10.3.0",
     "eslint-config-next": "16.5.2",
     "eslint-plugin-sonarjs": "4.2.3",
