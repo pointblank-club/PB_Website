@@ -1,5 +1,3 @@
-"use server";
-
 import jwt from "jsonwebtoken";
 import { createTransport } from "nodemailer";
 
