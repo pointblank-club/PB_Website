@@ -7,7 +7,8 @@ export type LogModule =
   | "members"
   | "lore"
   | "talks"
-  | "achievements";
+  | "achievements"
+  | "flags";
 export type LogAction = "CREATE" | "UPDATE" | "DELETE";
 
 export interface LogEntry {

@@ -11,6 +11,7 @@ const TABS = [
   "lore",
   "talks",
   "achievements",
+  "flags",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -20,6 +21,7 @@ const MODULE_BADGE: Record<LogModule, string> = {
   lore: "bg-white/5 text-white/60 border border-white/10",
   talks: "bg-pbgreen/5 text-pbgreen/70 border border-pbgreen/15",
   achievements: "bg-white/10 text-white/70 border border-white/10",
+  flags: "bg-pbgreen/15 text-pbgreen border border-pbgreen/25"
 };
 
 const ACTION_COLOR: Record<LogAction, string> = {
