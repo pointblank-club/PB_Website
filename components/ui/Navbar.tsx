@@ -25,7 +25,7 @@ const pages: { name: string; href: string; ext?: boolean; zone?: boolean }[] = [
   { name: "GitHub", href: LINKS.github, ext: true },
 ];
 
-export default function Navbar() {
+export default function Navbar({ recruitmentOpen = false }: { recruitmentOpen?: boolean }) {
   const pathname = usePathname();
   const { authenticated, email, name } = useAuthStore();
   const setLoading = useLoadingStore((s) => s.setLoading);
@@ -95,6 +95,15 @@ export default function Navbar() {
             })}
           </nav>
 
+          {recruitmentOpen && (
+            <div className="hidden items-center gap-6 xl:flex">
+              {adminButton}
+              <Link href="/recruitment" className="btn btn-green">
+                Apply
+              </Link>
+            </div>
+          )}
+
           <div className="ml-auto flex items-center gap-5 xl:hidden">
             {adminButton}
             <button
@@ -130,13 +139,15 @@ export default function Navbar() {
             </Item>
             );
           })}
-          {/* <Link
-            href="/recruitment"
-            onClick={() => setIsOpen(false)}
-            className="btn btn-green mt-7"
-          >
-            Apply to join
-          </Link> */}
+          {recruitmentOpen && (
+            <Link
+              href="/recruitment"
+              onClick={() => setIsOpen(false)}
+              className="btn btn-green mt-7"
+            >
+              Apply to join
+            </Link>
+          )}
         </nav>
       </header>
 

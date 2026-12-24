@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import WocCallout from "@/components/homepage/WocCallout";
+import PbctfBanner from "@/components/ui/PbctfBanner";
 import {
   ridgeFar,
   trophy,
@@ -98,7 +99,13 @@ function useHeroEffects(): Fx {
   return fx;
 }
 
-export default function HeroSection() {
+export default function HeroSection({
+  pbctfOpen = false,
+  pbwocOpen = false,
+}: {
+  pbctfOpen?: boolean;
+  pbwocOpen?: boolean;
+}) {
   // The glass mask reuses the trophy file the <img> picked from its srcset; pointing it at trophy.src would download the original as well.
   // Masks are fetched in CORS mode, so the <img> loads with crossOrigin too, or the browser fetches the same file again.
   const [trophyMask, setTrophyMask] = useState("");
@@ -193,7 +200,11 @@ export default function HeroSection() {
             </span>
           </h1>
           <p className={styles.tagline}>Student run Open Source Community from India</p>
-          <div className={styles.award}><WocCallout /></div>
+          {(pbctfOpen || pbwocOpen) && (
+            <div className={`${styles.award}${pbctfOpen ? ` ${styles.awardWide}` : ""}`}>
+              {pbctfOpen ? <PbctfBanner /> : <WocCallout />}
+            </div>
+          )}
         </div>
       </div>
     </section>

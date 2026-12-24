@@ -48,7 +48,7 @@ const groups: { title: string; surface: string; links: FooterLink[] }[] = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ recruitmentOpen = false }: { recruitmentOpen?: boolean }) {
   return (
     <footer className="border-t border-ink-rule bg-ink pb-8 pt-16 text-white">
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[4fr_repeat(4,2fr)] md:gap-x-10">
@@ -66,9 +66,11 @@ export default function Footer() {
           <p className="mt-5 max-w-[32ch] text-[15px] text-mist">
             Student run Open Source Community from India
           </p>
-          {/* <Link href="/recruitment" className="btn btn-green mt-6">
-            Apply to join
-          </Link> */}
+          {recruitmentOpen && (
+            <Link href="/recruitment" className="btn btn-green mt-6">
+              Apply to join
+            </Link>
+          )}
         </div>
 
         {groups.map((group) => (
