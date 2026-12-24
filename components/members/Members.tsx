@@ -5,7 +5,7 @@ import Image from "next/image";
 import Card from "@/components/members/MembersCard";
 import PageHeader from "@/components/ui/PageHeader";
 import TabBar from "@/components/ui/TabBar";
-// import RecruitmentBanner from "@/components/members/RecruitmentBanner";
+import RecruitmentBanner from "@/components/members/RecruitmentBanner";
 import { useAuthStore } from "@/lib/store/auth";
 import {
   Dialog,
@@ -113,7 +113,7 @@ const TEXT_FIELDS: {
   { label: "Lead Description", key: "leadDesc", type: "text" },
 ];
 
-export default function Members(props: { members: Member[] }) {
+export default function Members(props: { members: Member[]; recruitmentOpen?: boolean }) {
   const [activeGroup, setActiveGroup] = useState<Heading>("Current Leads");
   const [members, setMembers] = useState<Member[]>(props.members);
   const { authenticated } = useAuthStore();
@@ -284,7 +284,7 @@ export default function Members(props: { members: Member[] }) {
         />
 
         <div className="mt-10">
-          {/* {activeGroup === "First Year" && <RecruitmentBanner />} */}
+          {activeGroup === "First Year" && props.recruitmentOpen && <RecruitmentBanner />}
           {visibleMembers.length === 0 ? (
             <p className="text-fg-muted">No members here yet.</p>
           ) : (

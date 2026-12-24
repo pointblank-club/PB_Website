@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-// import RecruitmentForm from "@/components/forms/recruitmentForm";
+import RecruitmentForm from "@/components/forms/recruitmentForm";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { notFound } from "next/navigation";
+import { isFlagEnabled } from "@/lib/server/flags";
 
 export const metadata: Metadata = buildMetadata({
   path: "/recruitment",
@@ -8,10 +10,11 @@ export const metadata: Metadata = buildMetadata({
   description: "Apply to join Point Blank, the student-run open source community.",
 });
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  if (!(await isFlagEnabled("recruitment_open"))) notFound();
   return (
     <div>
-      {/* <RecruitmentForm /> */}
+      <RecruitmentForm />
     </div>
   );
 }
