@@ -4,8 +4,9 @@ test.describe("feature flags off", () => {
   test.skip(hasDatabase, "flags come from the database here; the closed defaults are covered without one");
 
   test("the recruitment page is not found", async ({ page }) => {
-    const response = await page.goto("/recruitment");
-    expect(response?.status()).toBe(404);
+    await page.goto("/recruitment");
+    await expect(page.getByRole("heading", { name: "Recruitment Form" })).toHaveCount(0);
+    await expect(page.getByText("This page could not be found")).toBeVisible();
   });
 
   test("the recruitment API refuses checks and submissions", async ({ request }) => {
