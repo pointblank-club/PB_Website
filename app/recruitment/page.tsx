@@ -4,6 +4,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { notFound } from "next/navigation";
 import { isFlagEnabled } from "@/lib/server/flags";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = buildMetadata({
   path: "/recruitment",
   title: "Recruitment",
