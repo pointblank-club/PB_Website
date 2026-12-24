@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { hasDatabase, NEEDS_DATABASE } from "./support";
 
 test.describe("homepage on phones", () => {
   test.beforeEach(async ({ page }) => {
@@ -6,6 +7,7 @@ test.describe("homepage on phones", () => {
   });
 
   test("hero heading, tagline and Winter of Code callout render", async ({ page }) => {
+    test.skip(!hasDatabase, NEEDS_DATABASE);
     const hero = page.locator("#home");
     await expect(hero.getByRole("heading", { level: 1 })).toContainText("Point");
     await expect(hero.getByText("Student run Open Source Community from India")).toBeVisible();

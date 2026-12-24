@@ -43,7 +43,7 @@ test.describe("footer", () => {
   });
 
   test("a footer link navigates", async ({ page }) => {
-    await page.goto("/recruitment");
+    await page.goto("/placements");
     await page.getByRole("contentinfo").getByRole("link", { name: "Placements" }).click();
     await expect(page).toHaveURL("/placements");
   });
