@@ -565,407 +565,413 @@ export default function Achievements({
         </div>
       </div>
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-white text-base">
-              Add Achievement
-            </DialogTitle>
-          </DialogHeader>
+      {authenticated && (
+        <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-white text-base">
+                Add Achievement
+              </DialogTitle>
+            </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-2">
-            {/* Member searchable dropdown */}
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Member<span className="text-pbgreen ml-0.5">*</span>
-              </Label>
-              <div className="relative" ref={memberDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setMemberDropdownOpen((o) => !o)}
-                  className="w-full flex items-center justify-between bg-pbgray border border-pbborder text-white text-sm rounded-md px-3 h-9 hover:border-pbgreen transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    {selectedMember ? (
-                      <>
-                        <div className="w-5 h-5 rounded-full shrink-0 overflow-hidden bg-white/10 flex items-center justify-center text-[9px] font-bold text-white">
-                          {selectedMember.imageUrl ? (
-                            <Image
-                              src={selectedMember.imageUrl}
-                              alt={selectedMember.name}
-                              className="w-full h-full object-cover"
-                              width={20}
-                              height={20}
-                            />
-                          ) : (
-                            selectedMember.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")
-                              .slice(0, 2)
-                          )}
-                        </div>
-                        <span className="text-white truncate">
-                          {selectedMember.name}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-white/40 text-xs">
-                        Select a member...
-                      </span>
-                    )}
-                  </div>
-                  <ChevronDown
-                    size={14}
-                    className="text-pbtext shrink-0 ml-2"
-                  />
-                </button>
-
-                {memberDropdownOpen && (
-                  <div className="absolute z-50 mt-1 w-full bg-pbgray border border-pbborder rounded-md shadow-lg flex flex-col max-h-60">
-                    <div className="p-2 border-b border-pbborder shrink-0">
-                      <input
-                        type="text"
-                        placeholder="Search members..."
-                        value={memberSearch}
-                        onChange={(e) => setMemberSearch(e.target.value)}
-                        className="w-full bg-transparent text-white text-xs placeholder-white/40 outline-none px-1 py-0.5"
-                        autoFocus
-                      />
-                    </div>
-                    <div className="overflow-y-auto">
-                      {filteredMemberOptions.length === 0 ? (
-                        <p className="text-pbtext text-xs text-center py-3">
-                          No members found
-                        </p>
-                      ) : (
-                        filteredMemberOptions.map((m) => (
-                          <button
-                            key={m._id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedMember(m);
-                              setMemberDropdownOpen(false);
-                              setMemberSearch("");
-                            }}
-                            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-white hover:bg-white/5 transition-colors cursor-pointer"
-                          >
-                            <div className="w-6 h-6 rounded-full shrink-0 overflow-hidden bg-white/10 flex items-center justify-center text-[9px] font-bold text-white">
-                              {m.imageUrl ? (
-                                <Image
-                                  src={m.imageUrl}
-                                  alt={m.name}
-                                  className="w-full h-full object-cover"
-                                  width={20}
-                                  height={20}
-                                />
-                              ) : (
-                                m.name
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")
-                                  .slice(0, 2)
-                              )}
-                            </div>
-                            <span className="truncate">{m.name}</span>
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Category */}
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Category<span className="text-pbgreen ml-0.5">*</span>
-              </Label>
-              <Select
-                value={addCategory}
-                onValueChange={(v) => {
-                  setAddCategory(v as DbCategory);
-                  if (!supportsLink(v)) setAddUrl("");
-                  setAddError("");
-                }}
-              >
-                <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="dark bg-pbgray border-pbborder text-white">
-                  {DB_CATEGORIES.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Title */}
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Title / Event<span className="text-pbgreen ml-0.5">*</span>
-              </Label>
-              <Input
-                type="text"
-                value={addTitle}
-                onChange={(e) => setAddTitle(e.target.value)}
-                placeholder="e.g. GSoC '24"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
-              />
-            </div>
-
-            {/* Description */}
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-pbtext text-xs">
-                Description / Result
-              </Label>
-              <Input
-                type="text"
-                value={addDesc}
-                onChange={(e) => setAddDesc(e.target.value)}
-                placeholder="e.g. @Keploy, Winner, Top 5%"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
-              />
-            </div>
-            {/* Proof link — GSoC and LFX only */}
-            {supportsLink(addCategory) && (
+            <div className="flex flex-col gap-4 py-2">
+              {/* Member searchable dropdown */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-pbtext text-xs">
-                  {linkConfig(addCategory).label}
+                  Member<span className="text-pbgreen ml-0.5">*</span>
                 </Label>
-                <Input
-                  type="url"
-                  value={addUrl}
-                  onChange={(e) => setAddUrl(e.target.value)}
-                  placeholder={linkConfig(addCategory).placeholder}
-                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
-                />
-                {officialLinkWarning(addCategory, addUrl) && (
-                  <p className="text-[11px] text-yellow-500/90">
-                    {officialLinkWarning(addCategory, addUrl)}
-                  </p>
-                )}
-              </div>
-            )}
-            {addError && <p className="text-xs text-red-400">{addError}</p>}
-          </div>
-
-          <DialogFooter className="gap-2 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => setAddOpen(false)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleAddSave}
-              disabled={addSaving || !selectedMember || !addTitle}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
-            >
-              {addSaving ? "Saving…" : "Save"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!editDoc}
-        onOpenChange={(open) => !open && setEditDoc(null)}
-      >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-white text-base">
-              Edit Achievements — {editDoc?.name}
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="flex flex-col gap-4 py-2">
-            {missingLinkCount > 0 && (
-              <p className="text-[11px] text-yellow-500/90">
-                {missingLinkCount} {" "}
-                {missingLinkCount === 1 ? "entry has" : "entries have"} no
-                links yet.
-              </p>
-            )}
-            {/* Existing entries per category */}
-            {DB_CATEGORIES.map((cat) => {
-              const entries = editAchivements[cat] ?? [];
-              if (entries.length === 0) return null;
-              return (
-                <div key={cat} className="flex flex-col gap-2">
-                  <p className="text-xs font-semibold text-pbgreen uppercase tracking-wide">
-                    {cat}
-                  </p>
-                  {entries.map((entry, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2 bg-pbgray border border-pbborder rounded-lg px-3 py-2"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-white truncate">
-                          {entry.title}
-                        </p>
-                        {entry.description && (
-                          <p className="text-xs text-pbtext truncate">
-                            {entry.description}
-                          </p>
-                        )}
-                        {supportsLink(cat) && (
-                          <div className="mt-1.5">
-                            <Input
-                              type="url"
-                              value={entry.url ?? ""}
-                              onChange={(e) =>
-                                handleEntryUrlChange(cat, idx, e.target.value)
-                              }
-                              placeholder={linkConfig(cat).placeholder}
-                              aria-label={`${linkConfig(cat).label} for ${entry.title}`}
-                              className="bg-pbpages border-pbborder text-white text-xs placeholder:text-pbtext/40 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-7"
-                            />
-                            {officialLinkWarning(cat, entry.url) && (
-                              <p className="text-[10px] text-yellow-500/90 mt-1">
-                                {officialLinkWarning(cat, entry.url)}
-                              </p>
+                <div className="relative" ref={memberDropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setMemberDropdownOpen((o) => !o)}
+                    className="w-full flex items-center justify-between bg-pbgray border border-pbborder text-white text-sm rounded-md px-3 h-9 hover:border-pbgreen transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      {selectedMember ? (
+                        <>
+                          <div className="w-5 h-5 rounded-full shrink-0 overflow-hidden bg-white/10 flex items-center justify-center text-[9px] font-bold text-white">
+                            {selectedMember.imageUrl ? (
+                              <Image
+                                src={selectedMember.imageUrl}
+                                alt={selectedMember.name}
+                                className="w-full h-full object-cover"
+                                width={20}
+                                height={20}
+                              />
+                            ) : (
+                              selectedMember.name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .slice(0, 2)
                             )}
                           </div>
+                          <span className="text-white truncate">
+                            {selectedMember.name}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-white/40 text-xs">
+                          Select a member...
+                        </span>
+                      )}
+                    </div>
+                    <ChevronDown
+                      size={14}
+                      className="text-pbtext shrink-0 ml-2"
+                    />
+                  </button>
+
+                  {memberDropdownOpen && (
+                    <div className="absolute z-50 mt-1 w-full bg-pbgray border border-pbborder rounded-md shadow-lg flex flex-col max-h-60">
+                      <div className="p-2 border-b border-pbborder shrink-0">
+                        <input
+                          type="text"
+                          placeholder="Search members..."
+                          value={memberSearch}
+                          onChange={(e) => setMemberSearch(e.target.value)}
+                          className="w-full bg-transparent text-white text-xs placeholder-white/40 outline-none px-1 py-0.5"
+                          autoFocus
+                        />
+                      </div>
+                      <div className="overflow-y-auto">
+                        {filteredMemberOptions.length === 0 ? (
+                          <p className="text-pbtext text-xs text-center py-3">
+                            No members found
+                          </p>
+                        ) : (
+                          filteredMemberOptions.map((m) => (
+                            <button
+                              key={m._id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedMember(m);
+                                setMemberDropdownOpen(false);
+                                setMemberSearch("");
+                              }}
+                              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-white hover:bg-white/5 transition-colors cursor-pointer"
+                            >
+                              <div className="w-6 h-6 rounded-full shrink-0 overflow-hidden bg-white/10 flex items-center justify-center text-[9px] font-bold text-white">
+                                {m.imageUrl ? (
+                                  <Image
+                                    src={m.imageUrl}
+                                    alt={m.name}
+                                    className="w-full h-full object-cover"
+                                    width={20}
+                                    height={20}
+                                  />
+                                ) : (
+                                  m.name
+                                    .split(" ")
+                                    .map((n) => n[0])
+                                    .join("")
+                                    .slice(0, 2)
+                                )}
+                              </div>
+                              <span className="truncate">{m.name}</span>
+                            </button>
+                          ))
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveEntry(cat, idx)}
-                        className="shrink-0 p-1 rounded hover:bg-red-500/20 text-pbtext hover:text-red-400 transition-colors cursor-pointer"
-                        title="Remove entry"
-                      >
-                        <X size={14} />
-                      </button>
                     </div>
-                  ))}
+                  )}
                 </div>
-              );
-            })}
+              </div>
 
-            {/* Add new entry section */}
-            <div className="border border-dashed border-pbborder rounded-lg p-3 flex flex-col gap-3">
-              <p className="text-xs text-pbtext font-medium">Add Entry</p>
-              <Select
-                value={newEntryCategory}
-                onValueChange={(v) => {
-                  setNewEntryCategory(v as DbCategory);
-                  if (!supportsLink(v)) setNewEntryUrl("");
-                }}
-              >
-                <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="dark bg-pbgray border-pbborder text-white">
-                  {DB_CATEGORIES.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                type="text"
-                value={newEntryTitle}
-                onChange={(e) => setNewEntryTitle(e.target.value)}
-                placeholder="Title / Event *"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
-              />
-              <Input
-                type="text"
-                value={newEntryDesc}
-                onChange={(e) => setNewEntryDesc(e.target.value)}
-                placeholder="Description / Result"
-                className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
-              />
-              {supportsLink(newEntryCategory) && (
-                <>
+              {/* Category */}
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-pbtext text-xs">
+                  Category<span className="text-pbgreen ml-0.5">*</span>
+                </Label>
+                <Select
+                  value={addCategory}
+                  onValueChange={(v) => {
+                    setAddCategory(v as DbCategory);
+                    if (!supportsLink(v)) setAddUrl("");
+                    setAddError("");
+                  }}
+                >
+                  <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="dark bg-pbgray border-pbborder text-white">
+                    {DB_CATEGORIES.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Title */}
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-pbtext text-xs">
+                  Title / Event<span className="text-pbgreen ml-0.5">*</span>
+                </Label>
+                <Input
+                  type="text"
+                  value={addTitle}
+                  onChange={(e) => setAddTitle(e.target.value)}
+                  placeholder="e.g. GSoC '24"
+                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                />
+              </div>
+
+              {/* Description */}
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-pbtext text-xs">
+                  Description / Result
+                </Label>
+                <Input
+                  type="text"
+                  value={addDesc}
+                  onChange={(e) => setAddDesc(e.target.value)}
+                  placeholder="e.g. @Keploy, Winner, Top 5%"
+                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                />
+              </div>
+              {/* Proof link — GSoC and LFX only */}
+              {supportsLink(addCategory) && (
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-pbtext text-xs">
+                    {linkConfig(addCategory).label}
+                  </Label>
                   <Input
                     type="url"
-                    value={newEntryUrl}
-                    onChange={(e) => setNewEntryUrl(e.target.value)}
-                    placeholder={linkConfig(newEntryCategory).placeholder}
-                    aria-label={linkConfig(newEntryCategory).label}
+                    value={addUrl}
+                    onChange={(e) => setAddUrl(e.target.value)}
+                    placeholder={linkConfig(addCategory).placeholder}
                     className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
                   />
-                  {officialLinkWarning(newEntryCategory, newEntryUrl) && (
-                    <p className="text-[11px] text-yellow-500/90 -mt-1">
-                      {officialLinkWarning(newEntryCategory, newEntryUrl)}
+                  {officialLinkWarning(addCategory, addUrl) && (
+                    <p className="text-[11px] text-yellow-500/90">
+                      {officialLinkWarning(addCategory, addUrl)}
                     </p>
                   )}
-                </>
+                </div>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleAddNewEntry}
-                disabled={!newEntryTitle}
-                className="border-pbborder text-pbtext hover:text-white hover:border-pbgreen bg-transparent h-8 text-xs cursor-pointer"
-              >
-                <Plus size={12} className="mr-1" />
-                Add Entry
-              </Button>
+              {addError && <p className="text-xs text-red-400">{addError}</p>}
             </div>
-          </div>
 
-        {editError && <p className="text-xs text-red-400">{editError}</p>}
-          <DialogFooter className="gap-2 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => setEditDoc(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleEditSave}
-              disabled={editSaving}
-              className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
-            >
-              {editSaving ? "Saving…" : "Save"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <DialogFooter className="gap-2 pt-2">
+              <Button
+                variant="outline"
+                onClick={() => setAddOpen(false)}
+                className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleAddSave}
+                disabled={addSaving || !selectedMember || !addTitle}
+                className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              >
+                {addSaving ? "Saving…" : "Save"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
 
-      <Dialog
-        open={!!deleteDoc}
-        onOpenChange={(open) => !open && setDeleteDoc(null)}
-      >
-        <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="text-white text-base">
-              Delete Achievement
-            </DialogTitle>
-          </DialogHeader>
-          <p className="text-pbtext text-sm py-2">
-            Are you sure you want to delete all achievements for{" "}
-            <span className="text-white font-medium">{deleteDoc?.name}</span>?
-            This action cannot be undone.
-          </p>
-          <DialogFooter className="gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDoc(null)}
-              className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="bg-red-500 hover:bg-red-600 text-white font-medium flex-1"
-            >
-              {deleting ? "Deleting…" : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {authenticated && (
+        <Dialog
+          open={!!editDoc}
+          onOpenChange={(open) => !open && setEditDoc(null)}
+        >
+          <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-white text-base">
+                Edit Achievements — {editDoc?.name}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="flex flex-col gap-4 py-2">
+              {missingLinkCount > 0 && (
+                <p className="text-[11px] text-yellow-500/90">
+                  {missingLinkCount} {" "}
+                  {missingLinkCount === 1 ? "entry has" : "entries have"} no
+                  links yet.
+                </p>
+              )}
+              {/* Existing entries per category */}
+              {DB_CATEGORIES.map((cat) => {
+                const entries = editAchivements[cat] ?? [];
+                if (entries.length === 0) return null;
+                return (
+                  <div key={cat} className="flex flex-col gap-2">
+                    <p className="text-xs font-semibold text-pbgreen uppercase tracking-wide">
+                      {cat}
+                    </p>
+                    {entries.map((entry, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-2 bg-pbgray border border-pbborder rounded-lg px-3 py-2"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-white truncate">
+                            {entry.title}
+                          </p>
+                          {entry.description && (
+                            <p className="text-xs text-pbtext truncate">
+                              {entry.description}
+                            </p>
+                          )}
+                          {supportsLink(cat) && (
+                            <div className="mt-1.5">
+                              <Input
+                                type="url"
+                                value={entry.url ?? ""}
+                                onChange={(e) =>
+                                  handleEntryUrlChange(cat, idx, e.target.value)
+                                }
+                                placeholder={linkConfig(cat).placeholder}
+                                aria-label={`${linkConfig(cat).label} for ${entry.title}`}
+                                className="bg-pbpages border-pbborder text-white text-xs placeholder:text-pbtext/40 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-7"
+                              />
+                              {officialLinkWarning(cat, entry.url) && (
+                                <p className="text-[10px] text-yellow-500/90 mt-1">
+                                  {officialLinkWarning(cat, entry.url)}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveEntry(cat, idx)}
+                          className="shrink-0 p-1 rounded hover:bg-red-500/20 text-pbtext hover:text-red-400 transition-colors cursor-pointer"
+                          title="Remove entry"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+
+              {/* Add new entry section */}
+              <div className="border border-dashed border-pbborder rounded-lg p-3 flex flex-col gap-3">
+                <p className="text-xs text-pbtext font-medium">Add Entry</p>
+                <Select
+                  value={newEntryCategory}
+                  onValueChange={(v) => {
+                    setNewEntryCategory(v as DbCategory);
+                    if (!supportsLink(v)) setNewEntryUrl("");
+                  }}
+                >
+                  <SelectTrigger className="w-full bg-pbgray border-pbborder text-white h-8 focus:ring-pbgreen/20 focus:border-pbgreen">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="dark bg-pbgray border-pbborder text-white">
+                    {DB_CATEGORIES.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  type="text"
+                  value={newEntryTitle}
+                  onChange={(e) => setNewEntryTitle(e.target.value)}
+                  placeholder="Title / Event *"
+                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                />
+                <Input
+                  type="text"
+                  value={newEntryDesc}
+                  onChange={(e) => setNewEntryDesc(e.target.value)}
+                  placeholder="Description / Result"
+                  className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                />
+                {supportsLink(newEntryCategory) && (
+                  <>
+                    <Input
+                      type="url"
+                      value={newEntryUrl}
+                      onChange={(e) => setNewEntryUrl(e.target.value)}
+                      placeholder={linkConfig(newEntryCategory).placeholder}
+                      aria-label={linkConfig(newEntryCategory).label}
+                      className="bg-pbgray border-pbborder text-white placeholder:text-pbtext/50 focus-visible:border-pbgreen focus-visible:ring-pbgreen/20 h-8"
+                    />
+                    {officialLinkWarning(newEntryCategory, newEntryUrl) && (
+                      <p className="text-[11px] text-yellow-500/90 -mt-1">
+                        {officialLinkWarning(newEntryCategory, newEntryUrl)}
+                      </p>
+                    )}
+                  </>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAddNewEntry}
+                  disabled={!newEntryTitle}
+                  className="border-pbborder text-pbtext hover:text-white hover:border-pbgreen bg-transparent h-8 text-xs cursor-pointer"
+                >
+                  <Plus size={12} className="mr-1" />
+                  Add Entry
+                </Button>
+              </div>
+            </div>
+
+          {editError && <p className="text-xs text-red-400">{editError}</p>}
+            <DialogFooter className="gap-2 pt-2">
+              <Button
+                variant="outline"
+                onClick={() => setEditDoc(null)}
+                className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleEditSave}
+                disabled={editSaving}
+                className="bg-pbgreen text-black hover:bg-pbgreen/90 font-medium flex-1"
+              >
+                {editSaving ? "Saving…" : "Save"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {authenticated && (
+        <Dialog
+          open={!!deleteDoc}
+          onOpenChange={(open) => !open && setDeleteDoc(null)}
+        >
+          <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="text-white text-base">
+                Delete Achievement
+              </DialogTitle>
+            </DialogHeader>
+            <p className="text-pbtext text-sm py-2">
+              Are you sure you want to delete all achievements for{" "}
+              <span className="text-white font-medium">{deleteDoc?.name}</span>?
+              This action cannot be undone.
+            </p>
+            <DialogFooter className="gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setDeleteDoc(null)}
+                className="border-pbborder text-pbtext hover:text-white hover:border-white bg-transparent flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="bg-red-500 hover:bg-red-600 text-white font-medium flex-1"
+              >
+                {deleting ? "Deleting…" : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </main>
   );
 }

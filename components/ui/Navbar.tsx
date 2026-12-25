@@ -140,12 +140,14 @@ export default function Navbar() {
         </nav>
       </header>
 
-      <AdminSidebar
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-        name={name}
-        email={email}
-      />
+      {authenticated && (
+        <AdminSidebar
+          isOpen={isAdminOpen}
+          onClose={() => setIsAdminOpen(false)}
+          name={name}
+          email={email}
+        />
+      )}
     </>
   );
 }
