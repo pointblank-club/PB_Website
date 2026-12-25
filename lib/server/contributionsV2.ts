@@ -37,7 +37,7 @@ function splitOrgLinks(links: string[]): {
   return { github, gitlab };
 }
 
-async function saveContributions(
+export async function saveContributions(
   contributions: RawContribution[]
 ): Promise<void> {
   if (contributions.length === 0) return;
@@ -81,6 +81,7 @@ for (const org of orgsMap.values()) {
 }
 
   for (const c of contributions) {
+    const orgLogin = c.orgLogin.toLowerCase();
     await Contribution.findOneAndUpdate(
       { username: c.username, url: c.url },
       {
@@ -89,11 +90,11 @@ for (const org of orgsMap.values()) {
           username: c.username,
           platform: c.platform,
           repoFullName: c.repoFullName,
-          orgLogin: c.orgLogin,
+          orgLogin,
           title: c.title,
           url: c.url,
           mergedAt: c.mergedAt,
-          tag:getOrgTagSync(c.orgLogin),
+          tag: getOrgTagSync(orgLogin),
           scrapedAt: new Date(),
         },
       },
@@ -228,7 +229,7 @@ export async function getOrgBreakdown(tagFilter?: string) {
   const result = await Contribution.aggregate([
     {
       $group: {
-        _id: "$orgLogin",
+        _id: { $toLower: "$orgLogin" },
         totalMergedPRs: { $sum: 1 },
         contributors: { $addToSet: "$username" },
         memberNames: { $addToSet: "$memberName" },
@@ -284,7 +285,8 @@ export async function getContributorStats(username?: string) {
       {
         $group: {
           _id: "$memberName", // 🔥 FIXED
-          usernames: { $addToSet: "$username" }, // optional but useful
+          githubUsernames: { $addToSet: { $cond: [{ $eq: ["$platform", "github"] }, "$username", "$$REMOVE"] } },
+          gitlabUsernames: { $addToSet: { $cond: [{ $eq: ["$platform", "gitlab"] }, "$username", "$$REMOVE"] } },
           memberName: { $first: "$memberName" },
           totalMergedPRs: { $sum: 1 },
           githubPRs: {
@@ -297,14 +299,19 @@ export async function getContributorStats(username?: string) {
               $cond: [{ $eq: ["$platform", "gitlab"] }, 1, 0],
             },
           },
-          orgs: { $addToSet: "$orgLogin" },
+          orgs: { $addToSet: { $toLower: "$orgLogin" } },
           platforms: { $addToSet: "$platform" },
         },
       },
       {
         $project: {
           _id: 0,
-          username: { $arrayElemAt: ["$usernames", 0] }, // pick one
+          username: {
+            $ifNull: [
+              { $arrayElemAt: ["$githubUsernames", 0] },
+              { $arrayElemAt: ["$gitlabUsernames", 0] },
+            ],
+          },
           memberName: 1,
           totalMergedPRs: 1,
           githubPRs: 1,
@@ -391,7 +398,7 @@ export async function getContributorStats(username?: string) {
           _id: null,
           totalMergedPRs: { $sum: 1 },
           contributors: { $addToSet: "$memberName" },
-          orgs: { $addToSet: "$orgLogin" },
+          orgs: { $addToSet: { $toLower: "$orgLogin" } },
         },
       },
     ]);

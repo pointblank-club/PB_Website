@@ -91,18 +91,19 @@ async function resolveUpstream(
   return upstream;
 }
 
-async function getOrgDetails(
+export async function getOrgDetails(
   octokit: InstanceType<typeof OctokitWithPlugins>,
   orgLogin: string
 ): Promise<OrgDetails | null> {
-  if (orgCache.has(orgLogin)) return orgCache.get(orgLogin)!;
+  const key = orgLogin.toLowerCase();
+  if (orgCache.has(key)) return orgCache.get(key)!;
   try {
     const { data } = await octokit.rest.orgs.get({ org: orgLogin });
     const details: OrgDetails = { login: data.login, public_repos: data.public_repos, followers: data.followers };
-    orgCache.set(orgLogin, details);
+    orgCache.set(key, details);
     return details;
   } catch (err: any) {
-    if (err.status === 404) { orgCache.set(orgLogin, null); return null; }
+    if (err.status === 404) { orgCache.set(key, null); return null; }
     throw err;
   }
 }
@@ -292,7 +293,7 @@ try {
           username,
           platform:     "github",
           repoFullName,
-          orgLogin,
+          orgLogin:     orgLogin.toLowerCase(),
           orgAvatarUrl,
           orgHtmlUrl,
           title:    pr.title,
@@ -401,7 +402,7 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
           results.push({
             memberName, username, platform: "github",
             repoFullName,
-            orgLogin:     eff.owner.login,
+            orgLogin:     eff.owner.login.toLowerCase(),
             orgAvatarUrl: eff.owner.avatar_url,
             orgHtmlUrl:   `https://github.com/${eff.owner.login}`,
             title:        pr.title,
