@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import posthog from "posthog-js";
+import { resetPostHog } from "@/lib/client/posthog";
 import { logout } from "@/app/admin/actions";
 import { useAuthStore } from "@/lib/store/auth";
 
@@ -126,7 +126,7 @@ export default function AdminSidebar({
           <form
             action={async () => {
               useAuthStore.getState().clearAuth();
-              posthog.reset();
+              resetPostHog();
               await logout();
             }}
           >
