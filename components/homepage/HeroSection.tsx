@@ -105,11 +105,7 @@ export default function HeroSection() {
   const fx = useHeroEffects();
   const full = fx === "full";
   const sectionRef = useRef<HTMLElement>(null);
-  const pointer = useRef<{
-    x: number;
-    y: number;
-    touch: boolean;
-  } | null>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
   const reduceMotion = useRef<MediaQueryList | null>(null);
   const pending = useRef(0);
 
@@ -151,16 +147,12 @@ export default function HeroSection() {
       });
       section.style.setProperty("--lp", "1");
     }
-    const still = at.touch || reduceMotion.current?.matches;
+    const still = reduceMotion.current?.matches;
     drift(section, still ? 0 : nx, still ? 0 : ny);
   }
 
   function movePointer(event: PointerEvent<HTMLElement>) {
-    pointer.current = {
-      x: event.clientX,
-      y: event.clientY,
-      touch: event.pointerType === "touch",
-    };
+    pointer.current = { x: event.clientX, y: event.clientY };
     if (!pending.current) pending.current = requestAnimationFrame(applyPointer);
   }
 
