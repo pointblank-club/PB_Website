@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "react-hot-toast";
 import RecruitmentForm from "@/components/forms/recruitmentForm";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = buildMetadata({
 export default function RegisterPage() {
   return (
     <div>
+      <Toaster position="top-center" />
       <RecruitmentForm />
     </div>
   );
