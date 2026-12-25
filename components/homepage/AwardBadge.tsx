@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { indiaFoss, fossUnited } from "./images";
 
 /**
@@ -106,12 +105,7 @@ function Laurel({ flip = false }: { flip?: boolean }) {
 
 export default function AwardBadge() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="relative w-fit max-w-full"
-    >
+    <div className="relative w-fit max-w-full animate-rise-in">
       {/* glow anchoring the award to the hero */}
       <div
         aria-hidden
@@ -178,6 +172,6 @@ export default function AwardBadge() {
 
         <Laurel flip />
       </div>
-    </motion.div>
+    </div>
   );
 }
