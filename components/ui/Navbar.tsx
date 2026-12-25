@@ -1,14 +1,18 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useLoadingStore } from "@/lib/store/loading";
 import { SITE_LOGO_URL } from "@/lib/seo/constants";
 import { useAuthStore } from "@/lib/store/auth";
-import AdminSidebar from "@/components/ui/AdminSidebar";
 import { LINKS } from "@/lib/constants/links";
+
+const AdminSidebar = dynamic(() => import("@/components/ui/AdminSidebar"), {
+  ssr: false,
+});
 
 // `zone` marks a link to another app served under this domain, such as PBWoC at /woc.
 // It gets a plain anchor: a client-side navigation would look for the page in this app.
@@ -140,12 +144,14 @@ export default function Navbar() {
         </nav>
       </header>
 
-      <AdminSidebar
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-        name={name}
-        email={email}
-      />
+      {authenticated && (
+        <AdminSidebar
+          isOpen={isAdminOpen}
+          onClose={() => setIsAdminOpen(false)}
+          name={name}
+          email={email}
+        />
+      )}
     </>
   );
 }
