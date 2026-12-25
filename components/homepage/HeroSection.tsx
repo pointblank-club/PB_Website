@@ -15,9 +15,10 @@ import {
 import { RockLight } from "@/components/homepage/RockLight";
 import styles from "./HeroSection.module.css";
 
-const RIDGE_SIZES = "(max-width: 900px) 241vw, 89vw";
-const COLUMNS_SIZES = "(max-width: 900px) 170vw, 62vw";
-const CLIFF_SIZES = "(max-width: 900px) 322vw, 117vw";
+const RIDGE_SIZES = "(max-width: 900px) 980px, 89vw";
+const COLUMNS_SIZES = "(max-width: 900px) 620px, 62vw";
+const CLIFF_SIZES = "(max-width: 900px) 1220px, 117vw";
+const GLOW_CLIFF_SIZES = "(max-width: 900px) 1220px, 100vw";
 
 function drift(section: HTMLElement, nx: number, ny: number) {
   for (const el of section.querySelectorAll<HTMLElement>("[data-drift]")) {
@@ -156,11 +157,11 @@ export default function HeroSection() {
       <div className={styles.scene}>
         <div className={styles.frame}>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="6" className={`${styles.layer} ${styles.ridge}`}>
-            <Image src={ridgeFar} alt="" priority sizes={RIDGE_SIZES} draggable={false} />
+            <Image src={ridgeFar} alt="" loading="eager" quality={60} sizes={RIDGE_SIZES} draggable={false} />
             {full && <RockLight glow={ridgeGlow} sizes={RIDGE_SIZES} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="10" className={`${styles.layer} ${styles.columns}`}>
-            <Image src={columnsFar} alt="" priority sizes={COLUMNS_SIZES} draggable={false} />
+            <Image src={columnsFar} alt="" loading="eager" quality={60} sizes={COLUMNS_SIZES} draggable={false} />
             {full && <RockLight glow={columnsGlow} sizes={COLUMNS_SIZES} />}
           </div>
           <div data-layer="trophy" data-parallax data-drift="18" className={`${styles.layer} ${styles.trophy}`}>
@@ -173,8 +174,8 @@ export default function HeroSection() {
               style={{ maskImage: trophyMask, WebkitMaskImage: trophyMask }} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="22" className={`${styles.layer} ${styles.cliff}`}>
-            <Image src={cliffFront} alt="" priority sizes={CLIFF_SIZES} draggable={false} />
-            {full && <RockLight glow={cliffGlow} sizes={CLIFF_SIZES} />}
+            <Image src={cliffFront} alt="" loading="eager" quality={60} sizes={CLIFF_SIZES} draggable={false} />
+            {full && <RockLight glow={cliffGlow} sizes={GLOW_CLIFF_SIZES} />}
           </div>
           <div aria-hidden="true" data-parallax data-drift="9" className={styles.fogBack} />
           <div aria-hidden="true" data-parallax data-drift="24" className={styles.fogFront} />

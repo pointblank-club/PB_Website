@@ -44,7 +44,7 @@ export default function WocCallout() {
         </div>
 
         <a href="/woc" className={styles.head}>
-          <Image src={mark} unoptimized alt="" className={styles.mark} />
+          <Image src={mark} unoptimized loading="eager" alt="" className={styles.mark} />
           <span>
             <span className={styles.label}>Now open to contributors</span>
             <span className={styles.title}>Point Blank Winter of Code</span>
