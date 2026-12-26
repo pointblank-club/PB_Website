@@ -17,7 +17,7 @@ import { SITE_NAME, DEFAULT_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/li
 
 const lexend = Lexend({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-lexend",
 });
 
 export const metadata: Metadata = {
@@ -76,12 +76,12 @@ export default function RootLayout({
     sameAs: SAME_AS,
   };
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" className={lexend.variable}>
       {process.env.NEXT_PUBLIC_GTM_ID && (
         <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
       )}
 
-      <body className={`bg-page text-fg ${lexend.className}`}>
+      <body className="bg-page text-fg font-sans">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationJsonLd) }}
