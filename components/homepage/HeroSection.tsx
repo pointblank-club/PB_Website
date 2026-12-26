@@ -106,6 +106,7 @@ export default function HeroSection() {
   const full = fx === "full";
   const sectionRef = useRef<HTMLElement>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const reduceMotion = useRef<MediaQueryList | null>(null);
   const pending = useRef(0);
 
   useEffect(() => {
@@ -114,6 +115,18 @@ export default function HeroSection() {
     const observer = new IntersectionObserver(([entry]) => section.toggleAttribute("data-offscreen", !entry.isIntersecting));
     observer.observe(section);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduceMotion.current = query;
+    const onChange = () => {
+      if (query.matches && sectionRef.current) {
+        drift(sectionRef.current, 0, 0);
+      }
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => () => cancelAnimationFrame(pending.current), []);
@@ -134,7 +147,8 @@ export default function HeroSection() {
       });
       section.style.setProperty("--lp", "1");
     }
-    drift(section, nx, ny);
+    const still = reduceMotion.current?.matches;
+    drift(section, still ? 0 : nx, still ? 0 : ny);
   }
 
   function movePointer(event: PointerEvent<HTMLElement>) {

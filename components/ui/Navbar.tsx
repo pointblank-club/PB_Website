@@ -112,7 +112,8 @@ export default function Navbar() {
           id="main-navigation-menu"
           aria-label="Main"
           hidden={!isOpen}
-          className="absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto bg-ink px-5 pb-8 pt-2 xl:hidden"
+          data-lenis-prevent
+          className="absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-ink px-5 pb-8 pt-2 xl:hidden"
         >
           {pages.map((page) => {
             const Item = page.zone ? "a" : Link;
