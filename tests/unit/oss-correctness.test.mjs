@@ -68,21 +68,23 @@ describe("PR 1 fixes", () => {
       if (u.includes("contributed_projects")) {
         return new Response(JSON.stringify([
           { id: 1, path_with_namespace: "Secret/repo", namespace: { kind: "group", path: "Secret", avatar_url: null, web_url: "" }, star_count: 100, visibility: "public" },
-          { id: 2, path_with_namespace: "GNOME/gtk", namespace: { kind: "group", path: "GNOME", avatar_url: null, web_url: "https://gitlab.com/GNOME" }, star_count: 100, visibility: "public" },
+          { id: 2, path_with_namespace: "GNOME/Initiatives/gtk", namespace: { kind: "group", path: "Initiatives", avatar_url: "/sub.png", web_url: "https://gitlab.com/groups/GNOME/Initiatives" }, star_count: 100, visibility: "public" },
         ]), { status: 200 });
       }
       if (u.includes("/projects/1/")) return new Response("forbidden", { status: 403 });
       return new Response(JSON.stringify([
-        { title: "Fix", web_url: "https://gitlab.com/GNOME/gtk/-/merge_requests/1", merged_at: "2026-01-01T00:00:00Z", author: { id: 9, username: "gl" } },
+        { title: "Fix", web_url: "https://gitlab.com/GNOME/Initiatives/gtk/-/merge_requests/1", merged_at: "2026-01-01T00:00:00Z", author: { id: 9, username: "gl" } },
       ]), { status: 200 });
     };
 
     const mrs = await gitlab.fetchGitLabMergedMRs({ username: "gl", memberName: "Alice", gitlabUserId: 9, customOrgLinks: [] });
     assert.equal(mrs.length, 1);
     assert.equal(mrs[0].orgLogin, "gnome");
+    assert.equal(mrs[0].orgHtmlUrl, "https://gitlab.com/gnome");
+    assert.equal(mrs[0].orgAvatarUrl, "");
   });
 
-  it("4. matches GitLab custom org URLs by exact group segment instead of substring", () => {
+  it("4. matches GitLab custom org URLs by exact group segment instead of substring", async () => {
     const project = (pathWithNs, group, stars = 10) => ({
       id: 1, path_with_namespace: pathWithNs, star_count: stars, visibility: "public",
       namespace: { kind: "group", path: group, avatar_url: null, web_url: `https://gitlab.com/${group}` },
@@ -92,10 +94,18 @@ describe("PR 1 fixes", () => {
     assert.equal(gitlab.isValidGitLabRepo(project("org/tool", "org"), "dev", ["https://gitlab.com/my-org"]), false);
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache"), "dev", ["https://evilgitlab.com/apache"]), false);
     assert.equal(gitlab.isValidGitLabRepo(project("gitlab-org/frontend/eslint", "frontend"), "dev", ["https://gitlab.com/GitLab-Org"]), true);
+    assert.equal(gitlab.isValidGitLabRepo(project("gitlab-org/frontend/eslint", "frontend"), "dev", ["https://gitlab.com/groups/GitLab-Org"]), true);
+    assert.equal(gitlab.isValidGitLabRepo(project("dev/sub/tool", "sub"), "dev", ["https://gitlab.com/dev"]), false);
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache"), "dev", ["  https://gitlab.com/apache  "]), true);
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache", 49), "dev", []), false);
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache", 50), "dev", []), true);
     assert.equal(gitlab.isValidGitLabRepo(project("someone/apache/tool", "apache"), "dev", ["https://gitlab.com/apache"]), false);
+
+    OrgList.find = () => ({ lean: async () => [{ login: "gnome", programs: ["gsoc"] }] });
+    await orgsData.refreshOrgTagCache();
+    assert.equal(gitlab.isValidGitLabRepo(project("gnome/Initiatives/app", "Initiatives", 5), "dev", []), true);
+    OrgList.find = () => ({ lean: async () => [] });
+    await orgsData.refreshOrgTagCache();
   });
 
   it("5. saveContributions stores lowercased orgLogin in orgs_v2 and contributions_v2", async () => {

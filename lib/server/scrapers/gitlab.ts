@@ -65,10 +65,10 @@ export function isValidGitLabRepo(project: GitLabProject, username: string, cust
   if (project.visibility !== "public")   return false;
   if (project.forked_from_project)       return false;
   if (project.namespace.kind === "user") return false;
-  if (project.namespace.path.toLowerCase() === username.toLowerCase()) return false;
-
   const groupLogin = project.namespace.path.toLowerCase();
   const topGroup = project.path_with_namespace.split("/")[0].toLowerCase();
+
+  if (groupLogin === username.toLowerCase() || topGroup === username.toLowerCase()) return false;
 
   if (customOrgLinks.some((raw) => {
     try {
@@ -76,14 +76,15 @@ export function isValidGitLabRepo(project: GitLabProject, username: string, cust
       const url = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
       const host = url.hostname.toLowerCase();
       if (host !== "gitlab.com" && host !== "www.gitlab.com") return false;
-      const group = url.pathname.replace(/^\/+|\/+$/g, "").split("/")[0]?.toLowerCase();
+      const parts = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
+      const group = (parts[0]?.toLowerCase() === "groups" ? parts[1] : parts[0])?.toLowerCase();
       return group === topGroup;
     } catch {
       return false;
     }
   })) return true;
 
-  if (getOrgTagSync(groupLogin) !== "none") return true;
+  if (getOrgTagSync(topGroup) !== "none") return true;
   if (project.namespace.kind === "group" && project.star_count >= 50) return true;
 
   return false;
@@ -129,12 +130,14 @@ export async function fetchGitLabMergedMRs(options: GitLabFetchOptions): Promise
         if (since && mergedDate < since)         continue;
         if (mergedDate.getFullYear() < 2019)     continue;
 
+        const topGroup = project.path_with_namespace.split("/")[0].toLowerCase();
+        const isSubgroup = project.namespace.path.toLowerCase() !== topGroup;
         results.push({
           memberName, username, platform: "gitlab",
           repoFullName: project.path_with_namespace,
-          orgLogin:     project.namespace.path.toLowerCase(),
-          orgAvatarUrl: project.namespace.avatar_url ?? "",
-          orgHtmlUrl:   project.namespace.web_url,
+          orgLogin:     topGroup,
+          orgAvatarUrl: isSubgroup ? "" : (project.namespace.avatar_url ?? ""),
+          orgHtmlUrl:   isSubgroup ? `https://gitlab.com/${topGroup}` : (project.namespace.web_url || `https://gitlab.com/${topGroup}`),
           title:        mr.title,
           url:          mr.web_url,
           mergedAt:     mergedDate,
