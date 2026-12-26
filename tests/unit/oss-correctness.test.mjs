@@ -95,6 +95,7 @@ describe("PR 1 fixes", () => {
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache"), "dev", ["  https://gitlab.com/apache  "]), true);
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache", 49), "dev", []), false);
     assert.equal(gitlab.isValidGitLabRepo(project("apache/airflow", "apache", 50), "dev", []), true);
+    assert.equal(gitlab.isValidGitLabRepo(project("someone/apache/tool", "apache"), "dev", ["https://gitlab.com/apache"]), false);
   });
 
   it("5. saveContributions stores lowercased orgLogin in orgs_v2 and contributions_v2", async () => {

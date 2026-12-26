@@ -77,7 +77,7 @@ export function isValidGitLabRepo(project: GitLabProject, username: string, cust
       const host = url.hostname.toLowerCase();
       if (host !== "gitlab.com" && host !== "www.gitlab.com") return false;
       const group = url.pathname.replace(/^\/+|\/+$/g, "").split("/")[0]?.toLowerCase();
-      return Boolean(group) && (group === groupLogin || group === topGroup);
+      return group === topGroup;
     } catch {
       return false;
     }
