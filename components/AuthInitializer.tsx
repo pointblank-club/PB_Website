@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useAuthStore } from "@/lib/store/auth";
-import posthog from "posthog-js";
+import { loadPostHog } from "@/lib/client/posthog";
 
 // Only admins ask the server; other visitors make no request.
 export default function AuthInitializer() {
@@ -19,7 +19,9 @@ export default function AuthInitializer() {
         if (cancelled) return;
         if (session.authenticated && session.email) {
           setAuth(true, session.email, session.name ?? null);
-          posthog.identify(session.email, { email: session.email, name: session.name });
+          void loadPostHog().then((posthog) => {
+            posthog?.identify(session.email, { email: session.email, name: session.name });
+          });
         } else if (flagged) {
           document.cookie = "pb_admin=; Max-Age=0; path=/";
         }
