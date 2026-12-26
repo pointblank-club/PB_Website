@@ -27,6 +27,26 @@ const adminLinks: { name: string; href: string; icon: React.ReactNode }[] = [
       </svg>
     ),
   },
+  {
+    name: "Feature Flags",
+    href: "/admin/flags",
+    icon: (
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
+        />
+        <line x1="4" y1="22" x2="4" y2="15" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+      </svg>
+    ),
+  },
 ];
 
 export default function AdminSidebar({

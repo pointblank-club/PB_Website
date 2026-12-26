@@ -4,7 +4,7 @@ const LogSchema = new mongoose.Schema({
   timestamp: { type: Date, default: Date.now },
   module: {
     type: String,
-    enum: ["events", "members", "lore", "talks", "achievements"],
+    enum: ["events", "members", "lore", "talks", "achievements", "flags"],
     required: true,
   },
   email: { type: String, required: true },

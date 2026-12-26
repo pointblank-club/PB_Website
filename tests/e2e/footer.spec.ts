@@ -43,13 +43,13 @@ test.describe("footer", () => {
   });
 
   test("a footer link navigates", async ({ page }) => {
-    await page.goto("/recruitment");
+    await page.goto("/placements");
     await page.getByRole("contentinfo").getByRole("link", { name: "Placements" }).click();
     await expect(page).toHaveURL("/placements");
   });
 
   test("sits at the bottom of a short page", async ({ page }) => {
-    await page.goto("/recruitment");
+    await page.goto("/placements");
     const gap = await page.evaluate(() => {
       const footer = document.querySelector("footer")!.getBoundingClientRect();
       return document.documentElement.scrollHeight - (footer.bottom + window.scrollY);

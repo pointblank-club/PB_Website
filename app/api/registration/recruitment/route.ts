@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { getPostHogClient } from "@/lib/posthog-server";
 import { rateLimit } from "@/lib/server/rateLimit";
+import { isFlagEnabled } from "@/lib/server/flags";
 
 /**
  * @swagger
@@ -59,6 +60,10 @@ import { rateLimit } from "@/lib/server/rateLimit";
  *                   example: "An error occurred"
  */
 export async function GET(request: Request) {
+  if (!(await isFlagEnabled("recruitment_open"))) {
+    return NextResponse.json({ error: "Recruitment is currently closed" }, { status: 403 });
+  }
+
   // Generous, since a whole campus can share one address, but enough to stop bulk lookups.
   const limited = rateLimit(request, "recruitment-check", 60, 10 * 60 * 1000);
   if (limited) return limited;
@@ -201,6 +206,10 @@ export async function GET(request: Request) {
  *                   example: "An error occurred"
  */
 export async function POST(request: Request) {
+  if (!(await isFlagEnabled("recruitment_open"))) {
+    return NextResponse.json({ error: "Recruitment is currently closed" }, { status: 403 });
+  }
+
   const limited = rateLimit(request, "recruitment-submit", 30, 10 * 60 * 1000);
   if (limited) return limited;
 

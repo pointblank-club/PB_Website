@@ -123,6 +123,7 @@
 .brackets { font-family: monospace; font-weight: 600; letter-spacing: -.09em; }
 .tagline { margin: 15px 0 0; font-size: clamp(13px, 1.2vw, 21px); font-style: italic; letter-spacing: -.045em; white-space: nowrap; }
 .award { margin: 40px 0 0; width: fit-content; max-width: 100%; }
+.awardWide { width: min(560px, 100%); }
 
 .hero:not([data-fx="full"]) :is(.fogBack, .fogFront)::before { animation: none; }
 .hero[data-offscreen] :is(.crackPulse, .glass, .charge) { animation-play-state: paused; }

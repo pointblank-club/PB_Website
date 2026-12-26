@@ -14,6 +14,7 @@ import { Toaster } from "react-hot-toast";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { SAME_AS } from "@/lib/constants/links";
 import { SITE_NAME, DEFAULT_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/constants";
+import { getFlags } from "@/lib/server/flags";
 
 const lexend = Lexend({
   subsets: ["latin"],
@@ -62,11 +63,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const flags = await getFlags();
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -96,9 +98,9 @@ export default function RootLayout({
           <ScrollToTop />
           {/* <DotWaveAnimation /> */}
           <div className="relative">
-            <Navbar />
+            <Navbar recruitmentOpen={flags.recruitment_open} />
             {children}
-            <Footer />
+            <Footer recruitmentOpen={flags.recruitment_open} />
           </div>
           <Toaster position="top-center" />
         </ReactLenis>

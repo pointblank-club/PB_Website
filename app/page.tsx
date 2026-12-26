@@ -11,6 +11,8 @@ import DomainsSection from "@/components/homepage/DomainsSection";
 import ActivitiesSection from "@/components/homepage/ActivitiesSection";
 import FoundingMembersSection from "@/components/homepage/FoundingMembersSection";
 import StayConnectedSection from "@/components/homepage/StayConnectedSection";
+import Recruitment from "@/components/ui/Recruitment";
+import { getFlags } from "@/lib/server/flags";
 
 const SITE_URL = "https://www.pointblank.club";
 
@@ -28,7 +30,8 @@ export const metadata = buildMetadata({
 });
 
 
-export default function Home() {
+export default async function Home() {
+  const flags = await getFlags();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -45,7 +48,8 @@ export default function Home() {
       />
       <HomeClient />
       <div className="relative">
-        <HeroSection />
+        {flags.recruitment_open && <Recruitment />}
+        <HeroSection pbctfOpen={flags.pbctf_open} pbwocOpen={flags.pbwoc_open} />
       </div>
       <HomeStats />
       <MissionVisionSection />

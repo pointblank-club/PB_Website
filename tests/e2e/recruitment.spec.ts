@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support";
+import { expect, hasDatabase, NEEDS_DATABASE, test } from "./support";
 
 const API = "**/api/registration/recruitment**";
 
@@ -46,6 +46,8 @@ async function stubApi(page: Page, duplicates: string[] = []) {
 }
 
 test.describe("recruitment form", () => {
+  test.skip(!hasDatabase, NEEDS_DATABASE);
+
   test.beforeEach(async ({ page }) => {
     await page.goto("/recruitment");
   });
