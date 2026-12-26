@@ -156,7 +156,7 @@ export default function HeroSection() {
       <div className={styles.scene}>
         <div className={styles.frame}>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="6" className={`${styles.layer} ${styles.ridge}`}>
-            <Image src={ridgeFar} alt="" priority sizes={RIDGE_SIZES} draggable={false} />
+            <Image src={ridgeFar} fetchPriority="high" alt="" priority sizes={RIDGE_SIZES} draggable={false} />
             {full && <RockLight glow={ridgeGlow} sizes={RIDGE_SIZES} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="10" className={`${styles.layer} ${styles.columns}`}>
