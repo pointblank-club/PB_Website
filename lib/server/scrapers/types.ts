@@ -29,4 +29,6 @@ export interface RawContribution {
     login:        string;
     public_repos: number;
     followers:    number;
+    avatar_url?:  string;
+    html_url?:    string;
   }
