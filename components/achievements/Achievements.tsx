@@ -565,6 +565,7 @@ export default function Achievements({
         </div>
       </div>
 
+      {authenticated && (<>
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -966,6 +967,7 @@ export default function Achievements({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>)}
     </main>
   );
 }

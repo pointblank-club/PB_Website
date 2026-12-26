@@ -312,6 +312,7 @@ export default function Members(props: { members: Member[]; recruitmentOpen?: bo
         </div>
       </div>
 
+      {authenticated && (<>
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -510,6 +511,7 @@ export default function Members(props: { members: Member[]; recruitmentOpen?: bo
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>)}
     </>
   );
 }
