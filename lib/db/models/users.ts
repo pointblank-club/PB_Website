@@ -5,6 +5,8 @@ export interface User extends Document {
   githubUsername?: string;
   gitlabUsername?: string;
   gitlabId?: number;
+  kernelName?: string | null;
+  kernelEmail?: string | null;
   customOrgLinks?: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -16,6 +18,8 @@ const UserSchema = new Schema<User>(
     githubUsername:  { type: String, default: null, index: true, sparse: true, unique: true },
     gitlabUsername:  { type: String, default: null, index: true, sparse: true, unique: true },
     gitlabId:        { type: Number, default: null },
+    kernelName:      { type: String, default: null, trim: true },
+    kernelEmail:     { type: String, default: null, index: true, sparse: true, lowercase: true, trim: true },
     customOrgLinks:  { type: [String], default: [] },
   },
   { timestamps: true }
