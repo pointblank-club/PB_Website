@@ -48,7 +48,7 @@ export default function WocCallout() {
           <span>
             <span className={styles.label}>Now open to contributors</span>
             <span className={styles.title}>Point Blank Winter of Code</span>
-            <span className={styles.note}>Coding Period Runs from 14-31 December.</span>
+            <span className={styles.note}>Coding Period Runs from 14th Dec - 14th Jan.</span>
           </span>
         </a>
 
