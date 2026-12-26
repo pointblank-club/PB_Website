@@ -353,7 +353,9 @@ export async function getContributorStats(username?: string) {
     const match: Record<string, any> = {};
     if (memberName) match.memberName = memberName;
     if (username) match.username = username;
-    if (orgLogin) match.orgLogin = orgLogin;
+    if (orgLogin) {
+      match.$expr = { $eq: [{ $toLower: "$orgLogin" }, orgLogin.toLowerCase()] };
+    }
     if (platform) match.platform = platform;
   
     const skip = (page - 1) * limit;

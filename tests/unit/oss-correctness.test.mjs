@@ -134,4 +134,23 @@ describe("PR 1 fixes", () => {
     assert.equal(calls, 1);
     assert.deepEqual(second, first);
   });
+
+  it("7. getMemberPRs matches orgLogin case-insensitively", async () => {
+    let capturedMatch = null;
+    ContributionV2.find = (match) => {
+      capturedMatch = match;
+      return {
+        sort() { return this; },
+        skip() { return this; },
+        limit() { return this; },
+        lean: async () => [],
+      };
+    };
+    ContributionV2.countDocuments = async () => 0;
+
+    await cv2.getMemberPRs({ orgLogin: "Kubernetes" });
+    assert.deepEqual(capturedMatch.$expr, {
+      $eq: [{ $toLower: "$orgLogin" }, "kubernetes"],
+    });
+  });
 });
