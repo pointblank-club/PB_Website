@@ -290,6 +290,7 @@ export default function Events(props: { events: Event[] }) {
         )}
       </>
 
+      {authenticated && (<>
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -446,6 +447,7 @@ export default function Events(props: { events: Event[] }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>)}
     </>
   );
 }

@@ -151,12 +151,14 @@ export default function Navbar({ recruitmentOpen = false }: { recruitmentOpen?: 
         </nav>
       </header>
 
+      {authenticated && (
       <AdminSidebar
         isOpen={isAdminOpen}
         onClose={() => setIsAdminOpen(false)}
         name={name}
         email={email}
       />
+      )}
     </>
   );
 }

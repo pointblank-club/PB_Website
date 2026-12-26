@@ -427,6 +427,7 @@ export default function Talks(props: { talks: Talk[] }) {
       </div>
 
       {/* Add / Edit Dialog */}
+      {authenticated && (<>
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -605,6 +606,7 @@ export default function Talks(props: { talks: Talk[] }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>)}
     </>
   );
 }

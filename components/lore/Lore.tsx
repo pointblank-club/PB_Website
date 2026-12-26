@@ -252,6 +252,7 @@ export default function Lore(props: { lores: LoreType[] }) {
       </div>
 
       {/* Add / Edit Dialog */}
+      {authenticated && (<>
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="dark bg-pbpages border-pbborder text-white max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -447,6 +448,7 @@ export default function Lore(props: { lores: LoreType[] }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>)}
     </>
   );
 }
