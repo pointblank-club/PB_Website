@@ -11,7 +11,7 @@ function gitlabHeaders(): HeadersInit {
   return headers;
 }
 
-async function gitlabPaginate<T>(path: string, params: Record<string, string> = {}): Promise<T[]> {
+export async function gitlabPaginate<T>(path: string, params: Record<string, string> = {}): Promise<T[]> {
   const results: T[] = [];
   let page = 1;
   while (true) {
@@ -21,7 +21,9 @@ async function gitlabPaginate<T>(path: string, params: Record<string, string> = 
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
 
     const res = await fetch(url.toString(), { headers: gitlabHeaders() });
-    if (!res.ok) break;
+    if (!res.ok) {
+      throw Object.assign(new Error(`GitLab API ${res.status} on ${path}`), { status: res.status });
+    }
 
     const data: T[] = await res.json();
     if (data.length === 0) break;
@@ -59,22 +61,31 @@ export async function resolveGitLabUserId(username: string): Promise<number | nu
   } catch { return null; }
 }
 
-function isValidGitLabRepo(project: GitLabProject, username: string, customOrgLinks: string[]): boolean {
+export function isValidGitLabRepo(project: GitLabProject, username: string, customOrgLinks: string[]): boolean {
   if (project.visibility !== "public")   return false;
   if (project.forked_from_project)       return false;
   if (project.namespace.kind === "user") return false;
-  if (project.namespace.path.toLowerCase() === username.toLowerCase()) return false;
+  const groupLogin = project.namespace.path.toLowerCase();
+  const topGroup = project.path_with_namespace.split("/")[0].toLowerCase();
 
-  const groupLogin = project.namespace.path;
+  if (groupLogin === username.toLowerCase() || topGroup === username.toLowerCase()) return false;
 
-  if (customOrgLinks.some((l) =>
-    l.toLowerCase().includes(groupLogin.toLowerCase()) ||
-    l.toLowerCase().includes("gitlab.com/" + groupLogin.toLowerCase())
-  )) return true;
+  if (customOrgLinks.some((raw) => {
+    try {
+      const trimmed = raw.trim();
+      const url = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+      const host = url.hostname.toLowerCase();
+      if (host !== "gitlab.com" && host !== "www.gitlab.com") return false;
+      const parts = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
+      const group = (parts[0]?.toLowerCase() === "groups" ? parts[1] : parts[0])?.toLowerCase();
+      return group === topGroup;
+    } catch {
+      return false;
+    }
+  })) return true;
 
-  if (getOrgTagSync(groupLogin) !== "none") return true;
+  if (getOrgTagSync(topGroup) !== "none") return true;
   if (project.namespace.kind === "group" && project.star_count >= 50) return true;
-  if (project.star_count >= 200) return true;
 
   return false;
 }
@@ -94,16 +105,10 @@ export async function fetchGitLabMergedMRs(options: GitLabFetchOptions): Promise
   const results: RawContribution[] = [];
   const seenUrls = new Set<string>();
 
-  let contributedProjects: GitLabProject[] = [];
-  try {
-    contributedProjects = await gitlabPaginate<GitLabProject>(
-      `/users/${gitlabUserId}/contributed_projects`,
-      { order_by: "last_activity_at", sort: "desc" }
-    );
-  } catch (err: any) {
-    console.warn(`[GitLab] Could not fetch projects for ${username}: ${err.message}`);
-    return [];
-  }
+  const contributedProjects = await gitlabPaginate<GitLabProject>(
+    `/users/${gitlabUserId}/contributed_projects`,
+    { order_by: "last_activity_at", sort: "desc" }
+  );
 
   for (const project of contributedProjects) {
     if (!isValidGitLabRepo(project, username, customOrgLinks)) continue;
@@ -125,12 +130,14 @@ export async function fetchGitLabMergedMRs(options: GitLabFetchOptions): Promise
         if (since && mergedDate < since)         continue;
         if (mergedDate.getFullYear() < 2019)     continue;
 
+        const topGroup = project.path_with_namespace.split("/")[0].toLowerCase();
+        const isSubgroup = project.namespace.path.toLowerCase() !== topGroup;
         results.push({
           memberName, username, platform: "gitlab",
           repoFullName: project.path_with_namespace,
-          orgLogin:     project.namespace.path,
-          orgAvatarUrl: project.namespace.avatar_url ?? "",
-          orgHtmlUrl:   project.namespace.web_url,
+          orgLogin:     topGroup,
+          orgAvatarUrl: isSubgroup ? "" : (project.namespace.avatar_url ?? ""),
+          orgHtmlUrl:   isSubgroup ? `https://gitlab.com/${topGroup}` : (project.namespace.web_url || `https://gitlab.com/${topGroup}`),
           title:        mr.title,
           url:          mr.web_url,
           mergedAt:     mergedDate,
@@ -138,7 +145,7 @@ export async function fetchGitLabMergedMRs(options: GitLabFetchOptions): Promise
       }
     } catch (err: any) {
       if (err.status === 404 || err.status === 403) continue;
-      console.warn(`[GitLab] Error on ${project.path_with_namespace}: ${err.message}`);
+      throw err;
     }
   }
 
