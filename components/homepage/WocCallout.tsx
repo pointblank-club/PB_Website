@@ -1,8 +1,5 @@
-"use client";
-
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { mark } from "./images";
 import styles from "./WocCallout.module.css";
 
@@ -30,12 +27,7 @@ const FLAKES = [
  */
 export default function WocCallout() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className={styles.card}
-    >
+    <div className={styles.card}>
       <div className={styles.panel}>
         <div aria-hidden className={styles.snow}>
           {FLAKES.map((flake, i) => (
@@ -61,6 +53,6 @@ export default function WocCallout() {
           </a>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

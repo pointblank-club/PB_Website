@@ -1,6 +1,7 @@
 /* The card sits on a solid green block set down and to the right, as on the PBWoC site,
    so it reads as its own thing under the hero heading. */
-.card { position: relative; width: min(30rem, 100%); text-align: left; }
+.card { position: relative; width: min(30rem, 100%); text-align: left; animation: cardIn .6s cubic-bezier(.16, 1, .3, 1) .15s both; }
+@keyframes cardIn { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 .card::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--color-pbgreen); transform: translate(8px, 8px); }
 .panel { position: relative; overflow: hidden; display: grid; gap: 1.1rem; padding: 1.35rem 1.4rem 1.4rem; border-radius: 4px; background: #0b100d; border: 1px solid rgb(255 255 255 / .1); }
 
@@ -27,6 +28,7 @@
   .mark { width: 2.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
   /* Still snow: each flake is left partway down instead of falling. */
   .flake { animation: none; top: var(--rest); }
 }

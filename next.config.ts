@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   images: {
     loader: "custom",
     loaderFile: "./lib/imageLoader.ts",
+    qualities: [75, 85],
     remotePatterns: [
       {
         protocol: "https",

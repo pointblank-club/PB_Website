@@ -16,9 +16,12 @@ import {
 import { RockLight } from "@/components/homepage/RockLight";
 import styles from "./HeroSection.module.css";
 
-const RIDGE_SIZES = "(max-width: 900px) 241vw, 89vw";
-const COLUMNS_SIZES = "(max-width: 900px) 170vw, 62vw";
-const CLIFF_SIZES = "(max-width: 900px) 322vw, 117vw";
+// Exact rendered widths derived from HeroSection.module.css:
+// <=480px: 510px-tall scene (906px frame), 481-900px: 600px-tall scene (1066px frame), >900px: viewport-scaled frame.
+const RIDGE_SIZES = "(max-width: 480px) 826px, (max-width: 900px) 972px, 104vw";
+const COLUMNS_SIZES = "(max-width: 480px) 522px, (max-width: 900px) 614px, 66vw";
+const TROPHY_SIZES = "(max-width: 480px) 171px, (max-width: 900px) 201px, 26vw";
+const CLIFF_SIZES = "(max-width: 480px) 1026px, (max-width: 900px) 1208px, 129vw";
 
 function drift(section: HTMLElement, nx: number, ny: number) {
   for (const el of section.querySelectorAll<HTMLElement>("[data-drift]")) {
@@ -112,8 +115,17 @@ export default function HeroSection({
   const fx = useHeroEffects();
   const full = fx === "full";
   const sectionRef = useRef<HTMLElement>(null);
+  const trophyImgRef = useRef<HTMLImageElement>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const pending = useRef(0);
+
+  // Sync mask if the trophy finished loading before React attached onLoad.
+  useEffect(() => {
+    const img = trophyImgRef.current;
+    if (img?.complete && img.currentSrc) {
+      setTrophyMask(`url("${img.currentSrc}")`);
+    }
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -163,24 +175,24 @@ export default function HeroSection({
       <div className={styles.scene}>
         <div className={styles.frame}>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="6" className={`${styles.layer} ${styles.ridge}`}>
-            <Image src={ridgeFar} fetchPriority="high" alt="" priority sizes={RIDGE_SIZES} draggable={false} />
+            <Image src={ridgeFar} alt="" preload fetchPriority="high" decoding="sync" sizes={RIDGE_SIZES} draggable={false} />
             {full && <RockLight glow={ridgeGlow} sizes={RIDGE_SIZES} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="10" className={`${styles.layer} ${styles.columns}`}>
-            <Image src={columnsFar} alt="" priority sizes={COLUMNS_SIZES} draggable={false} />
+            <Image src={columnsFar} alt="" loading="eager" fetchPriority="auto" sizes={COLUMNS_SIZES} draggable={false} />
             {full && <RockLight glow={columnsGlow} sizes={COLUMNS_SIZES} />}
           </div>
           <div data-layer="trophy" data-parallax data-drift="18" className={`${styles.layer} ${styles.trophy}`}>
-            <Image src={trophy}
+            <Image ref={trophyImgRef} src={trophy}
               alt="Point Blank's crystal trophy for the FOSS Awards 2026 Student Community of the Year"
-              priority sizes="(max-width: 900px) 60vw, 20vw" draggable={false} crossOrigin="anonymous"
+              loading="eager" fetchPriority="auto" sizes={TROPHY_SIZES} draggable={false} crossOrigin="anonymous"
               onLoad={(event) => setTrophyMask(`url("${event.currentTarget.currentSrc}")`)} />
             {full && <span aria-hidden="true" className={styles.charge} />}
             {full && trophyMask && <span aria-hidden="true" className={styles.glass}
               style={{ maskImage: trophyMask, WebkitMaskImage: trophyMask }} />}
           </div>
           <div aria-hidden="true" data-rock-light data-parallax data-drift="22" className={`${styles.layer} ${styles.cliff}`}>
-            <Image src={cliffFront} alt="" priority sizes={CLIFF_SIZES} draggable={false} />
+            <Image src={cliffFront} alt="" loading="eager" fetchPriority="auto" sizes={CLIFF_SIZES} draggable={false} />
             {full && <RockLight glow={cliffGlow} sizes={CLIFF_SIZES} />}
           </div>
           <div aria-hidden="true" data-parallax data-drift="9" className={styles.fogBack} />
