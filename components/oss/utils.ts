@@ -60,6 +60,9 @@ function buildProfileUrl(
   platform: ContributionPlatform | undefined,
 ) {
   if (!loginOrName) return undefined;
+  if (platform === "linux") {
+    return `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/log/?qt=author&q=${encodeURIComponent(loginOrName)}`;
+  }
   const baseUrl = platform === "gitlab"
     ? "https://gitlab.com"
     : "https://github.com";
