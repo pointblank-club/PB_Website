@@ -16,8 +16,9 @@ export function createOctokit(): InstanceType<typeof OctokitWithPlugins> {
         return retryCount < 3;
       },
       onSecondaryRateLimit: (retryAfter: number, options: any, _octokit: any, retryCount: number) => {
-        console.warn(`[GitHub] Secondary rate limit on ${options.url}`);
-        return retryCount < 3 && retryAfter <= 300;
+        const retry = retryCount < 3 && retryAfter <= 300;
+        console.warn(`[GitHub] Secondary rate limit on ${options.url} (${retryAfter}s, retry=${retryCount})`);
+        return retry;
       },
     },
   });
@@ -28,11 +29,18 @@ export function createOctokit(): InstanceType<typeof OctokitWithPlugins> {
 const repoCache     = new Map<string, RepoDetails | null>();
 const upstreamCache = new Map<string, RepoDetails | null>();
 const orgCache      = new Map<string, OrgDetails | null>();
+let sharedOctokit: InstanceType<typeof OctokitWithPlugins> | null = null;
+
+export function getSharedOctokit(): InstanceType<typeof OctokitWithPlugins> {
+  if (!sharedOctokit) sharedOctokit = createOctokit();
+  return sharedOctokit;
+}
 
 export function clearGitHubCaches(): void {
   repoCache.clear();
   upstreamCache.clear();
   orgCache.clear();
+  sharedOctokit = null;
 }
 
 //Helpers
@@ -99,7 +107,13 @@ export async function getOrgDetails(
   if (orgCache.has(key)) return orgCache.get(key)!;
   try {
     const { data } = await octokit.rest.orgs.get({ org: orgLogin });
-    const details: OrgDetails = { login: data.login, public_repos: data.public_repos, followers: data.followers, avatar_url: data.avatar_url, html_url: data.html_url };
+    const details: OrgDetails = {
+      login: data.login,
+      public_repos: data.public_repos,
+      followers: data.followers,
+      avatar_url: data.avatar_url || "",
+      html_url: data.html_url || `https://github.com/${key}`,
+    };
     orgCache.set(key, details);
     return details;
   } catch (err: any) {
@@ -199,34 +213,46 @@ async function isValidOSS(
 //Date helpers
 
 function buildDateRanges(since: Date | undefined): Array<{ from: string; to: string }> {
-  const startYear  = since ? since.getFullYear() : 2019;
-  const startMonth = since ? since.getMonth() + 1 : 1;
-  const now        = new Date();
-  const endYear    = now.getFullYear();
-  const endMonth   = now.getMonth() + 1;
+  const from = since ? since.toISOString().split("T")[0] : "2019-01-01";
+  const to   = new Date().toISOString().split("T")[0];
+  return from > to ? [] : [{ from, to }];
+}
 
-  const quarters = [{ start: 1, end: 12 }]; // one range per year keeps each search under GitHub's 1000-result cap
+async function* searchMergedPRs(
+  octokit: InstanceType<typeof OctokitWithPlugins>,
+  baseQuery: string,
+  from: string,
+  to: string,
+): AsyncIterable<{ data: any[] }> {
+  const fromMs = Date.parse(`${from}T00:00:00Z`);
+  const toMs = Date.parse(`${to}T00:00:00Z`);
+  if (fromMs > toMs) return;
 
-  const ranges: Array<{ from: string; to: string }> = [];
-  for (let year = startYear; year <= endYear; year++) {
-    for (const q of quarters) {
-      if (year === startYear && q.end   < startMonth) continue;
-      if (year === endYear   && q.start > endMonth)   continue;
+  const iterator = octokit.paginate.iterator(octokit.rest.search.issuesAndPullRequests, {
+    q:        `${baseQuery} merged:${from}..${to}`,
+    sort:     "updated",
+    order:    "desc",
+    per_page: 100,
+  });
 
-      const fromMonth = year === startYear && q.start < startMonth ? startMonth : q.start;
-      const toMonth   = year === endYear   && q.end   > endMonth   ? endMonth   : q.end;
-
-      const fromDate = since && year === startYear && q.start <= startMonth
-        ? since.toISOString().split("T")[0]
-        : `${year}-${String(fromMonth).padStart(2, "0")}-01`;
-
-      const lastDay = new Date(year, toMonth, 0).getDate();
-      const toDate  = `${year}-${String(toMonth).padStart(2, "0")}-${lastDay}`;
-
-      ranges.push({ from: fromDate, to: toDate });
+  let warned = false;
+  for await (const page of iterator) {
+    const data = page.data as any[] & { total_count?: number; incomplete_results?: boolean };
+    if ((data.total_count ?? 0) > 1000 && from !== to) {
+      const totalDays = Math.round((toMs - fromMs) / 86_400_000);
+      const midMs = fromMs + Math.floor(totalDays / 2) * 86_400_000;
+      const leftTo = new Date(midMs).toISOString().split("T")[0];
+      const rightFrom = new Date(midMs + 86_400_000).toISOString().split("T")[0];
+      yield* searchMergedPRs(octokit, baseQuery, from, leftTo);
+      yield* searchMergedPRs(octokit, baseQuery, rightFrom, to);
+      return;
     }
+    if (((data.total_count ?? 0) > 1000 || data.incomplete_results) && !warned) {
+      warned = true;
+      console.warn(`[GitHub] Search limit/incomplete on ${from}..${to} for "${baseQuery}" (total_count=${data.total_count ?? 0}, incomplete=${Boolean(data.incomplete_results)})`);
+    }
+    yield page;
   }
-  return ranges;
 }
 
 //Targeted org fetch (Path A)
@@ -247,25 +273,26 @@ let orgHtmlUrl   = `https://github.com/${orgLogin}`;
 
 try {
   const details = await getOrgDetails(octokit, orgLogin);
-
-  orgAvatarUrl = details?.avatar_url || "";
-
-  orgHtmlUrl = details?.html_url || `https://github.com/${orgLogin}`;
+  if (details) {
+    orgAvatarUrl = details.avatar_url || "";
+    orgHtmlUrl = details.html_url || `https://github.com/${orgLogin}`;
+  }
 
 } catch(err: any) {
   //Eat 5 star do nothing!
   console.warn(`[GitHub/org] Failed to fetch org ${orgLogin}: ${err?.message}`);
 }
 
-  const sinceStr = since ? since.toISOString().split("T")[0] : "2019-01-01";
+  const [range] = buildDateRanges(since);
+  if (!range) return results;
 
   try {
-    const iterator = octokit.paginate.iterator(octokit.rest.search.issuesAndPullRequests, {
-      q:        `author:${username} type:pr is:merged is:public org:${orgLogin} merged:>=${sinceStr}`,
-      sort:     "updated",
-      order:    "desc",
-      per_page: 100,
-    });
+    const iterator = searchMergedPRs(
+      octokit,
+      `author:${username} type:pr is:merged is:public org:${orgLogin}`,
+      range.from,
+      range.to,
+    );
 
     orgHtmlUrl = orgHtmlUrl || `https://github.com/${orgLogin}`;
     for await (const page of iterator) {
@@ -314,7 +341,7 @@ export interface GitHubFetchOptions {
 
 export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise<RawContribution[]> {
   const { username, memberName, customOrgLinks, since } = options;
-  const octokit = createOctokit();
+  const octokit = getSharedOctokit();
 
   const customOrgLogins = new Set<string>(
     customOrgLinks
@@ -351,12 +378,12 @@ export async function fetchGitHubMergedPRs(options: GitHubFetchOptions): Promise
   //Path B broad Search sweep for everything 
   for (const { from, to } of buildDateRanges(since)) {
     try {
-      const iterator = octokit.paginate.iterator(octokit.rest.search.issuesAndPullRequests, {
-        q:        `author:${username} type:pr is:pr is:merged is:public merged:${from}..${to}`,
-        sort:     "updated",
-        order:    "desc",
-        per_page: 100,
-      });
+      const iterator = searchMergedPRs(
+        octokit,
+        `author:${username} type:pr is:pr is:merged is:public`,
+        from,
+        to,
+      );
 
       let pages = 0;
       for await (const page of iterator) {

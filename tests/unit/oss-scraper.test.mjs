@@ -10,7 +10,6 @@ const jiti = createJiti(import.meta.url, { alias: { "@": repoRoot } });
 let mongoose, OrgList, OrgV2, ContributionV2, orgsData, github, cv2;
 let origOrgUpdate, origContribBulk;
 const origSetTimeout = globalThis.setTimeout;
-const origFetch = globalThis.fetch;
 
 before(async () => {
   mongoose = (await jiti.import("mongoose")).default;
@@ -31,14 +30,20 @@ before(async () => {
 
 afterEach(() => {
   globalThis.setTimeout = origSetTimeout;
-  globalThis.fetch = origFetch;
   OrgV2.findOneAndUpdate = origOrgUpdate;
   ContributionV2.bulkWrite = origContribBulk;
   github.clearGitHubCaches();
 });
 
 describe("OSS scraper", () => {
-  it("1. caps secondary rate-limit retries at <3 and <=300s through createOctokit()", async () => {
+  it("1. reuses one shared Octokit client until cleared", () => {
+    const first = github.getSharedOctokit();
+    assert.equal(github.getSharedOctokit(), first);
+    github.clearGitHubCaches();
+    assert.notEqual(github.getSharedOctokit(), first);
+  });
+
+  it("2. caps secondary rate-limit retries at <3 and <=300s through createOctokit()", async () => {
     globalThis.setTimeout = (fn, ms, ...args) => origSetTimeout(fn, ms >= 1000 ? 0 : ms, ...args);
     const client = github.createOctokit();
     const hitLimit = (retryAfter) => {
@@ -62,31 +67,36 @@ describe("OSS scraper", () => {
     assert.equal(await hitLimit(301), 1);
   });
 
-  it("2. searches one range per year and reuses cached org details", async () => {
+  it("3. splits ranges >1000 contiguously and reuses Path A org cache", async () => {
+    const client = github.getSharedOctokit();
     let orgCalls = 0;
     const queries = [];
-    globalThis.fetch = async (url) => {
-      const u = String(url);
-      const json = (body) => Object.defineProperty(new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } }), "url", { value: u });
-      if (u.includes("/search/")) {
-        queries.push(new URL(u).searchParams.get("q"));
-        return json({ total_count: 0, items: [] });
-      }
+    client.rest.orgs.get = async () => {
       orgCalls++;
-      return json({ login: "Kubernetes", public_repos: 10, followers: 50, avatar_url: "https://a.test/1.png", html_url: "https://github.com/kubernetes" });
+      return { data: { login: "Kubernetes", public_repos: 10, followers: 50, avatar_url: "https://a.test/1.png", html_url: "https://github.com/kubernetes" } };
     };
-    globalThis.setTimeout = (fn, ms, ...args) => origSetTimeout(fn, 0, ...args);
+    client.paginate.iterator = async function* (_fn, params) {
+      queries.push(params.q);
+      if (params.q.includes("org:kubernetes")) {
+        const [, f, t] = params.q.match(/merged:(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})/);
+        const days = Math.round((Date.parse(`${t}T00:00:00Z`) - Date.parse(`${f}T00:00:00Z`)) / 86_400_000) + 1;
+        yield { data: days >= 2 ? Object.assign([], { total_count: 1001 }) : [{ html_url: `https://github.com/kubernetes/k8s/pull/${f}`, title: "PR", repository_url: "https://api.github.com/repos/kubernetes/k8s", pull_request: { merged_at: `${f}T12:00:00Z` } }] };
+      }
+    };
 
-    const since = new Date();
-    for (const username of ["alice", "bob"]) {
-      await github.fetchGitHubMergedPRs({ username, memberName: username, customOrgLinks: ["https://github.com/Kubernetes"], since });
-    }
+    const today = new Date().toISOString().split("T")[0];
+    const since = new Date(Date.parse(`${today}T00:00:00Z`) - 3 * 86_400_000);
+    const prs1 = await github.fetchGitHubMergedPRs({ username: "alice", memberName: "Alice", customOrgLinks: ["https://github.com/Kubernetes"], since });
+    const prs2 = await github.fetchGitHubMergedPRs({ username: "bob", memberName: "Bob", customOrgLinks: ["https://github.com/kubernetes"], since });
 
     assert.equal(orgCalls, 1);
-    assert.equal(queries.length, 4);
+    assert.equal(prs1.length, 4);
+    assert.equal(prs1[0].orgAvatarUrl, "https://a.test/1.png");
+    assert.equal(prs2[0].orgHtmlUrl, "https://github.com/kubernetes");
+    assert.equal(queries.filter((q) => !q.includes("org:") && q.includes("author:alice")).length, 1);
   });
 
-  it("3. saveContributions uses bulkWrite for contributions and surfaces errors", async () => {
+  it("4. saveContributions uses bulkWrite for contributions and surfaces errors", async () => {
     const contribCalls = [];
     OrgV2.findOneAndUpdate = async () => {};
     ContributionV2.bulkWrite = async (ops, opts) => contribCalls.push({ ops, opts });
