@@ -16,6 +16,7 @@ import {
   fetchGitLabMergedMRs,
   resolveGitLabUserId,
 } from "./scrapers/gitlab";
+import { fetchLinuxContributions } from "./scrapers/linux";
 import type { RawContribution } from "./scrapers/types";
 
 
@@ -48,7 +49,7 @@ export async function saveContributions(
       login: string;
       avatarUrl: string;
       htmlUrl: string;
-      platform: "github" | "gitlab";
+      platform: "github" | "gitlab" | "linux";
     }
   >();
 
@@ -83,7 +84,9 @@ for (const org of orgsMap.values()) {
   for (const c of contributions) {
     const orgLogin = c.orgLogin.toLowerCase();
     await Contribution.findOneAndUpdate(
-      { username: c.username, url: c.url },
+      c.platform === "linux"
+        ? { platform: "linux", url: c.url }
+        : { username: c.username, url: c.url },
       {
         $set: {
           memberName: c.memberName,
@@ -129,6 +132,19 @@ export async function runScrapeJob(options: {
   }
 
   console.log(`[Job] Scraping ${members.length} members`);
+
+  // Linux patches can reach mainline weeks after their commit date.
+  const linuxSince = incremental ? new Date(Date.now() - 60 * 86_400_000) : undefined;
+  const linuxJob = fetchLinuxContributions(members.map(({ name, kernelName, kernelEmail }) => ({
+    memberName: name, kernelName, kernelEmail, since: linuxSince,
+  }))).then(async ({ patches, incomplete }) => {
+    if (incomplete.length) console.warn("[Linux] Incomplete results for", incomplete);
+    await saveContributions(patches);
+    return patches.length;
+  }).catch(error => {
+    console.error("[Linux] Scrape failed", error);
+    return 0;
+  });
 
   let totalGitHub = 0;
   let totalGitLab = 0;
@@ -215,8 +231,10 @@ if (incremental) {
     }
   }
 
+  const totalLinux = await linuxJob;
+
   console.log(
-    `[Job] Done — GitHub: ${totalGitHub}, GitLab: ${totalGitLab}`
+    `[Job] Done — GitHub: ${totalGitHub}, GitLab: ${totalGitLab}, Linux: ${totalLinux}`
   );
 
   // Make /oss pick up the freshly scraped data on its next visit
@@ -264,6 +282,10 @@ export async function getOrgBreakdown(tagFilter?: string) {
 
   const tagged = result.map((org: any) => ({
     ...org,
+    // Older Linux records used the private lookup email as the username.
+    ...(org.platforms.includes("linux") && org.contributors.some((name: string) => name.includes("@"))
+      ? { contributors: org.memberNames, contributorCount: org.memberNames.length }
+      : {}),
     tag: getOrgTagSync(org.orgLogin),
   }));
 
@@ -299,6 +321,8 @@ export async function getContributorStats(username?: string) {
               $cond: [{ $eq: ["$platform", "gitlab"] }, 1, 0],
             },
           },
+          linuxPatches: { $sum: { $cond: [{ $eq: ["$platform", "linux"] }, 1, 0] } },
+          linuxName: { $max: { $cond: [{ $eq: ["$platform", "linux"] }, "$username", null] } },
           orgs: { $addToSet: { $toLower: "$orgLogin" } },
           platforms: { $addToSet: "$platform" },
         },
@@ -316,6 +340,8 @@ export async function getContributorStats(username?: string) {
           totalMergedPRs: 1,
           githubPRs: 1,
           gitlabPRs: 1,
+          linuxPatches: 1,
+          linuxName: 1,
           orgs: 1,
           platforms: 1,
           totalOrgs: { $size: "$orgs" },
@@ -324,8 +350,9 @@ export async function getContributorStats(username?: string) {
       { $sort: { totalMergedPRs: -1 } },
     ]);
   
-    return result.map((user: any) => ({
+    return result.map(({ linuxName, ...user }) => ({
       ...user,
+      username: user.username ?? (linuxName && !linuxName.includes("@") ? linuxName : user.memberName),
       tags: user.orgs.map((org: string) => getOrgTagSync(org)),
     }));
   }
@@ -381,6 +408,7 @@ export async function getContributorStats(username?: string) {
   
     const tagged = data.map((d: any) => ({
       ...d,
+      ...(d.platform === "linux" && d.username.includes("@") ? { username: d.memberName } : {}),
       tag: getOrgTagSync(d.orgLogin),
     }));
   

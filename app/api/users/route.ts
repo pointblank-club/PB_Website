@@ -7,7 +7,7 @@ import "dotenv/config";
 export async function GET() {
   try {
     await connectDB();
-    const users = await User.find({}, { __v: 0 }).lean();
+    const users = await User.find({}, { __v: 0, kernelEmail: 0 }).lean();
     return NextResponse.json({ data: users });
   } catch {
     return NextResponse.json(
@@ -15,6 +15,19 @@ export async function GET() {
       { status: 500 }
     );
   }
+}
+
+// Missing fields leave existing kernel settings intact. Empty values clear them.
+function kernelFields(input: { kernelName?: string | null; kernelEmail?: string | null }) {
+  const fields: { kernelName?: string | null; kernelEmail?: string | null } = {};
+  for (const key of ["kernelName", "kernelEmail"] as const) {
+    const value = input[key];
+    if (value === undefined) continue;
+    if (value !== null && typeof value !== "string") continue;
+    const trimmed = value?.trim();
+    fields[key] = trimmed && trimmed !== "NA" ? trimmed : null;
+  }
+  return fields;
 }
 
 export async function POST(req: NextRequest) {
@@ -49,6 +62,7 @@ export async function POST(req: NextRequest) {
           const updateQuery: any = {
             $set: {
               name: cleanName,
+              ...kernelFields(m),
               ...(m.githubUsername &&
                 m.githubUsername !== "NA" && {
                   githubUsername: m.githubUsername,
@@ -105,6 +119,7 @@ export async function POST(req: NextRequest) {
     const updateQuery: any = {
       $set: {
         name: cleanName,
+        ...kernelFields(body),
         ...(githubUsername &&
           githubUsername !== "NA" && {
             githubUsername,

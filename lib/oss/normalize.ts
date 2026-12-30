@@ -1,4 +1,6 @@
+import { getContributorGithubUrl } from "@/components/oss/utils";
 import type {
+  ContributionPlatform,
   ContributorView,
   DashboardStats,
   OrganizationView,
@@ -20,10 +22,11 @@ export interface RawDashboardData {
 }
 
 function getPreferredPlatform(
-  platforms: Array<"github" | "gitlab">,
-): "github" | "gitlab" | undefined {
+  platforms: ContributionPlatform[],
+): ContributionPlatform | undefined {
   if (platforms.includes("github")) return "github";
   if (platforms.includes("gitlab")) return "gitlab";
+  if (platforms.includes("linux")) return "linux";
   return undefined;
 }
 
@@ -78,9 +81,7 @@ export function normalizeDashboardData(raw: RawDashboardData): DashboardData {
     name: c.memberName,
     login: c.username,
     bio: undefined,
-    url: c.username
-      ? `https://${getPreferredPlatform(c.platforms) === "gitlab" ? "gitlab.com" : "github.com"}/${c.username}`
-      : undefined,
+    url: getContributorGithubUrl({ login: c.username, platform: getPreferredPlatform(c.platforms) }),
     platform: getPreferredPlatform(c.platforms),
     prCount: c.totalMergedPRs,
     totalContributions: c.totalMergedPRs,
