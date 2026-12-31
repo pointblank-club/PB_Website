@@ -80,26 +80,32 @@ for (const org of orgsMap.values()) {
   );
 }
 
-  for (const c of contributions) {
+  const contribOps = contributions.map((c) => {
     const orgLogin = c.orgLogin.toLowerCase();
-    await Contribution.findOneAndUpdate(
-      { username: c.username, url: c.url },
-      {
-        $set: {
-          memberName: c.memberName,
-          username: c.username,
-          platform: c.platform,
-          repoFullName: c.repoFullName,
-          orgLogin,
-          title: c.title,
-          url: c.url,
-          mergedAt: c.mergedAt,
-          tag: getOrgTagSync(orgLogin),
-          scrapedAt: new Date(),
+    return {
+      updateOne: {
+        filter: { username: c.username, url: c.url },
+        update: {
+          $set: {
+            memberName: c.memberName,
+            username: c.username,
+            platform: c.platform,
+            repoFullName: c.repoFullName,
+            orgLogin,
+            title: c.title,
+            url: c.url,
+            mergedAt: c.mergedAt,
+            tag: getOrgTagSync(orgLogin),
+            scrapedAt: new Date(),
+          },
         },
+        upsert: true,
       },
-      { upsert: true }
-    );
+    };
+  });
+
+  if (contribOps.length > 0) {
+    await Contribution.bulkWrite(contribOps, { ordered: false, throwOnValidationError: true });
   }
 
   console.log(

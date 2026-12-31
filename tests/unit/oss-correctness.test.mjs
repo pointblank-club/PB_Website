@@ -110,9 +110,9 @@ describe("PR 1 fixes", () => {
 
   it("5. saveContributions stores lowercased orgLogin in orgs_v2 and contributions_v2", async () => {
     const orgCalls = [];
-    const contribCalls = [];
+    const contribOps = [];
     OrgV2.findOneAndUpdate = async (filter, update) => { orgCalls.push({ filter, update }); };
-    ContributionV2.findOneAndUpdate = async (filter, update) => { contribCalls.push({ filter, update }); };
+    ContributionV2.bulkWrite = async (ops) => { contribOps.push(...ops); };
 
     await cv2.saveContributions([{
       memberName: "Alice", username: "AliceGH", platform: "github",
@@ -123,7 +123,7 @@ describe("PR 1 fixes", () => {
     }]);
 
     assert.equal(orgCalls[0].filter.login, "kubernetes");
-    assert.equal(contribCalls[0].update.$set.orgLogin, "kubernetes");
+    assert.equal(contribOps[0].updateOne.update.$set.orgLogin, "kubernetes");
   });
 
   it("6. GitHub getOrgDetails reuses orgCache across mixed-case keys", async () => {
