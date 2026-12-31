@@ -10,7 +10,6 @@ import Footer from "@/components/ui/Footer";
 import ico from "@/public/favicon.ico";
 import ReactLenis from "lenis/react";
 import ScrollToTop from "@/components/ui/ScrollToTop";
-import { Toaster } from "react-hot-toast";
 import { safeJsonLd } from "@/lib/seo/jsonld";
 import { SAME_AS } from "@/lib/constants/links";
 import { SITE_NAME, DEFAULT_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/constants";
@@ -102,7 +101,6 @@ export default async function RootLayout({
             {children}
             <Footer recruitmentOpen={flags.recruitment_open} />
           </div>
-          <Toaster position="top-center" />
         </ReactLenis>
       </body>
     </html>

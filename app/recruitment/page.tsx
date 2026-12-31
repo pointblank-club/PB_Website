@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "react-hot-toast";
 import RecruitmentForm from "@/components/forms/recruitmentForm";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { notFound } from "next/navigation";
@@ -16,6 +17,7 @@ export default async function RegisterPage() {
   if (!(await isFlagEnabled("recruitment_open"))) notFound();
   return (
     <div>
+      <Toaster position="top-center" />
       <RecruitmentForm />
     </div>
   );
