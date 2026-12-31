@@ -153,7 +153,8 @@ const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
         {isOpen && !disabled && (
             <div
               id={dropdownId}
-              className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xs border border-fg bg-surface"
+              data-lenis-prevent
+              className="absolute z-50 mt-1 max-h-60 w-full overflow-auto overscroll-contain rounded-xs border border-fg bg-surface"
               role="listbox"
             >
               {options.map((option, index) => (

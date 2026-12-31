@@ -30,3 +30,8 @@
   /* Still snow: each flake is left partway down instead of falling. */
   .flake { animation: none; top: var(--rest); }
 }
+
+/* Stop the snow while the hero is off screen. */
+:global(#home[data-offscreen]) .flake {
+  animation-play-state: paused;
+}
